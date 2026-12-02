@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GEN LEGENDS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b18;color:white;font-family:Arial,sans-serif;text-align:center}
+header{padding:25px 12px;background:linear-gradient(120deg,#17113b,#142b48)}
+h1{font-size:32px;letter-spacing:4px;color:#b9a2ff;margin:8px}
+header p{color:#c6c5dc}
+main{max-width:650px;margin:auto;padding:18px}
+.panel{background:#15182c;border:1px solid #34365b;border-radius:18px;padding:20px;margin:15px 0}
+button,select{background:#7655df;color:white;border:0;border-radius:10px;padding:13px 20px;font-size:16px;margin:6px;cursor:pointer}
+button:active{transform:scale(.97)}
+#result{min-height:145px;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.creature{font-size:65px}
+.name{font-size:23px;font-weight:bold;margin:8px}
+.common{color:#c4c4c4}.rare{color:#58baff}.epic{color:#c17aff}
+.legendary{color:#ffbd45}.mythic{color:#ff6b9f}
+.divine{color:#fff18a}.secret{color:#ff4747}
+.stats{display:flex;justify-content:space-around;flex-wrap:wrap;gap:12px}
+.stat{background:#222541;border-radius:12px;padding:12px;flex:1}
+#collection{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.item{background:#222541;border-radius:12px;padding:12px}
+small{color:#b6b7d0}
+</style>
+</head>
+<body>
+<header>
+<h1>GEN LEGENDS</h1>
+<p>Le monde des créatures légendaires</p>
+</header>
+<main>
+<div class="panel">
+<h2>⚡ Royaume des Ombres</h2>
+<p>Invoque des créatures et découvre leur rareté !</p>
+<div class="stats">
+<div class="stat">💎 Fragments<br><b id="fragments">0</b></div>
+<div class="stat">🎲 Invocations<br><b id="rolls">0</b></div>
+<div class="stat">📖 Découvertes<br><b id="discovered">0</b></div>
+</div>
+<br>
+<button onclick="summon()">✨ INVOQUER</button>
+<div id="result">Le portail attend ton invocation...</div>
+</div>
+<div class="panel">
+<h2>📖 Bestiaire</h2>
+<p><small>Tes créatures découvertes apparaîtront ici.</small></p>
+<div id="collection"></div>
+</div>
+<div class="panel">
+<h2>🌌 Les mondes</h2>
+<p>🌑 Ombres — Niveau 1</p>
+<p>❄️ Givre — Niveau 10</p>
+<p>🔥 Flammes — Niveau 25</p>
+<p>☀️ Céleste — Niveau 50</p>
+</div>
+</main>
+<script>
+const creatures=[
+{name:"Umbryx",emoji:"🟣",rarity:"Common",chance:60,fragments:5},
+{name:"Frostfang",emoji:"🐺",rarity:"Rare",chance:25,fragments:10},
+{name:"Noxwing",emoji:"🐦‍⬛",rarity:"Rare",chance:0,fragments:10},
+{name:"Ignaris",emoji:"🦎",rarity:"Epic",chance:10,fragments:20},
+{name:"Varkhan",emoji:"👹",rarity:"Epic",chance:0,fragments:20},
+{name:"Cryzalis",emoji:"🐉",rarity:"Legendary",chance:4,fragments:40},
+{name:"Solaryth",emoji:"🦅",rarity:"Legendary",chance:0,fragments:40},
+{name:"Abyssor",emoji:"🐍",rarity:"Mythic",chance:.8,fragments:80},
+{name:"Drakoryn",emoji:"🐲",rarity:"Divine",chance:.19,fragments:150},
+{name:"Eclypsor",emoji:"🌑",rarity:"Secret",chance:.01,fragments:300}
+];
+let data=JSON.parse(localStorage.getItem("genLegends")||'{"rolls":0,"fragments":0,"owned":{}}');
+function save(){
+localStorage.setItem("genLegends",JSON.stringify(data));
+update();
+}
+function update(){
+document.getElementById("rolls").textContent=data.rolls;
+document.getElementById("fragments").textContent=data.fragments;
+document.getElementById("discovered").textContent=Object.keys(data.owned).length;
+let html="";
+for(let name in data.owned){
+let c=creatures.find(x=>x.name===name);
+html+=`<div class="item"><div class="creature">${c.emoji}</div><b class="${c.rarity.toLowerCase()}">${c.name}</b><br><small>${c.rarity} × ${data.owned[name]}</small></div>`;
+}
+document.getElementById("collection").innerHTML=html||"Aucune créature pour le moment.";
+}
+function summon(){
+let r=Math.random()*100,total=0,chosen=creatures[0];
+for(let c of creatures){
+total+=c.chance;
+if(r<total){chosen=c;break;}
+}
+data.rolls++;
+let duplicate=!!data.owned[chosen.name];
+data.owned[chosen.name]=(data.owned[chosen.name]||0)+1;
+if(duplicate)data.fragments+=chosen.fragments;
+document.getElementById("result").innerHTML=
+`<div class="creature">${chosen.emoji}</div>
+<div class="name ${chosen.rarity.toLowerCase()}">${chosen.name}</div>
+<div class="${chosen.rarity.toLowerCase()}">${chosen.rarity}</div>
+<small>${duplicate?"Doublon ! +"+chosen.fragments+" fragments universels":"Nouvelle créature découverte !"}</small>`;
+save();
+}
+update();
+</script>
+</body>
+</html>
