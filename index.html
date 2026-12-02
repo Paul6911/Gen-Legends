@@ -1,311 +1,1015 @@
-```html
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GEN LEGENDS 5.0</title>
+
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Manrope:wght@400;600;800&display=swap');
+
 *{box-sizing:border-box}
-body{margin:0;background:#090914;color:#fff;font-family:Arial,sans-serif}
-header{text-align:center;padding:25px 12px;background:linear-gradient(135deg,#17132e,#32145a,#101020);border-bottom:1px solid #7650bb}
-h1{font-size:35px;letter-spacing:4px;color:#d9b6ff;text-shadow:0 0 18px #9b51ff}
-header p{color:#c8b9e8}
-.stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:14px}
-.stat,.panel{background:#171729;border:1px solid #39345c;border-radius:14px;padding:13px;text-align:center}
-nav{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;padding:12px}
-button{background:#30204e;color:white;border:1px solid #7955ae;padding:11px 15px;border-radius:10px;cursor:pointer;font-weight:bold}
-button:hover{background:#58318a}
-button:disabled{opacity:.5;cursor:not-allowed}
-main{max-width:1100px;margin:auto;padding:15px}
-.panel{margin-bottom:15px}
-h2{color:#d8b8ff}
-.portal{margin:20px auto;width:190px;height:190px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#a15bff,#39206d 55%,#111 72%);box-shadow:0 0 30px #9d54ff, inset 0 0 25px #fff;animation:pulse 2s infinite}
-.portal span{font-size:75px}
-@keyframes pulse{50%{box-shadow:0 0 60px #c18cff,inset 0 0 35px white}}
-.progress{height:12px;background:#302744;border-radius:20px;overflow:hidden;margin:12px}
-#bar{height:100%;width:0;background:linear-gradient(90deg,#8b45ff,#f3c7ff);transition:width .2s}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
-.card{background:linear-gradient(145deg,#22213a,#11111d);border:1px solid #554477;border-radius:14px;padding:14px;text-align:center;position:relative;overflow:hidden}
-.art{font-size:58px;height:85px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 10px var(--glow))}
-.card h3{margin:7px 0}
-.rarity{font-size:12px;font-weight:bold;color:var(--glow)}
-.Common{--glow:#aaa}
-.Rare{--glow:#55baff}
-.Epique{--glow:#c16bff}
-.Legendaire{--glow:#ffbf40}
-.Divine{--glow:#fff17b}
-.Secrete{--glow:#ff4c9d}
-.card:before{content:"";position:absolute;inset:0;border:1px solid var(--glow);border-radius:14px;pointer-events:none;box-shadow:inset 0 0 15px color-mix(in srgb,var(--glow),transparent 75%)}
-.card.owned{box-shadow:0 0 12px color-mix(in srgb,var(--glow),transparent 55%)}
-.card small{display:block;color:#b8b2ca;margin-top:5px}
-.hidden{display:none}
-select{background:#211b35;color:white;border:1px solid #7655a5;padding:10px;border-radius:8px}
-.result{font-size:20px;margin:15px}
-footer{text-align:center;padding:25px;color:#827a9d}
+body{margin:0;background:radial-gradient(ellipse at top,#39205f,#15112e 55%,#080714);color:white;font-family:Manrope,Arial,sans-serif;min-height:100vh}
+header{text-align:center;padding:20px 10px 15px}
+h1{font:800 clamp(30px,7vw,48px) Cinzel,serif;letter-spacing:4px;color:#c9b5ff;text-shadow:0 0 25px #a78bfa;margin:5px}
+.subtitle{color:#c4b8e9;letter-spacing:3px;font-size:11px}
+.stats{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:9px;background:#100d24ed;backdrop-filter:blur(12px);border-block:1px solid #a78bfa55}
+.stat{text-align:center;background:#292345;padding:8px 3px;border-radius:10px}
+.stat span{font-size:10px;color:#c5b9e8}.stat b{display:block;font-size:20px;margin-top:3px}
+nav{position:sticky;top:75px;z-index:19;display:flex;gap:6px;overflow-x:auto;padding:10px;background:#17132ded;border-bottom:1px solid #a78bfa55}
+nav button{flex-shrink:0;background:#302747;color:#ddd2ff;border:1px solid #a78bfa55;padding:10px 13px;border-radius:10px;font-size:12px}
+nav button.active{background:linear-gradient(100deg,#a78bfa,#67d9f3);color:#160e2b}
+main{max-width:1050px;margin:auto;padding:12px}
+.page{display:none;animation:appear .25s ease}.page.active{display:block}
+.panel{background:#17142ee8;border:1px solid #a78bfa55;border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 10px 35px #0007}
+h2{font:700 20px Cinzel,serif;margin-top:5px}
+.hint{color:#b9b1d5;font-size:12px;line-height:1.6}
+button,input,select{font-family:inherit}
+button{border:0;border-radius:11px;padding:12px 16px;font-weight:800;color:#160e2b;background:linear-gradient(100deg,#d8c8ff,#9d83ff,#74e6f3);cursor:pointer;margin:4px}
+button:disabled{opacity:.35;cursor:not-allowed}
+button:active{transform:scale(.97)}
+.secondary{background:#393052;color:white;border:1px solid #a78bfa66}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{background:#392b59;padding:6px 10px;border-radius:20px;font-size:11px;color:#d9caff}
+
+.portal-wrap{display:grid;place-items:center;padding:25px 0}
+.portal{width:min(60vw,230px);aspect-ratio:1;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle,#080714 40%,#5b3291 44%,#c2a5ff 47%,#241444 51%,#080714 60%);box-shadow:0 0 30px #a78bfa,0 0 85px #7547e8;animation:pulse 3s infinite}
+.portal:before,.portal:after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid #c9b5ff;border-left-color:transparent;border-right-color:#67e8f9;animation:spin 8s linear infinite}
+.portal:after{inset:10px;border:1px dashed white;animation:spin 12s linear infinite reverse}
+.portal.busy{animation:portalBusy .7s infinite}.portal.busy:before{animation-duration:1.5s}
+.core{font-size:75px;animation:float 3s infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-10px) scale(1.1)}}
+@keyframes pulse{50%{filter:brightness(1.4)}}
+@keyframes portalBusy{50%{filter:brightness(2);transform:scale(1.04)}}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.cooldown{margin:12px auto;max-width:330px;background:#ffffff16;border-radius:20px;overflow:hidden;height:13px}
+.cooldown-fill{height:100%;width:0;background:linear-gradient(90deg,#a78bfa,#67e8f9)}
+.timer{font-weight:bold;color:#d9caff;font-size:14px}
+.message{min-height:25px;color:#c4b8e9;font-size:12px;margin:8px}
+.result{min-height:120px;display:grid;place-items:center;margin-top:12px}
+
+.result-card{width:min(100%,300px);padding:18px;border-radius:16px;background:linear-gradient(145deg,#30234f,#111027);border:1px solid var(--rarity);box-shadow:0 0 30px var(--rarity);text-align:center;animation:appear .5s}
+.result-card .emoji{font-size:75px;filter:drop-shadow(0 0 15px var(--rarity));animation:float 3s infinite}
+.result-card h3{font:700 23px Cinzel;margin:8px}
+.result-card p{color:var(--rarity);font-weight:bold;text-transform:uppercase}
+
+.collection{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px;margin-top:15px}
+.creature-card{position:relative;text-align:center;padding:14px 7px;border-radius:14px;background:linear-gradient(145deg,#292345,#121027);border:1px solid var(--rarity);box-shadow:inset 0 0 20px color-mix(in srgb,var(--rarity) 20%,transparent),0 0 12px color-mix(in srgb,var(--rarity) 20%,transparent);overflow:hidden}
+.creature-card:before{content:"";position:absolute;width:90px;height:90px;border-radius:50%;background:var(--rarity);opacity:.12;filter:blur(25px);top:10px;left:calc(50% - 45px)}
+.creature-card .emoji{position:relative;font-size:45px;filter:drop-shadow(0 0 10px var(--rarity));animation:float 4s infinite}
+.creature-card strong{position:relative;display:block;margin:7px;font:600 13px Cinzel}
+.creature-card small{position:relative;color:var(--rarity);text-transform:uppercase}
+.creature-card .hint{position:relative}
+.count{position:absolute;right:7px;top:7px;font-size:11px;z-index:2}
+
+.worlds{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.world{padding:15px;background:#ffffff09;border:1px solid #a78bfa55;border-radius:12px}
+.world b{display:block;font:600 14px Cinzel;margin-bottom:5px}
+.world small{color:#b9b1d5}
+.world.selected{border:2px solid #c9b5ff;background:#a78bfa22}
+.world.locked{opacity:.4}
+.progress{height:12px;background:#ffffff18;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress div{height:100%;background:linear-gradient(90deg,#9d83ff,#74e6f3);transition:width .3s}
+.mission{padding:12px;background:#ffffff09;border-radius:12px;margin:8px 0}
+.mission small{color:#b9b1d5}
+input,select{background:#292345;color:white;border:1px solid #a78bfa66;padding:11px;border-radius:10px;max-width:100%}
+select option{background:#292345;color:white}
+
+.common{--rarity:#b8b8c8}
+.rare{--rarity:#63c8ff}
+.epic{--rarity:#bd83ff}
+.legendary{--rarity:#ffd166}
+.mythic{--rarity:#ff75c8}
+.divine{--rarity:#fff2a1}
+.secret{--rarity:#ff626d}
+
+.battle-arena{background:radial-gradient(ellipse,#39245f,#15112e 70%);border:1px solid #a78bfa66;border-radius:18px;padding:16px;text-align:center}
+.fighters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+.fighter{background:#ffffff0d;border:1px solid #a78bfa55;border-radius:14px;padding:13px}
+.fighter .emoji{font-size:55px;filter:drop-shadow(0 0 10px #a78bfa)}
+.fighter h3{font:600 16px Cinzel;margin:8px}
+.hpbar{height:13px;background:#ffffff20;border-radius:20px;overflow:hidden;margin:8px 0}
+.hpbar div{height:100%;background:linear-gradient(90deg,#41d98b,#a4f28b);transition:width .3s}
+.battle-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin:12px 0}
+.battle-log{background:#090817;border:1px solid #a78bfa44;border-radius:12px;padding:12px;text-align:left;min-height:70px;font-size:12px;line-height:1.8;color:#d8ceef}
+.team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.team-slot{background:#ffffff09;border:1px solid #a78bfa55;border-radius:12px;padding:10px;text-align:center}
+.team-slot .emoji{font-size:30px}
+.team-slot select{width:100%;font-size:11px;margin-top:8px}
+footer{text-align:center;color:#77718f;font-size:11px;padding:20px}
+
+@media(max-width:480px){
+.worlds{grid-template-columns:1fr}
+.stat b{font-size:17px}
+nav{top:73px}
+.fighters{gap:6px}
+.fighter{padding:8px}
+.fighter .emoji{font-size:42px}
+.team-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
-<body>
 
+<body>
 <header>
-<h1>🐉 GEN LEGENDS</h1>
-<p>Collectionne. Invoque. Deviens une légende.</p>
-<strong>VERSION 5.0 — 40 CRÉATURES</strong>
+<div>UN MONDE · MILLE LÉGENDES</div>
+<h1>GEN LEGENDS</h1>
+<div class="subtitle">VERSION 5.0 · L'ÉVEIL DES CRÉATURES</div>
 </header>
 
 <div class="stats">
-<div class="stat">💎 Fragments<br><b id="fragments">0</b></div>
-<div class="stat">✨ Invocations<br><b id="summons">0</b></div>
-<div class="stat">🐲 Découvertes<br><b id="discoveries">0</b>/40</div>
-<div class="stat">⭐ Niveau<br><b id="level">1</b></div>
+<div class="stat"><span>💎 FRAGMENTS</span><b id="fragments">0</b></div>
+<div class="stat"><span>✨ INVOCATIONS</span><b id="rolls">0</b></div>
+<div class="stat"><span>🐉 DÉCOUVERTES</span><b id="discovered">0/20</b></div>
 </div>
 
 <nav>
-<button onclick="showPage('home')">🏠 Accueil</button>
-<button onclick="showPage('summon')">✨ Invocation</button>
-<button onclick="showPage('bestiary')">🐉 Bestiaire</button>
-<button onclick="showPage('worlds')">🌍 Royaumes</button>
+<button class="active" onclick="showPage('home',this)">🏠 Accueil</button>
+<button onclick="showPage('summonPage',this)">✨ Invocation</button>
+<button onclick="showPage('bestiaryPage',this)">🐉 Bestiaire</button>
+<button onclick="showPage('worldPage',this)">🌍 Royaumes</button>
+<button onclick="showPage('battlePage',this)">⚔️ Combats</button>
+<button onclick="showPage('shopPage',this)">🛍️ Boutique</button>
+<button onclick="showPage('missionPage',this)">📋 Missions</button>
+<button onclick="showPage('profilePage',this)">👤 Profil</button>
 </nav>
 
 <main>
-<section id="home">
+
+<section class="page active" id="home">
+<div class="panel" style="text-align:center">
+<h2>Bienvenue dans GEN LEGENDS</h2>
+<p class="hint">Explore les royaumes, invoque des créatures fantastiques et construis ta collection.</p>
+<div style="font-size:65px;margin:20px">🐉 ✨ 🌌</div>
+<button onclick="showPage('summonPage',document.querySelectorAll('nav button')[1])">COMMENCER À JOUER</button>
+<button onclick="showPage('battlePage',document.querySelectorAll('nav button')[4])">⚔️ COMBATTRE</button>
+</div>
+
 <div class="panel">
-<h2>Bienvenue dans GEN LEGENDS 5.0</h2>
-<p>Explore quatre royaumes mystérieux et découvre 40 créatures uniques.</p>
-<div class="portal"><span>🐉</span></div>
-<button onclick="showPage('summon')">COMMENCER À INVOQUER</button>
+<h2>📊 Ta progression</h2>
+<div class="row"><b id="homeLevel">Niveau 1</b><span class="badge" id="homeTitle">Novice</span></div>
+<div class="progress"><div id="homeXpBar"></div></div>
+<div class="hint" id="homeXpText">0 / 100 XP</div>
+<div class="row" style="margin-top:15px">
+<span>🐉 Créatures : <b id="homeCreatures">0</b></span>
+<span>✨ Tirages : <b id="homeRolls">0</b></span>
+</div>
+</div>
+
+<div class="panel">
+<h2>🌟 Royaume actuel</h2>
+<div id="homeWorld"></div>
+<button onclick="showPage('worldPage',document.querySelectorAll('nav button')[3])">Voir les royaumes</button>
+</div>
+
+<div class="panel">
+<h2>⚔️ Progression des boss</h2>
+<div id="homeBosses" class="hint"></div>
 </div>
 </section>
 
-<section id="summon" class="hidden">
-<div class="panel">
-<h2>✨ Invocation</h2>
-<p>Choisis ton royaume pour invoquer ses créatures exclusives.</p>
-<select id="worldSelect" onchange="updateWorld()">
-<option value="0">🌑 Royaume des Ombres</option>
-<option value="1">❄️ Royaume du Givre</option>
-<option value="2">🔥 Royaume des Flammes</option>
-<option value="3">☀️ Royaume Céleste</option>
-</select>
-<div class="portal"><span id="portalIcon">🌌</span></div>
-<div id="result" class="result">Le portail attend ton invocation...</div>
-<div class="progress"><div id="bar"></div></div>
-<p id="timer">Prêt à invoquer</p>
-<button id="summonBtn" onclick="summon()">INVOQUER</button>
-<button id="autoBtn" onclick="toggleAuto()">AUTO : OFF</button>
-<p id="message">Une légende se cache peut-être ici...</p>
+<section class="page" id="summonPage">
+<div class="panel" style="text-align:center">
+<h2>✨ Le portail mystérieux</h2>
+<p class="hint">Une légende attend d'être découverte...</p>
+<div class="portal-wrap"><div class="portal" id="portal"><div class="core">✦</div></div></div>
+<div class="row" style="justify-content:center">
+<span class="badge" id="worldBadge">🌑 Royaume des Ombres</span>
+<span class="badge" id="potionBadge">Potion inactive</span>
+</div>
+<button id="summonBtn" onclick="summon()">✧ INVOQUER ✧</button>
+<button class="secondary" id="autoBtn" onclick="toggleAuto()">▶ AUTO : OFF</button>
+<div class="timer" id="timer">Portail prêt !</div>
+<div class="cooldown"><div class="cooldown-fill" id="cooldownFill"></div></div>
+<div class="message" id="message">Le portail attend ton invocation.</div>
+<div class="result" id="result"></div>
 </div>
 </section>
 
-<section id="bestiary" class="hidden">
+<section class="page" id="bestiaryPage">
 <div class="panel">
 <h2>🐉 Ton bestiaire</h2>
-<p>Voici les créatures que tu as découvertes.</p>
-<div class="grid" id="creatureGrid"></div>
+<p class="hint">Découvre les 20 créatures des quatre royaumes.</p>
+<div class="collection" id="collection"></div>
 </div>
 </section>
 
-<section id="worlds" class="hidden">
+<section class="page" id="worldPage">
 <div class="panel">
-<h2>🌍 Les quatre royaumes</h2>
-<div class="grid" id="worldGrid"></div>
+<h2>🌌 Les royaumes</h2>
+<p class="hint">Chaque royaume possède ses propres créatures. Progresse pour les débloquer.</p>
+<div class="worlds" id="worlds"></div>
 </div>
 </section>
+
+<section class="page" id="battlePage">
+<div class="panel">
+<h2>⚔️ Arène des légendes</h2>
+<p class="hint">Choisis trois créatures de ton bestiaire. Affronte ensuite le boss du royaume actuel !</p>
+<div class="mission">
+<b>🏅 Tes victoires contre les boss</b>
+<div id="bossProgress" class="hint"></div>
+</div>
+<h3>🛡️ Ton équipe</h3>
+<p class="hint">Il faut posséder au moins trois créatures différentes pour combattre.</p>
+<div class="team-grid">
+<div class="team-slot"><div>1️⃣</div><div id="teamPreview0" class="emoji">❔</div><select id="team0" onchange="saveTeam()"></select></div>
+<div class="team-slot"><div>2️⃣</div><div id="teamPreview1" class="emoji">❔</div><select id="team1" onchange="saveTeam()"></select></div>
+<div class="team-slot"><div>3️⃣</div><div id="teamPreview2" class="emoji">❔</div><select id="team2" onchange="saveTeam()"></select></div>
+</div>
+<div id="teamHint" class="hint" style="margin:12px 0"></div>
+<button onclick="startBattle()">⚔️ LANCER LE COMBAT</button>
+</div>
+
+<div class="panel" id="battlePanel" style="display:none">
+<h2>🔥 Combat en cours</h2>
+<div class="battle-arena">
+<div class="row"><span class="badge" id="battleWorld">Royaume</span><span class="badge" id="battleTurn">Ton tour</span></div>
+<div class="fighters">
+<div class="fighter">
+<div class="emoji" id="playerEmoji">🐉</div>
+<h3 id="playerFighter">Ta créature</h3>
+<div class="hint" id="playerHPText">100 / 100 PV</div>
+<div class="hpbar"><div id="playerHPBar" style="width:100%"></div></div>
+<div class="hint" id="playerStats"></div>
+</div>
+<div class="fighter">
+<div class="emoji" id="enemyEmoji">👹</div>
+<h3 id="enemyName">Boss</h3>
+<div class="hint" id="enemyHPText">100 / 100 PV</div>
+<div class="hpbar"><div id="enemyHPBar" style="width:100%"></div></div>
+<div class="hint" id="enemyStats"></div>
+</div>
+</div>
+<div class="hint" id="battleStatus">Le combat commence !</div>
+<div class="battle-actions">
+<button id="attackBtn" onclick="battleAction('attack')">⚔️ Attaque</button>
+<button id="specialBtn" onclick="battleAction('special')">✨ Attaque spéciale</button>
+<button id="defendBtn" onclick="battleAction('defend')">🛡️ Défendre</button>
+</div>
+<div class="battle-actions"><button class="secondary" onclick="switchFighter()">🔄 Changer de créature</button></div>
+<div class="battle-log" id="battleLog">Le combat va commencer...</div>
+</div>
+</div>
+
+<div class="panel">
+<h2>👑 Les boss des royaumes</h2>
+<div id="bossList"></div>
+</div>
+</section>
+
+<section class="page" id="shopPage">
+<div class="panel">
+<h2>🛍️ Boutique magique</h2>
+<div class="mission">
+<b>🧪 Potion de chance</b>
+<p class="hint">Améliore tes chances pendant les 3 prochaines invocations.</p>
+<div class="row"><span>Prix : 50 fragments</span><button onclick="buyPotion()">Acheter</button></div>
+</div>
+<div class="mission">
+<b>💎 Tes fragments</b>
+<p class="hint">Les fragments sont gagnés lorsque tu obtiens une créature déjà présente dans ton bestiaire.</p>
+<b id="shopFragments">0 fragments</b>
+</div>
+</div>
+</section>
+
+<section class="page" id="missionPage">
+<div class="panel">
+<h2>📋 Missions quotidiennes</h2>
+<p class="hint">Les missions sont renouvelées chaque jour.</p>
+<div id="missions"></div>
+</div>
+<div class="panel"><h2>🏆 Succès</h2><div id="achievements"></div></div>
+</section>
+
+<section class="page" id="profilePage">
+<div class="panel">
+<h2>👤 Profil du joueur</h2>
+<div style="font-size:50px">🧙</div>
+<h3 id="playerName">Invocateur</h3>
+<span class="badge" id="title">Novice</span>
+<p id="levelText">Niveau 1</p>
+<div class="progress"><div id="xpBar"></div></div>
+<div class="hint" id="xpText">0 / 100 XP</div>
+<input id="pseudoInput" maxlength="18" placeholder="Ton pseudo">
+<button onclick="saveProfile()">Enregistrer</button>
+</div>
+<div class="panel"><h2>📊 Statistiques</h2><div id="statistics" class="hint"></div></div>
+</section>
+
 </main>
 
-<footer>GEN LEGENDS 5.0 — L'aventure ne fait que commencer.</footer>
+<footer>GEN LEGENDS 5.0 · Que la chance accompagne tes légendes ✨</footer>
 
 <script>
+/* ===== LES 20 CREATURES ===== */
+
 const creatures=[
-[
-["Umbryx","Commune","🐺",100,20,15,20],
-["Nocteris","Commune","🦇",90,22,12,25],
-["Noxwing","Rare","🦉",140,35,22,30],
-["Shadowfang","Rare","🐈‍⬛",150,38,25,32],
-["Morvex","Épique","👹",210,55,40,25],
-["Darkraven","Épique","🐦‍⬛",190,60,30,45],
-["Abyssor","Légendaire","🐉",300,85,60,40],
-["Voidra","Légendaire","🦂",280,90,55,48],
-["Nekrath","Divine","💀",450,120,95,55],
-["Oblivion","Secrète","👁️",650,170,130,80]
-],
-[
-["Frostfang","Commune","🐻‍❄️",110,20,20,15],
-["Glacinet","Commune","🐧",95,18,18,22],
-["Snowraith","Rare","🦊",150,38,25,35],
-["Cryowolf","Rare","🐺",165,42,30,30],
-["Cryzalis","Épique","🦋",200,60,35,50],
-["Borealis","Épique","🦌",230,55,50,35],
-["Glacior","Légendaire","🐲",320,90,75,40],
-["Icefang","Légendaire","🦈",300,100,65,50],
-["Ymirion","Divine","🧊",470,130,100,55],
-["Absolute Zero","Secrète","❄️",680,180,140,85]
-],
-[
-["Flamby","Commune","🦎",100,25,15,25],
-["Cindrak","Commune","🦎",110,28,12,20],
-["Ignaris","Rare","🦅",145,42,22,35],
-["Magmox","Rare","🦬",180,40,35,20],
-["Varkhan","Épique","🐉",240,65,45,35],
-["Pyroclast","Épique","🦖",250,70,50,30],
-["Infernyx","Légendaire","🔥",310,100,60,55],
-["Solflare","Légendaire","🦁",330,95,75,50],
-["Drakoryn","Divine","🐲",480,145,100,60],
-["Apocalyx","Secrète","☄️",700,190,135,90]
-],
-[
-["Lumino","Commune","🕊️",95,22,15,30],
-["Aérius","Commune","🦋",100,20,18,35],
-["Solaryth","Rare","🦅",150,42,25,40],
-["Starwing","Rare","🦄",155,40,28,45],
-["Celesthorn","Épique","🦌",220,60,45,45],
-["Astralys","Épique","🌟",200,70,35,55],
-["Seraphion","Légendaire","👼",320,95,70,60],
-["Dracelest","Légendaire","🐉",340,100,75,55],
-["Elyndor","Divine","🌞",500,140,110,70],
-["Eclypsor","Secrète","🌌",720,200,145,100]
-]
+/* ROYAUME DES OMBRES */
+{name:"Umbryx",emoji:"🟣",rarity:"Common",world:0,fragments:5,description:"Une mystérieuse créature des ombres."},
+{name:"Noxwing",emoji:"🐦‍⬛",rarity:"Rare",world:0,fragments:10,description:"Un oiseau qui voyage dans la nuit."},
+{name:"Abyssor",emoji:"🐍",rarity:"Mythic",world:0,fragments:80,description:"Une créature issue des profondeurs."},
+{name:"Murklet",emoji:"👾",rarity:"Common",world:0,fragments:5,description:"Un petit esprit né dans les brumes sombres."},
+{name:"Vespera",emoji:"🦇",rarity:"Rare",world:0,fragments:10,description:"Une gardienne nocturne aux ailes mystérieuses."},
+
+/* ROYAUME DU GIVRE */
+{name:"Frostfang",emoji:"🐺",rarity:"Rare",world:1,fragments:10,description:"Le gardien glacé des montagnes."},
+{name:"Cryzalis",emoji:"🐉",rarity:"Legendary",world:1,fragments:40,description:"Un dragon aux pouvoirs légendaires."},
+{name:"Borealis",emoji:"🦌",rarity:"Common",world:1,fragments:5,description:"Un esprit paisible des aurores boréales."},
+{name:"Ymirak",emoji:"🦍",rarity:"Epic",world:1,fragments:20,description:"Un colosse qui contrôle les glaciers."},
+{name:"Shivera",emoji:"🦊",rarity:"Mythic",world:1,fragments:80,description:"Un renard mystique capable de geler le temps."},
+
+/* ROYAUME DES FLAMMES */
+{name:"Ignaris",emoji:"🦎",rarity:"Epic",world:2,fragments:20,description:"Une créature née des flammes."},
+{name:"Varkhan",emoji:"👹",rarity:"Epic",world:2,fragments:20,description:"Un puissant protecteur du feu."},
+{name:"Cindrake",emoji:"🐲",rarity:"Common",world:2,fragments:5,description:"Un jeune dragon qui crache des étincelles."},
+{name:"Pyroclast",emoji:"🦂",rarity:"Rare",world:2,fragments:10,description:"Un scorpion forgé dans la lave."},
+{name:"Solflare",emoji:"🦁",rarity:"Legendary",world:2,fragments:40,description:"Le lion solaire des terres brûlantes."},
+
+/* ROYAUME CELESTE */
+{name:"Solaryth",emoji:"🦅",rarity:"Legendary",world:3,fragments:40,description:"Un être lumineux venu des cieux."},
+{name:"Drakoryn",emoji:"🐲",rarity:"Divine",world:3,fragments:150,description:"Un dragon d'une puissance divine."},
+{name:"Eclypsor",emoji:"🌑",rarity:"Secret",world:3,fragments:300,description:"La légende la plus mystérieuse."},
+{name:"Auralis",emoji:"🦋",rarity:"Rare",world:3,fragments:10,description:"Un esprit céleste entouré de lumière."},
+{name:"Seraphex",emoji:"🦄",rarity:"Epic",world:3,fragments:20,description:"Une créature sacrée venue des étoiles."}
 ];
 
 const worlds=[
-["Royaume des Ombres","🌑","Un monde plongé dans les ténèbres."],
-["Royaume du Givre","❄️","Un royaume de glace éternelle."],
-["Royaume des Flammes","🔥","Un monde dominé par le feu."],
-["Royaume Céleste","☀️","Un royaume au-dessus des nuages."]
+{name:"Royaume des Ombres",emoji:"🌑",level:1,boss:"Morvath",bossEmoji:"👹",hp:260,attack:18,defense:5},
+{name:"Royaume du Givre",emoji:"❄️",level:10,boss:"Glacior",bossEmoji:"🧊",hp:430,attack:27,defense:9},
+{name:"Royaume des Flammes",emoji:"🔥",level:25,boss:"Ignarok",bossEmoji:"🔥",hp:650,attack:38,defense:13},
+{name:"Royaume Céleste",emoji:"☀️",level:50,boss:"Astreon",bossEmoji:"🌟",hp:950,attack:50,defense:18}
 ];
 
-const rarityReward={"Commune":5,"Rare":10,"Épique":20,"Légendaire":40,"Divine":150,"Secrète":300};
-const rarityClass={"Commune":"Common","Rare":"Rare","Épique":"Epique","Légendaire":"Legendaire","Divine":"Divine","Secrète":"Secrete"};
-const rarityWeight={"Commune":55,"Rare":25,"Épique":12,"Légendaire":6,"Divine":1.8,"Secrète":0.2};
+const rarityStats={
+Common:{hp:100,attack:15,defense:7,speed:8},
+Rare:{hp:125,attack:19,defense:10,speed:10},
+Epic:{hp:155,attack:24,defense:13,speed:12},
+Legendary:{hp:185,attack:30,defense:16,speed:14},
+Mythic:{hp:220,attack:36,defense:19,speed:16},
+Divine:{hp:260,attack:43,defense:23,speed:18},
+Secret:{hp:300,attack:50,defense:27,speed:20}
+};
 
-let data={fragments:0,summons:0,owned:[],level:1,xp:0};
-try{
-const saved=JSON.parse(localStorage.getItem("genLegends"));
-if(saved&&typeof saved==="object"){
-data={...data,...saved};
-}
-}catch(e){}
-if(!Array.isArray(data.owned))data.owned=[];
-data.owned=[...new Set(data.owned)];
-let busy=false,auto=false,autoTimer=null,remaining=0;
+const worldOdds=[
+{Common:45,Rare:45,Mythic:10},
+{Common:20,Rare:35,Epic:20,Legendary:15,Mythic:10},
+{Common:15,Rare:25,Epic:35,Legendary:20,Mythic:5},
+{Rare:25,Epic:25,Legendary:40,Divine:8,Secret:2}
+];
+
+const luckyOdds={
+Common:0.7,Rare:1,Epic:1.5,Legendary:2.5,Mythic:4,Divine:7,Secret:10
+};
+
+const messages=[
+"Le portail absorbe l'énergie...",
+"Une créature approche...",
+"La magie se rassemble...",
+"Les étoiles s'alignent...",
+"Une nouvelle légende se prépare..."
+];
+
+/* ===== SAUVEGARDE ===== */
+
+let data;
+try{data=JSON.parse(localStorage.getItem("genLegends")||"null")}catch(e){data=null}
+if(!data||typeof data!=="object")data={};
+
+data.rolls=Number(data.rolls)||0;
+data.fragments=Number(data.fragments)||0;
+data.owned=data.owned||{};
+data.xp=Number(data.xp)||0;
+data.level=Number(data.level)||1;
+data.pseudo=data.pseudo||"Invocateur";
+data.potion=Number(data.potion)||0;
+data.world=Number(data.world)||0;
+data.totalDuplicates=Number(data.totalDuplicates)||0;
+data.daily=data.daily||{date:"",rolls:0,discoveries:0,rare:0};
+data.battleTeam=Array.isArray(data.battleTeam)?data.battleTeam:[];
+data.bossWins=Array.isArray(data.bossWins)?data.bossWins:[false,false,false,false];
+while(data.bossWins.length<4)data.bossWins.push(false);
+data.battleVictories=Number(data.battleVictories)||0;
+
+if(data.world<0||data.world>3)data.world=0;
+
+let busy=false;
+let autoRunning=false;
+let cooldownInterval=null;
+let autoTimeout=null;
+let battle=null;
+
+/* ===== OUTILS ===== */
 
 function save(){
 localStorage.setItem("genLegends",JSON.stringify(data));
-updateStats();
+update();
 }
 
-function updateStats(){
+function showPage(id,button){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+if(button)button.classList.add("active");
+window.scrollTo({top:0,behavior:"smooth"});
+if(id==="battlePage")renderTeamSelectors();
+}
+
+function rarityClass(r){return r.toLowerCase()}
+
+function getTitle(){
+if(data.level>=50)return "Légende céleste";
+if(data.level>=25)return "Maître des flammes";
+if(data.level>=10)return "Gardien du givre";
+if(data.level>=5)return "Invocateur confirmé";
+return "Novice";
+}
+
+/* ===== AFFICHAGE ===== */
+
+function update(){
 document.getElementById("fragments").textContent=data.fragments;
-document.getElementById("summons").textContent=data.summons;
-document.getElementById("discoveries").textContent=data.owned.length;
-document.getElementById("level").textContent=data.level;
+document.getElementById("rolls").textContent=data.rolls;
+document.getElementById("discovered").textContent=Object.keys(data.owned).filter(n=>data.owned[n]>0).length+"/20";
+
+document.getElementById("playerName").textContent=data.pseudo;
+document.getElementById("levelText").textContent="Niveau "+data.level;
+document.getElementById("title").textContent=getTitle();
+
+let needed=data.level*100;
+let percent=Math.min(100,data.xp/needed*100);
+
+document.getElementById("xpBar").style.width=percent+"%";
+document.getElementById("xpText").textContent=data.xp+" / "+needed+" XP";
+
+document.getElementById("homeLevel").textContent="Niveau "+data.level;
+document.getElementById("homeTitle").textContent=getTitle();
+document.getElementById("homeXpBar").style.width=percent+"%";
+document.getElementById("homeXpText").textContent=data.xp+" / "+needed+" XP";
+document.getElementById("homeCreatures").textContent=Object.keys(data.owned).filter(n=>data.owned[n]>0).length;
+document.getElementById("homeRolls").textContent=data.rolls;
+
+document.getElementById("homeWorld").textContent=worlds[data.world].emoji+" "+worlds[data.world].name;
+document.getElementById("worldBadge").textContent=worlds[data.world].emoji+" "+worlds[data.world].name;
+document.getElementById("potionBadge").textContent=data.potion>0?"🧪 Potion : "+data.potion+" tirages":"Potion inactive";
+document.getElementById("shopFragments").textContent=data.fragments+" fragments";
+
+renderCollection();
+renderWorlds();
+renderMissions();
+renderAchievements();
+renderStatistics();
+renderBossProgress();
 }
 
-function showPage(id){
-["home","summon","bestiary","worlds"].forEach(x=>document.getElementById(x).classList.add("hidden"));
-document.getElementById(id).classList.remove("hidden");
-if(id==="bestiary")renderBestiary();
-if(id==="worlds")renderWorlds();
+function renderCollection(){
+let html="";
+for(const c of creatures){
+if(!data.owned[c.name])continue;
+
+html+=`
+<div class="creature-card ${rarityClass(c.rarity)}">
+<span class="count">×${data.owned[c.name]}</span>
+<div class="emoji">${c.emoji}</div>
+<strong>${c.name}</strong>
+<small>${c.rarity}</small>
+<p class="hint">${c.description}</p>
+</div>`;
+}
+document.getElementById("collection").innerHTML=html||'<p class="hint">Ton bestiaire est encore vide. Fais ta première invocation !</p>';
 }
 
-function updateWorld(){
-const w=Number(document.getElementById("worldSelect").value);
-document.getElementById("portalIcon").textContent=["🌌","❄️","🔥","☀️"][w];
-document.getElementById("result").textContent=worlds[w][0]+" sélectionné.";
+function renderWorlds(){
+let html="";
+worlds.forEach((w,i)=>{
+let unlocked=data.level>=w.level;
+let count=creatures.filter(c=>c.world===i).length;
+let discovered=creatures.filter(c=>c.world===i&&data.owned[c.name]).length;
+
+html+=`
+<div class="world ${unlocked?"":"locked"} ${data.world===i?"selected":""}">
+<b>${w.emoji} ${w.name}</b>
+<small>${unlocked?"Disponible":"Niveau "+w.level+" requis"}</small>
+<p class="hint">🐉 ${discovered}/${count} créatures découvertes</p>
+<button class="secondary" ${unlocked?"":"disabled"} onclick="selectWorld(${i})">${data.world===i?"Royaume actuel":"Explorer"}</button>
+</div>`;
+});
+document.getElementById("worlds").innerHTML=html;
 }
 
-function chooseCreature(w){
-const pool=creatures[w];
-let total=pool.reduce((s,c)=>s+(rarityWeight[c[1]]||1),0);
+function renderMissions(){
+let d=data.daily;
+let tasks=[
+["Faire 5 invocations",d.rolls,5],
+["Découvrir 2 créatures",d.discoveries,2],
+["Obtenir une créature Rare ou mieux",d.rare,1]
+];
+
+document.getElementById("missions").innerHTML=tasks.map(t=>{
+let done=t[1]>=t[2];
+return `
+<div class="mission">
+<div class="row"><b>${done?"✅":"🎯"} ${t[0]}</b><span>${Math.min(t[1],t[2])}/${t[2]}</span></div>
+<div class="progress"><div style="width:${Math.min(100,t[1]/t[2]*100)}%"></div></div>
+<small>${done?"Mission terminée !":"Continue pour terminer."}</small>
+</div>`;
+}).join("");
+}
+
+function renderAchievements(){
+let list=[
+["Première invocation",data.rolls>=1],
+["Collectionneur",Object.keys(data.owned).filter(n=>data.owned[n]>0).length>=5],
+["Collection complète",Object.keys(data.owned).filter(n=>data.owned[n]>0).length>=20],
+["Cent invocations",data.rolls>=100],
+["Maître des fragments",data.fragments>=500],
+["Légende",data.level>=50],
+["Premier boss vaincu",data.battleVictories>=1],
+["Chasseur de boss",data.battleVictories>=4]
+];
+
+document.getElementById("achievements").innerHTML=list.map(a=>
+`<div class="mission">${a[1]?"🏆":"🔒"} ${a[0]} <small>${a[1]?"Débloqué":"À débloquer"}</small></div>`
+).join("");
+}
+
+function renderStatistics(){
+document.getElementById("statistics").innerHTML=`
+Niveau : ${data.level}<br>
+Expérience : ${data.xp} XP<br>
+Total d'invocations : ${data.rolls}<br>
+Créatures différentes : ${Object.keys(data.owned).filter(n=>data.owned[n]>0).length}/20<br>
+Doublons obtenus : ${data.totalDuplicates}<br>
+Fragments disponibles : ${data.fragments}<br>
+Victoires contre les boss : ${data.battleVictories}`;
+}
+
+function renderBossProgress(){
+let html=worlds.map((w,i)=>
+`${w.emoji} ${w.boss} : ${data.bossWins[i]?"🏆 Vaincu":"🔒 Pas encore vaincu"}`
+).join("<br>");
+
+document.getElementById("bossProgress").innerHTML=html;
+document.getElementById("homeBosses").innerHTML=html;
+
+document.getElementById("bossList").innerHTML=worlds.map((w,i)=>`
+<div class="mission">
+<div class="row"><b>${w.bossEmoji} ${w.boss}</b><span>${data.bossWins[i]?"🏆 Vaincu":"⚔️ À affronter"}</span></div>
+<small>${w.name} · ${w.hp} PV · Niveau ${w.level} requis</small>
+</div>`).join("");
+}
+
+/* ===== PROFIL ET PROGRESSION ===== */
+
+function saveProfile(){
+let value=document.getElementById("pseudoInput").value.trim();
+if(!value)return;
+data.pseudo=value;
+save();
+document.getElementById("message").textContent="Profil enregistré !";
+}
+
+function selectWorld(i){
+if(data.level<worlds[i].level)return;
+data.world=i;
+save();
+document.getElementById("message").textContent="Bienvenue dans "+worlds[i].name+" !";
+}
+
+function resetDaily(){
+let today=new Date().toLocaleDateString();
+if(data.daily.date!==today){
+data.daily={date:today,rolls:0,discoveries:0,rare:0};
+}
+}
+
+function addXP(amount){
+data.xp+=amount;
+while(data.xp>=data.level*100){
+data.xp-=data.level*100;
+data.level++;
+document.getElementById("message").textContent="🎉 Niveau supérieur ! Niveau "+data.level+" !";
+}
+}
+
+/* ===== INVOCATIONS ===== */
+
+function chooseCreature(){
+let pool=creatures.filter(c=>c.world===data.world);
+let odds={...worldOdds[data.world]};
+
+/* La potion augmente les chances des raretés élevées */
+if(data.potion>0){
+Object.keys(odds).forEach(r=>{
+odds[r]=odds[r]*(luckyOdds[r]||1);
+});
+}
+
+let total=Object.values(odds).reduce((a,b)=>a+b,0);
 let roll=Math.random()*total;
-for(const c of pool){
-roll-=rarityWeight[c[1]]||1;
-if(roll<=0)return c;
+let rarity=Object.keys(odds)[0];
+
+for(const r of Object.keys(odds)){
+roll-=odds[r];
+if(roll<0){rarity=r;break}
 }
-return pool[0];
+
+let candidates=pool.filter(c=>c.rarity===rarity);
+if(!candidates.length)candidates=pool;
+
+return candidates[Math.floor(Math.random()*candidates.length)];
 }
 
 function summon(){
 if(busy)return;
+
 busy=true;
-remaining=5;
-const btn=document.getElementById("summonBtn");
-btn.disabled=true;
-const bar=document.getElementById("bar");
-const timer=document.getElementById("timer");
-const result=document.getElementById("result");
-const messages=["Le portail tremble...","Une énergie mystérieuse approche...","Une créature arrive...","Le royaume révèle un secret..."];
-document.getElementById("message").textContent=messages[Math.floor(Math.random()*messages.length)];
-let elapsed=0;
-const interval=setInterval(()=>{
-elapsed+=0.1;
-remaining=Math.max(0,5-elapsed);
-bar.style.width=(elapsed/5*100)+"%";
-timer.textContent="Prochaine invocation dans "+Math.ceil(remaining)+" secondes";
-if(elapsed>=5){
-clearInterval(interval);
-const w=Number(document.getElementById("worldSelect").value);
-const c=chooseCreature(w);
-const key=c[0];
-const isNew=!data.owned.includes(key);
-if(isNew)data.owned.push(key);
-else data.fragments+=rarityReward[c[1]];
-data.summons++;
-data.xp=(data.xp||0)+20;
-while(data.xp>=data.level*100){
-data.xp-=data.level*100;
-data.level++;
+document.getElementById("summonBtn").disabled=true;
+document.getElementById("portal").classList.add("busy");
+
+let chosen=chooseCreature();
+let duplicate=!!data.owned[chosen.name];
+
+data.rolls++;
+data.owned[chosen.name]=(data.owned[chosen.name]||0)+1;
+
+if(duplicate){
+data.fragments+=chosen.fragments;
+data.totalDuplicates++;
 }
-result.innerHTML=(isNew?"🎉 NOUVELLE CRÉATURE !":"🔁 DOUBLON !")+"<br><b>"+c[2]+" "+c[0]+"</b><br><span class='rarity'>"+c[1]+"</span><br>"+(isNew?"Elle rejoint ton bestiaire !":"+"+rarityReward[c[1]]+" fragments");
-timer.textContent="Prêt à invoquer";
-bar.style.width="0";
-busy=false;
-btn.disabled=false;
+if(!duplicate)data.daily.discoveries++;
+
+data.daily.rolls++;
+
+if(["Rare","Epic","Legendary","Mythic","Divine","Secret"].includes(chosen.rarity)){
+data.daily.rare++;
+}
+
+if(data.potion>0)data.potion--;
+
+addXP(10);
+
+document.getElementById("result").innerHTML=`
+<div class="result-card ${rarityClass(chosen.rarity)}">
+<div class="emoji">${chosen.emoji}</div>
+<h3>${chosen.name}</h3>
+<p>${chosen.rarity}</p>
+<small>${duplicate?"Doublon ! +"+chosen.fragments+" fragments":"Nouvelle créature découverte !"}</small>
+<p class="hint">${chosen.description}</p>
+</div>`;
+
+document.getElementById("message").textContent=duplicate?
+"Tu as obtenu des fragments !":
+"Une nouvelle légende rejoint ton bestiaire !";
+
 save();
-if(auto)autoTimer=setTimeout(summon,300);
+startCooldown();
+}
+
+function startCooldown(){
+let duration=5000;
+let start=Date.now();
+let lastMessage=0;
+
+document.getElementById("portal").classList.add("busy");
+
+cooldownInterval=setInterval(()=>{
+let elapsed=Date.now()-start;
+let remaining=Math.max(0,duration-elapsed);
+let seconds=Math.ceil(remaining/1000);
+
+document.getElementById("timer").textContent="Prochaine invocation dans "+seconds+" s";
+document.getElementById("cooldownFill").style.width=(elapsed/duration*100)+"%";
+
+let currentMessage=Math.floor(elapsed/1000);
+if(currentMessage>lastMessage&&remaining>0){
+lastMessage=currentMessage;
+document.getElementById("message").textContent=messages[Math.floor(Math.random()*messages.length)];
+}
+
+if(remaining<=0){
+clearInterval(cooldownInterval);
+busy=false;
+
+document.getElementById("summonBtn").disabled=false;
+document.getElementById("portal").classList.remove("busy");
+document.getElementById("timer").textContent="Portail prêt !";
+document.getElementById("cooldownFill").style.width="0%";
+
+if(autoRunning){
+autoTimeout=setTimeout(()=>{
+if(autoRunning)summon();
+},200);
+}
 }
 },100);
 }
 
 function toggleAuto(){
-auto=!auto;
-document.getElementById("autoBtn").textContent="AUTO : "+(auto?"ON":"OFF");
-if(!auto&&autoTimer)clearTimeout(autoTimer);
-if(auto&&!busy)summon();
+autoRunning=!autoRunning;
+document.getElementById("autoBtn").textContent=autoRunning?"⏸ AUTO : ON":"▶ AUTO : OFF";
+
+if(autoRunning){
+document.getElementById("message").textContent="Invocation automatique activée !";
+if(!busy)summon();
+}else{
+clearTimeout(autoTimeout);
+document.getElementById("message").textContent="Invocation automatique arrêtée.";
+}
 }
 
-function renderBestiary(){
-const grid=document.getElementById("creatureGrid");
-grid.innerHTML="";
-creatures.flat().forEach(c=>{
-const owned=data.owned.includes(c[0]);
-const div=document.createElement("div");
-div.className="card "+rarityClass[c[1]]+(owned?" owned":"");
-div.innerHTML="<div class='art'>"+(owned?c[2]:"❔")+"</div><h3>"+(owned?c[0]:"???")+"</h3><div class='rarity'>"+(owned?c[1]:"Non découverte")+"</div>"+(owned?"<small>❤️ "+c[3]+" PV</small><small>⚔️ "+c[4]+" Attaque</small><small>🛡️ "+c[5]+" Défense</small><small>⚡ "+c[6]+" Vitesse</small>":"<small>Invoque pour la découvrir</small>");
-grid.appendChild(div);
-});
+function buyPotion(){
+if(data.fragments<50){
+document.getElementById("message").textContent="Pas assez de fragments !";
+return;
+}
+data.fragments-=50;
+data.potion+=3;
+save();
+document.getElementById("message").textContent="🧪 Potion achetée ! 3 invocations améliorées.";
 }
 
-function renderWorlds(){
-const grid=document.getElementById("worldGrid");
-grid.innerHTML="";
-worlds.forEach((w,i)=>{
-const count=creatures[i].filter(c=>data.owned.includes(c[0])).length;
-const div=document.createElement("div");
-div.className="card";
-div.innerHTML="<div class='art'>"+w[1]+"</div><h3>"+w[0]+"</h3><p>"+w[2]+"</p><b>"+count+"/10 créatures découvertes</b><br><br><button onclick='selectWorld("+i+")'>Explorer</button>";
-grid.appendChild(div);
-});
+/* ===== SYSTEME DE COMBAT ===== */
+
+function getOwnedCreatures(){
+return creatures.filter(c=>(data.owned[c.name]||0)>0);
 }
 
-function selectWorld(i){
-document.getElementById("worldSelect").value=i;
-updateWorld();
-showPage("summon");
+function getStats(c){
+let s=rarityStats[c.rarity];
+let levelBonus=Math.floor((data.level-1)*0.7);
+
+return{
+hp:s.hp+levelBonus*3,
+attack:s.attack+levelBonus,
+defense:s.defense+Math.floor(levelBonus/2),
+speed:s.speed
+};
 }
 
-updateStats();
+function renderTeamSelectors(){
+let owned=getOwnedCreatures();
+
+let options='<option value="">-- Choisir --</option>'+
+owned.map(c=>`<option value="${c.name}">${c.emoji} ${c.name} (${c.rarity})</option>`).join("");
+
+for(let i=0;i<3;i++){
+let el=document.getElementById("team"+i);
+if(!el)continue;
+
+let previous=data.battleTeam[i]||"";
+el.innerHTML=options;
+
+if(owned.some(c=>c.name===previous))el.value=previous;
+else el.value="";
+
+updateTeamPreview(i);
+}
+
+document.getElementById("teamHint").textContent=owned.length<3?
+"Il te faut au moins 3 créatures différentes. Continue les invocations pour compléter ton équipe.":
+"Sélectionne trois créatures différentes pour former ton équipe.";
+}
+
+function updateTeamPreview(i){
+let name=document.getElementById("team"+i).value;
+let c=creatures.find(x=>x.name===name);
+document.getElementById("teamPreview"+i).textContent=c?c.emoji:"❔";
+}
+
+function saveTeam(){
+let names=[0,1,2].map(i=>document.getElementById("team"+i).value);
+data.battleTeam=names;
+[0,1,2].forEach(updateTeamPreview);
+localStorage.setItem("genLegends",JSON.stringify(data));
+}
+
+function startBattle(){
+if(battle&&!battle.finished){
+alert("Un combat est déjà en cours !");
+return;
+}
+
+let names=[0,1,2].map(i=>document.getElementById("team"+i).value);
+
+if(names.some(n=>!n)||new Set(names).size!==3){
+alert("Choisis trois créatures différentes !");
+return;
+}
+
+let team=names.map(n=>creatures.find(c=>c.name===n));
+
+if(team.some(c=>!c||!data.owned[c.name])){
+alert("Tu ne possèdes pas toutes ces créatures.");
+return;
+}
+
+let w=worlds[data.world];
+
+if(data.level<w.level){
+alert("Tu n'as pas encore le niveau requis pour ce royaume.");
+return;
+}
+
+let bossScale=1+Math.max(0,data.level-w.level)*0.025;
+
+battle={
+world:data.world,
+team:team.map(c=>{
+let s=getStats(c);
+return{
+name:c.name,
+emoji:c.emoji,
+rarity:c.rarity,
+maxHp:s.hp,
+hp:s.hp,
+attack:s.attack,
+defense:s.defense,
+speed:s.speed,
+specialUsed:false
+};
+}),
+active:0,
+enemy:{
+name:w.boss,
+emoji:w.bossEmoji,
+maxHp:Math.round(w.hp*bossScale),
+hp:Math.round(w.hp*bossScale),
+attack:Math.round(w.attack*bossScale),
+defense:w.defense
+},
+defending:false,
+finished:false,
+log:["⚔️ Le combat commence ! "+w.boss+" apparaît !"]
+};
+
+document.getElementById("battlePanel").style.display="block";
+renderBattle();
+document.getElementById("battlePanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function renderBattle(){
+if(!battle)return;
+
+let p=battle.team[battle.active];
+let e=battle.enemy;
+
+document.getElementById("battleWorld").textContent=worlds[battle.world].name;
+document.getElementById("battleTurn").textContent=battle.finished?"Combat terminé":"À toi de jouer";
+
+document.getElementById("playerEmoji").textContent=p.emoji;
+document.getElementById("playerFighter").textContent=p.name;
+document.getElementById("playerHPText").textContent=Math.max(0,p.hp)+" / "+p.maxHp+" PV";
+document.getElementById("playerHPBar").style.width=Math.max(0,p.hp/p.maxHp*100)+"%";
+document.getElementById("playerStats").textContent="ATQ "+p.attack+" · DEF "+p.defense;
+
+document.getElementById("enemyEmoji").textContent=e.emoji;
+document.getElementById("enemyName").textContent=e.name;
+document.getElementById("enemyHPText").textContent=Math.max(0,e.hp)+" / "+e.maxHp+" PV";
+document.getElementById("enemyHPBar").style.width=Math.max(0,e.hp/e.maxHp*100)+"%";
+document.getElementById("enemyStats").textContent="ATQ "+e.attack+" · DEF "+e.defense;
+
+document.getElementById("battleStatus").textContent=battle.finished?
+"Le combat est terminé.":p.name+" est au combat !";
+
+document.getElementById("battleLog").innerHTML=battle.log.slice(-6).map(x=>"• "+x).join("<br>");
+
+let disabled=battle.finished;
+document.getElementById("attackBtn").disabled=disabled;
+document.getElementById("specialBtn").disabled=disabled||p.specialUsed;
+document.getElementById("specialBtn").textContent=p.specialUsed?"✨ Spéciale utilisée":"✨ Attaque spéciale";
+document.getElementById("defendBtn").disabled=disabled;
+}
+
+function battleAction(action){
+if(!battle||battle.finished)return;
+
+let p=battle.team[battle.active];
+let e=battle.enemy;
+let damage=0;
+
+if(action==="attack"){
+damage=Math.max(5,p.attack+Math.floor(Math.random()*9)-e.defense);
+e.hp=Math.max(0,e.hp-damage);
+battle.log.push(p.name+" attaque "+e.name+" et inflige "+damage+" dégâts !");
+}
+else if(action==="special"){
+if(p.specialUsed)return;
+
+p.specialUsed=true;
+damage=Math.max(10,Math.round(p.attack*1.9+Math.random()*10)-e.defense);
+e.hp=Math.max(0,e.hp-damage);
+battle.log.push("✨ "+p.name+" lance son attaque spéciale : "+damage+" dégâts !");
+}
+else if(action==="defend"){
+battle.defending=true;
+battle.log.push("🛡️ "+p.name+" se met en défense. Les dégâts reçus seront réduits !");
+}
+
+if(e.hp<=0){
+winBattle();
+return;
+}
+
+enemyTurn();
+}
+
+function enemyTurn(){
+if(!battle||battle.finished)return;
+
+let p=battle.team[battle.active];
+let e=battle.enemy;
+
+let damage=Math.max(3,e.attack+Math.floor(Math.random()*7)-p.defense);
+
+if(battle.defending){
+damage=Math.ceil(damage*0.35);
+battle.defending=false;
+}
+
+p.hp=Math.max(0,p.hp-damage);
+battle.log.push(e.name+" riposte et inflige "+damage+" dégâts à "+p.name+" !");
+
+if(p.hp<=0){
+battle.log.push("💫 "+p.name+" ne peut plus continuer !");
+
+let next=battle.team.findIndex((c,i)=>i>battle.active&&c.hp>0);
+
+if(next===-1){
+battle.finished=true;
+battle.log.push("❌ Ton équipe a été vaincue. Tu peux retenter le combat !");
+}else{
+battle.active=next;
+battle.log.push("🔄 "+battle.team[next].name+" entre dans l'arène !");
+}
+}
+
+renderBattle();
+}
+
+function switchFighter(){
+if(!battle||battle.finished)return;
+
+let options=battle.team.map((c,i)=>c.hp>0&&i!==battle.active?i:-1).filter(i=>i>=0);
+
+if(!options.length){
+alert("Aucune autre créature disponible !");
+return;
+}
+
+let choice=options[0];
+
+if(options.length>1){
+let answer=prompt("Choisis une créature :\n"+
+options.map((i,n)=>(n+1)+". "+battle.team[i].name).join("\n")+
+"\nEntre son numéro.");
+
+let index=Number(answer)-1;
+if(!Number.isInteger(index)||index<0||index>=options.length)return;
+choice=options[index];
+}
+
+battle.active=choice;
+battle.log.push("🔄 Tu envoies "+battle.team[choice].name+" au combat !");
+enemyTurn();
+}
+
+function winBattle(){
+if(!battle||battle.finished)return;
+
+battle.enemy.hp=0;
+battle.finished=true;
+
+let firstWin=!data.bossWins[battle.world];
+let rewardFragments=firstWin?100+battle.world*50:25;
+let rewardXP=firstWin?150+battle.world*50:35;
+
+data.fragments+=rewardFragments;
+addXP(rewardXP);
+
+if(firstWin)data.bossWins[battle.world]=true;
+
+data.battleVictories++;
+
+battle.log.push("🏆 VICTOIRE ! "+battle.enemy.name+" est vaincu !");
+battle.log.push("🎁 Récompenses : +"+rewardFragments+" fragments et +"+rewardXP+" XP !");
+
+renderBattle();
+save();
+
+document.getElementById("battleStatus").textContent="🏆 VICTOIRE ! Tu as remporté le combat !";
+}
+
+/* ===== INITIALISATION ===== */
+
+resetDaily();
+document.getElementById("pseudoInput").value=data.pseudo;
+update();
+renderTeamSelectors();
+
 </script>
 </body>
 </html>
-```
