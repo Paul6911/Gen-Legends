@@ -6,59 +6,191 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GEN LEGENDS</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Manrope:wght@400;600;800&display=swap');
+
 *{box-sizing:border-box}
-body{margin:0;background:#090b18;color:white;font-family:Arial,sans-serif;text-align:center}
-header{padding:25px 12px;background:linear-gradient(120deg,#17113b,#142b48)}
-h1{font-size:32px;letter-spacing:4px;color:#b9a2ff;margin:8px}
-header p{color:#c6c5dc}
-main{max-width:650px;margin:auto;padding:18px}
-.panel{background:#15182c;border:1px solid #34365b;border-radius:18px;padding:20px;margin:15px 0}
-button,select{background:#7655df;color:white;border:0;border-radius:10px;padding:13px 20px;font-size:16px;margin:6px;cursor:pointer}
+body{
+margin:0;
+background:radial-gradient(ellipse at top,#39205f,#15112e 45%,#080714);
+color:white;
+font-family:Manrope,Arial,sans-serif;
+min-height:100vh;
+}
+header{
+text-align:center;
+padding:30px 12px;
+border-bottom:1px solid #a78bfa55;
+}
+h1{
+font:800 clamp(30px,7vw,52px) Cinzel,serif;
+letter-spacing:5px;
+color:#c9b5ff;
+text-shadow:0 0 25px #a78bfa;
+margin:8px;
+}
+.subtitle{color:#c4b8e9;letter-spacing:3px;font-size:12px}
+main{max-width:950px;margin:auto;padding:18px 12px}
+.panel{
+background:#17142ee8;
+border:1px solid #a78bfa55;
+border-radius:18px;
+padding:20px;
+margin:15px 0;
+box-shadow:0 10px 35px #0007;
+}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{
+background:#292345;
+padding:13px 5px;
+border-radius:12px;
+text-align:center;
+}
+.stat span{font-size:10px;color:#c5b9e8}
+.stat b{display:block;font-size:22px;margin-top:5px}
+h2{font:700 20px Cinzel,serif}
+.hint{color:#b9b1d5;font-size:12px}
+.portal-wrap{display:grid;place-items:center;padding:25px 0}
+.portal{
+width:min(65vw,260px);
+aspect-ratio:1;
+border-radius:50%;
+position:relative;
+display:grid;
+place-items:center;
+background:radial-gradient(circle,#080714 40%,#5b3291 44%,#c2a5ff 47%,#241444 51%,#080714 60%);
+box-shadow:0 0 30px #a78bfa,0 0 85px #7547e8;
+animation:pulse 3s infinite;
+}
+.portal:before,.portal:after{
+content:"";
+position:absolute;
+inset:-10px;
+border-radius:50%;
+border:2px solid #c9b5ff;
+border-left-color:transparent;
+border-right-color:#67e8f9;
+animation:spin 10s linear infinite;
+}
+.portal:after{
+inset:10px;
+border:1px dashed white;
+animation:spin 15s linear infinite reverse;
+}
+.core{font-size:75px;animation:float 3s infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-10px) scale(1.1)}}
+@keyframes pulse{50%{filter:brightness(1.4)}}
+button{
+border:0;
+border-radius:12px;
+padding:15px 20px;
+font-weight:800;
+color:#160e2b;
+background:linear-gradient(100deg,#d8c8ff,#9d83ff,#74e6f3);
+cursor:pointer;
+}
 button:active{transform:scale(.97)}
-#result{min-height:145px;display:flex;align-items:center;justify-content:center;flex-direction:column}
-.creature{font-size:65px}
-.name{font-size:23px;font-weight:bold;margin:8px}
-.common{color:#c4c4c4}.rare{color:#58baff}.epic{color:#c17aff}
-.legendary{color:#ffbd45}.mythic{color:#ff6b9f}
-.divine{color:#fff18a}.secret{color:#ff4747}
-.stats{display:flex;justify-content:space-around;flex-wrap:wrap;gap:12px}
-.stat{background:#222541;border-radius:12px;padding:12px;flex:1}
-#collection{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.item{background:#222541;border-radius:12px;padding:12px}
-small{color:#b6b7d0}
+.summon{width:min(100%,300px);font-size:14px}
+.result{min-height:110px;display:grid;place-items:center;margin-top:15px}
+.result-card{
+width:min(100%,290px);
+padding:18px;
+border-radius:16px;
+background:linear-gradient(145deg,#30234f,#111027);
+border:1px solid var(--rarity);
+box-shadow:0 0 30px var(--rarity);
+text-align:center;
+animation:appear .4s;
+}
+.result-card .emoji{font-size:60px}
+.result-card h3{font:700 23px Cinzel;margin:8px}
+.result-card p{color:var(--rarity);font-weight:bold;text-transform:uppercase}
+@keyframes appear{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+.collection{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
+gap:10px;
+margin-top:15px;
+}
+.creature-card{
+position:relative;
+text-align:center;
+padding:15px 8px;
+border-radius:14px;
+background:linear-gradient(145deg,#292345,#121027);
+border:1px solid var(--rarity);
+box-shadow:inset 0 0 20px color-mix(in srgb,var(--rarity) 20%,transparent);
+}
+.creature-card .emoji{font-size:38px}
+.creature-card strong{display:block;margin:7px;font:600 13px Cinzel}
+.creature-card small{color:var(--rarity);text-transform:uppercase}
+.count{position:absolute;right:7px;top:7px;font-size:11px}
+.worlds{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.world{padding:15px;background:#ffffff09;border:1px solid #a78bfa55;border-radius:12px}
+.world b{display:block;font:600 14px Cinzel;margin-bottom:5px}
+.world small{color:#b9b1d5}
+.common{--rarity:#b8b8c8}
+.rare{--rarity:#63c8ff}
+.epic{--rarity:#bd83ff}
+.legendary{--rarity:#ffd166}
+.mythic{--rarity:#ff75c8}
+.divine{--rarity:#fff2a1}
+.secret{--rarity:#ff626d}
+.empty{grid-column:1/-1;text-align:center;color:#aaa;padding:20px}
+footer{text-align:center;color:#77718f;font-size:11px;padding:20px}
+@media(max-width:480px){.worlds{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+
 <header>
+<div>UN MONDE · MILLE LÉGENDES</div>
 <h1>GEN LEGENDS</h1>
-<p>Le monde des créatures légendaires</p>
+<div class="subtitle">LE PORTAIL DES OMBRES</div>
 </header>
+
 <main>
-<div class="panel">
-<h2>⚡ Royaume des Ombres</h2>
-<p>Invoque des créatures et découvre leur rareté !</p>
+
 <div class="stats">
-<div class="stat">💎 Fragments<br><b id="fragments">0</b></div>
-<div class="stat">🎲 Invocations<br><b id="rolls">0</b></div>
-<div class="stat">📖 Découvertes<br><b id="discovered">0</b></div>
+<div class="stat"><span>FRAGMENTS</span><b id="fragments">0</b></div>
+<div class="stat"><span>INVOCATIONS</span><b id="rolls">0</b></div>
+<div class="stat"><span>DÉCOUVERTES</span><b id="discovered">0 / 10</b></div>
 </div>
-<br>
-<button onclick="summon()">✨ INVOQUER</button>
-<div id="result">Le portail attend ton invocation...</div>
+
+<section class="panel" style="text-align:center">
+<h2>Le portail mystérieux</h2>
+<p class="hint">Le voile entre les mondes est prêt à s'ouvrir...</p>
+
+<div class="portal-wrap">
+<div class="portal">
+<div class="core">✦</div>
 </div>
-<div class="panel">
-<h2>📖 Bestiaire</h2>
-<p><small>Tes créatures découvertes apparaîtront ici.</small></p>
-<div id="collection"></div>
 </div>
-<div class="panel">
-<h2>🌌 Les mondes</h2>
-<p>🌑 Ombres — Niveau 1</p>
-<p>❄️ Givre — Niveau 10</p>
-<p>🔥 Flammes — Niveau 25</p>
-<p>☀️ Céleste — Niveau 50</p>
+
+<button class="summon" onclick="summon()">✧ INVOQUER UNE CRÉATURE ✧</button>
+<div class="result" id="result">Une légende attend d'être découverte.</div>
+</section>
+
+<section class="panel">
+<h2>📜 Bestiaire</h2>
+<p class="hint">Toutes tes créatures découvertes.</p>
+<div class="collection" id="collection"></div>
+</section>
+
+<section class="panel">
+<h2>🌌 Les royaumes</h2>
+<div class="worlds">
+<div class="world"><b>🌑 Royaume des Ombres</b><small>Disponible · Niveau 1</small></div>
+<div class="world"><b>❄️ Royaume du Givre</b><small>Débloqué au niveau 10</small></div>
+<div class="world"><b>🔥 Royaume des Flammes</b><small>Débloqué au niveau 25</small></div>
+<div class="world"><b>☀️ Royaume Céleste</b><small>Débloqué au niveau 50</small></div>
 </div>
+</section>
+
 </main>
+
+<footer>GEN LEGENDS · Que la chance accompagne tes invocations</footer>
+
 <script>
 const creatures=[
 {name:"Umbryx",emoji:"🟣",rarity:"Common",chance:60,fragments:5},
@@ -68,43 +200,81 @@ const creatures=[
 {name:"Varkhan",emoji:"👹",rarity:"Epic",chance:0,fragments:20},
 {name:"Cryzalis",emoji:"🐉",rarity:"Legendary",chance:4,fragments:40},
 {name:"Solaryth",emoji:"🦅",rarity:"Legendary",chance:0,fragments:40},
-{name:"Abyssor",emoji:"🐍",rarity:"Mythic",chance:.8,fragments:80},
-{name:"Drakoryn",emoji:"🐲",rarity:"Divine",chance:.19,fragments:150},
-{name:"Eclypsor",emoji:"🌑",rarity:"Secret",chance:.01,fragments:300}
+{name:"Abyssor",emoji:"🐍",rarity:"Mythic",chance:0.8,fragments:80},
+{name:"Drakoryn",emoji:"🐲",rarity:"Divine",chance:0.19,fragments:150},
+{name:"Eclypsor",emoji:"🌑",rarity:"Secret",chance:0.01,fragments:300}
 ];
-let data=JSON.parse(localStorage.getItem("genLegends")||'{"rolls":0,"fragments":0,"owned":{}}');
+
+let data;
+try{
+data=JSON.parse(localStorage.getItem("genLegends")||"null");
+}catch(e){data=null}
+
+if(!data||typeof data!=="object")data={rolls:0,fragments:0,owned:{}};
+if(!data.owned)data.owned={};
+
 function save(){
 localStorage.setItem("genLegends",JSON.stringify(data));
 update();
 }
+
 function update(){
-document.getElementById("rolls").textContent=data.rolls;
-document.getElementById("fragments").textContent=data.fragments;
-document.getElementById("discovered").textContent=Object.keys(data.owned).length;
+document.getElementById("rolls").textContent=data.rolls||0;
+document.getElementById("fragments").textContent=data.fragments||0;
+document.getElementById("discovered").textContent=Object.keys(data.owned).length+" / "+creatures.length;
+
 let html="";
-for(let name in data.owned){
-let c=creatures.find(x=>x.name===name);
-html+=`<div class="item"><div class="creature">${c.emoji}</div><b class="${c.rarity.toLowerCase()}">${c.name}</b><br><small>${c.rarity} × ${data.owned[name]}</small></div>`;
+
+for(const name in data.owned){
+const c=creatures.find(x=>x.name===name);
+if(!c)continue;
+
+html+=`
+<div class="creature-card ${c.rarity.toLowerCase()}">
+<span class="count">×${data.owned[name]}</span>
+<div class="emoji">${c.emoji}</div>
+<strong>${c.name}</strong>
+<small>${c.rarity}</small>
+</div>`;
 }
-document.getElementById("collection").innerHTML=html||"Aucune créature pour le moment.";
+
+document.getElementById("collection").innerHTML=
+html||'<div class="empty">Ton bestiaire est encore vide. Fais ta première invocation !</div>';
 }
+
 function summon(){
-let r=Math.random()*100,total=0,chosen=creatures[0];
-for(let c of creatures){
+let r=Math.random()*100;
+let total=0;
+let chosen=creatures[0];
+
+for(const c of creatures){
 total+=c.chance;
-if(r<total){chosen=c;break;}
+if(r<total){
+chosen=c;
+break;
 }
-data.rolls++;
-let duplicate=!!data.owned[chosen.name];
+}
+
+const duplicate=!!data.owned[chosen.name];
+
+data.rolls=(data.rolls||0)+1;
 data.owned[chosen.name]=(data.owned[chosen.name]||0)+1;
-if(duplicate)data.fragments+=chosen.fragments;
-document.getElementById("result").innerHTML=
-`<div class="creature">${chosen.emoji}</div>
-<div class="name ${chosen.rarity.toLowerCase()}">${chosen.name}</div>
-<div class="${chosen.rarity.toLowerCase()}">${chosen.rarity}</div>
-<small>${duplicate?"Doublon ! +"+chosen.fragments+" fragments universels":"Nouvelle créature découverte !"}</small>`;
+
+if(duplicate){
+data.fragments=(data.fragments||0)+chosen.fragments;
+}
+
+document.getElementById("result").innerHTML=`
+<div class="result-card ${chosen.rarity.toLowerCase()}">
+<div class="emoji">${chosen.emoji}</div>
+<h3>${chosen.name}</h3>
+<p>${chosen.rarity}</p>
+<small>${duplicate?"Doublon ! +"+chosen.fragments+" fragments universels":"Nouvelle créature découverte !"}</small>
+</div>`;
+
 save();
 }
+
 update();
 </script>
 </body>
