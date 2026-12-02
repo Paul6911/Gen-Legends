@@ -4,333 +4,533 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GEN LEGENDS</title>
+<meta name="description" content="Découvre GEN LEGENDS, un jeu fantastique de collection et d'invocation de créatures. Collectionne des créatures rares, monte de niveau et explore des royaumes mystérieux.">
 
 <style>
 *{box-sizing:border-box}
+:root{
+ --bg:#080914;
+ --panel:#15172a;
+ --purple:#875cff;
+ --light:#c5aaff;
+ --gold:#ffc65c;
+ --text:#f5f2ff;
+ --muted:#a5a1bd;
+}
 body{
  margin:0;
- background:radial-gradient(circle at top,#25204c,#090914 65%);
- color:white;
+ background:radial-gradient(ellipse at 50% -10%,#30205c 0%,#111326 40%,#080914 80%);
+ color:var(--text);
  font-family:Arial,sans-serif;
- text-align:center;
+ min-height:100vh;
 }
+button,input{font:inherit}
+button{
+ cursor:pointer;
+ border:0;
+ color:white;
+ font-weight:bold;
+ border-radius:11px;
+ padding:12px 17px;
+ background:linear-gradient(135deg,#7954e8,#a15cff);
+ transition:.2s;
+}
+button:hover{transform:translateY(-2px);filter:brightness(1.15)}
+button:disabled{opacity:.35;cursor:not-allowed;transform:none}
 header{
- padding:22px 10px;
- background:#111020;
- border-bottom:2px solid #8064ff;
+ position:sticky;
+ top:0;
+ z-index:10;
+ background:#0b0c1aeF;
+ backdrop-filter:blur(15px);
+ border-bottom:1px solid #554080;
+ padding:13px 18px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
 }
-h1{
- margin:0;
- font-size:35px;
- letter-spacing:4px;
- color:#b9a5ff;
- text-shadow:0 0 15px #8b65ff;
+.logo{
+ font-size:25px;
+ font-weight:900;
+ letter-spacing:3px;
+ color:#c8aaff;
+ text-shadow:0 0 15px #8654ff;
 }
-.subtitle{color:#aaa;margin-top:8px}
+.logo span{color:white}
+.header-right{display:flex;align-items:center;gap:12px}
+.profile-mini{
+ background:#211b3d;
+ border:1px solid #57477f;
+ border-radius:30px;
+ padding:7px 12px;
+ display:flex;
+ gap:8px;
+ align-items:center;
+}
+#miniAvatar{font-size:22px}
+#miniName{font-size:13px}
+#app{max-width:1100px;margin:auto;padding:16px}
 nav{
  display:flex;
  justify-content:center;
  flex-wrap:wrap;
  gap:8px;
- padding:15px;
+ margin:10px 0 20px;
 }
-button{
- border:0;
- border-radius:10px;
- padding:11px 16px;
- background:#6745d9;
- color:white;
- font-weight:bold;
- cursor:pointer;
+nav button{
+ background:#1b1a31;
+ border:1px solid #41365f;
 }
-button:hover{background:#896aff}
-button:disabled{opacity:.35;cursor:not-allowed}
-main{max-width:950px;margin:auto;padding:15px}
+nav button.active{
+ background:linear-gradient(135deg,#7048d9,#a15cff);
+ border-color:#c4a4ff;
+}
 .panel{
- background:#171629;
- border:1px solid #39325f;
- border-radius:16px;
- padding:18px;
+ background:linear-gradient(145deg,#191a30,#111323);
+ border:1px solid #393456;
+ border-radius:18px;
+ padding:20px;
  margin:15px 0;
- box-shadow:0 0 18px #0008;
+ box-shadow:0 12px 35px #0005;
 }
-.stats{
+h1,h2,h3{margin-top:0}
+h2{color:#d3c2ff}
+.muted{color:var(--muted)}
+.hero{
+ min-height:390px;
  display:flex;
+ flex-direction:column;
+ align-items:center;
  justify-content:center;
- flex-wrap:wrap;
- gap:12px;
+ text-align:center;
+ padding:35px 15px;
+ background:
+ radial-gradient(circle at center,#54318b88,transparent 55%),
+ linear-gradient(145deg,#19152f,#0c1021);
+ border:1px solid #7354a5;
+ border-radius:22px;
+ overflow:hidden;
+}
+.hero-logo{
+ font-size:clamp(38px,8vw,72px);
+ font-weight:1000;
+ letter-spacing:5px;
+ color:#d5c2ff;
+ text-shadow:0 0 12px #9b64ff,0 0 35px #7444ff;
+ margin:5px;
+}
+.hero-subtitle{color:#c3b9df;font-size:17px}
+.hero-portal{
+ width:170px;height:170px;
+ border-radius:50%;
+ margin:22px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:75px;
+ background:radial-gradient(circle,#fff 0%,#c9a1ff 10%,#6335b7 45%,#120c2b 75%);
+ border:4px solid #c9a8ff;
+ box-shadow:0 0 25px #a36aff,0 0 65px #6231c9;
+ animation:portal 2.5s infinite alternate;
+}
+@keyframes portal{
+ from{transform:scale(.96) rotate(-5deg);filter:hue-rotate(0deg)}
+ to{transform:scale(1.04) rotate(5deg);filter:hue-rotate(25deg)}
+}
+.big-button{font-size:18px;padding:16px 38px;letter-spacing:1px}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:10px;
 }
 .stat{
- background:#24213d;
- padding:12px 18px;
- border-radius:10px;
- min-width:110px;
+ background:#22213b;
+ border:1px solid #39345b;
+ padding:13px 8px;
+ border-radius:13px;
+ text-align:center;
 }
-.stat strong{display:block;color:#c4b3ff;font-size:21px}
+.stat span{display:block;color:#b9afd5;font-size:12px}
+.stat strong{display:block;font-size:23px;color:#d4bdff;margin-top:5px}
 .bar{
- height:13px;
- background:#34304e;
+ height:12px;
  border-radius:20px;
  overflow:hidden;
- margin:12px 0;
+ background:#33304a;
+ margin:10px 0;
 }
 .bar div{
  height:100%;
  width:0%;
- background:linear-gradient(90deg,#654aff,#d7aaff);
- transition:.3s;
+ background:linear-gradient(90deg,#7147e8,#d4aaff);
+ transition:width .4s;
 }
-#portal{
- width:220px;
- height:220px;
- margin:20px auto;
- border-radius:50%;
- border:5px solid #a68aff;
- background:radial-gradient(circle,#ffffff,#a77aff 12%,#3e1a83 45%,#090914 72%);
- box-shadow:0 0 25px #9b70ff,0 0 70px #6335ff;
- animation:pulse 2s infinite alternate;
- display:flex;
- align-items:center;
- justify-content:center;
- font-size:65px;
+.section{display:none}
+.section.visible{display:block}
+.creature-card{
+ width:145px;
+ padding:15px 8px;
+ margin:7px;
+ display:inline-block;
+ vertical-align:top;
+ text-align:center;
+ background:linear-gradient(145deg,#282442,#17182b);
+ border:1px solid #484064;
+ border-radius:15px;
 }
-@keyframes pulse{
- from{transform:scale(.97);box-shadow:0 0 20px #9b70ff}
- to{transform:scale(1.04);box-shadow:0 0 55px #a77aff}
-}
-#result{min-height:180px}
-.creature{
- font-size:75px;
- margin:8px;
+.creature-icon{
+ font-size:49px;
+ margin:5px;
+ display:block;
  filter:drop-shadow(0 0 12px currentColor);
 }
-.Common{color:#c6c6c6}
-.Rare{color:#45a9ff}
-.Epic{color:#bd68ff}
-.Legendary{color:#ffb52e}
-.Mythic{color:#ff4d9d}
-.Divine{color:#fff16b}
-.Secret{color:#63ffe1}
-.card{
- display:inline-block;
- width:145px;
- margin:7px;
- padding:12px 6px;
- border-radius:12px;
- background:#24213d;
- border:1px solid #454064;
- vertical-align:top;
+.Common{color:#c6c6d5}
+.Rare{color:#54b9ff}
+.Epic{color:#c47aff}
+.Legendary{color:#ffc15c}
+.Mythic{color:#ff65b6}
+.Divine{color:#fff28a}
+.Secret{color:#67ffe4}
+#result{
+ min-height:180px;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ flex-direction:column;
 }
-.card .creature{font-size:42px}
-.card small{display:block;color:#aaa;margin-top:5px}
-.grid{
+.result-creature{
+ animation:appear .5s ease-out;
+}
+@keyframes appear{
+ from{transform:scale(.2) rotate(-25deg);opacity:0}
+ to{transform:scale(1);opacity:1}
+}
+.result-creature .creature-icon{font-size:95px}
+.world-grid,.shop-grid{
  display:flex;
  flex-wrap:wrap;
  justify-content:center;
+ gap:10px;
 }
-.world{
- display:inline-block;
- width:190px;
- margin:8px;
+.world-card,.shop-card{
+ width:210px;
+ padding:16px;
+ background:#22213b;
+ border:1px solid #49416d;
+ border-radius:15px;
+}
+.world-card.active{border:2px solid #b89aff}
+.world-card.locked{opacity:.4}
+.world-icon{font-size:45px}
+.mission{
+ background:#22213b;
  padding:15px;
  border-radius:12px;
- background:#24213d;
- border:1px solid #514779;
-}
-.world.locked{opacity:.4}
-.world.active{border:2px solid #a98aff}
-.mission{
- background:#24213d;
- border-radius:10px;
- padding:13px;
- margin:10px 0;
+ margin:12px 0;
  text-align:left;
+ border:1px solid #393456;
 }
 .mission button{float:right}
 .mission:after{content:"";display:block;clear:both}
-footer{padding:25px;color:#777;font-size:12px}
-#message{color:#c6b7ff;min-height:22px}
+input{
+ background:#0d1020;
+ color:white;
+ border:1px solid #66538c;
+ padding:12px;
+ border-radius:10px;
+ width:100%;
+ max-width:320px;
+ outline:none;
+}
+.avatar-choice{
+ font-size:28px;
+ background:#24213d;
+ border:1px solid #514779;
+ padding:8px;
+ margin:4px;
+}
+.avatar-choice.selected{border:2px solid #c9a6ff}
+#toast{
+ position:fixed;
+ bottom:20px;
+ left:50%;
+ transform:translateX(-50%);
+ background:#302151;
+ border:1px solid #a68aff;
+ padding:13px 20px;
+ border-radius:12px;
+ display:none;
+ z-index:30;
+ box-shadow:0 0 20px #0008;
+}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
+@media(max-width:600px){
+ header{padding:10px}
+ .logo{font-size:19px;letter-spacing:2px}
+ #miniName{display:none}
+ #app{padding:10px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .panel{padding:14px}
+ .hero{min-height:350px}
+ .creature-card{width:42%;max-width:160px}
+ .world-card,.shop-card{width:45%}
+ nav button{padding:10px 11px;font-size:12px}
+}
 </style>
 </head>
 
 <body>
 
 <header>
-<h1>GEN LEGENDS</h1>
-<div class="subtitle">Invoque. Collectionne. Deviens légendaire.</div>
+ <div class="logo">GEN <span>LEGENDS</span></div>
+ <div class="header-right">
+  <div class="profile-mini">
+   <span id="miniAvatar">🧙</span>
+   <span id="miniName">Joueur</span>
+  </div>
+ </div>
 </header>
 
+<div id="app">
+
 <nav>
-<button onclick="showSection('home')">Accueil</button>
-<button onclick="showSection('collection')">Bestiaire</button>
-<button onclick="showSection('worlds')">Royaumes</button>
-<button onclick="showSection('missions')">Missions</button>
+ <button class="active" data-page="home" onclick="showPage('home')">🏠 Accueil</button>
+ <button data-page="summon" onclick="showPage('summon')">✨ Invocation</button>
+ <button data-page="collection" onclick="showPage('collection')">📖 Bestiaire</button>
+ <button data-page="worlds" onclick="showPage('worlds')">🌍 Royaumes</button>
+ <button data-page="shop" onclick="showPage('shop')">🛒 Boutique</button>
+ <button data-page="missions" onclick="showPage('missions')">🎯 Missions</button>
+ <button data-page="profile" onclick="showPage('profile')">👤 Profil</button>
 </nav>
 
-<main>
+<section id="home" class="section visible">
+ <div class="hero">
+  <div class="hero-logo">GEN LEGENDS</div>
+  <div class="hero-subtitle">Un monde fantastique. Des créatures légendaires.</div>
+  <div class="hero-portal">🌀</div>
+  <button class="big-button" onclick="showPage('summon')">JOUER MAINTENANT</button>
+  <p class="muted">Invoque • Collectionne • Explore</p>
+ </div>
 
-<section id="home">
-<div class="panel">
-<h2>Ton profil</h2>
-<div class="stats">
-<div class="stat">Niveau<strong id="level">1</strong></div>
-<div class="stat">XP<strong id="xp">0</strong></div>
-<div class="stat">Invocations<strong id="rolls">0</strong></div>
-<div class="stat">Fragments<strong id="fragments">0</strong></div>
-</div>
-<p id="xpText">0 / 100 XP</p>
-<div class="bar"><div id="xpBar"></div></div>
-</div>
+ <div class="panel">
+  <h2>⚡ Ton aventure</h2>
+  <div class="stats">
+   <div class="stat"><span>NIVEAU</span><strong id="level">1</strong></div>
+   <div class="stat"><span>EXPÉRIENCE</span><strong id="xp">0</strong></div>
+   <div class="stat"><span>INVOCATIONS</span><strong id="rolls">0</strong></div>
+   <div class="stat"><span>FRAGMENTS</span><strong id="fragments">0</strong></div>
+  </div>
+  <p id="xpText" class="muted">0 / 100 XP</p>
+  <div class="bar"><div id="xpBar"></div></div>
+ </div>
 
-<div class="panel">
-<h2 id="worldTitle">Royaume des Ombres</h2>
-<p id="worldDescription">Un royaume mystérieux rempli de créatures.</p>
-
-<div id="portal">🌀</div>
-
-<p id="portalText">Le portail attend ton invocation...</p>
-
-<button onclick="summon()" style="font-size:18px;padding:15px 30px">
-✨ INVOQUER UNE CRÉATURE
-</button>
-
-<div id="message"></div>
-<div id="result"></div>
-</div>
-
-<div class="panel">
-<h3>Probabilités d'invocation</h3>
-<div class="grid">
-<div class="card Common">Commun<small>60 %</small></div>
-<div class="card Rare">Rare<small>25 %</small></div>
-<div class="card Epic">Épique<small>10 %</small></div>
-<div class="card Legendary">Légendaire<small>4 %</small></div>
-<div class="card Mythic">Mythique<small>0,8 %</small></div>
-<div class="card Divine">Divin<small>0,19 %</small></div>
-<div class="card Secret">Secret<small>0,01 %</small></div>
-</div>
-</div>
+ <div class="panel">
+  <h2>🌟 Découvre le jeu</h2>
+  <div class="stats">
+   <div class="stat"><strong>✨</strong><span>Invocations</span></div>
+   <div class="stat"><strong>🐉</strong><span>Créatures</span></div>
+   <div class="stat"><strong>🌍</strong><span>Royaumes</span></div>
+   <div class="stat"><strong>🏆</strong><span>Progression</span></div>
+  </div>
+ </div>
 </section>
 
-<section id="collection" style="display:none">
-<div class="panel">
-<h2>📖 Ton bestiaire</h2>
-<p>Découvre et collectionne toutes les créatures.</p>
-<div id="collectionGrid" class="grid"></div>
-</div>
+<section id="summon" class="section">
+ <div class="panel" style="text-align:center">
+  <h2>✨ Portail d'invocation</h2>
+  <p id="worldDescription" class="muted">Royaume des Ombres</p>
+  <div class="hero-portal">🌀</div>
+  <button class="big-button" onclick="summon()">INVOQUER</button>
+  <p class="muted">Chaque invocation te rapporte 10 XP.</p>
+  <div id="message"></div>
+  <div id="result">
+   <p class="muted">Ta prochaine créature t'attend...</p>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h3>Probabilités d'invocation</h3>
+  <div class="stats">
+   <div class="stat Common"><strong>60 %</strong><span>Commun</span></div>
+   <div class="stat Rare"><strong>25 %</strong><span>Rare</span></div>
+   <div class="stat Epic"><strong>10 %</strong><span>Épique</span></div>
+   <div class="stat Legendary"><strong>4 %</strong><span>Légendaire</span></div>
+   <div class="stat Mythic"><strong>0,8 %</strong><span>Mythique</span></div>
+   <div class="stat Divine"><strong>0,19 %</strong><span>Divin</span></div>
+   <div class="stat Secret"><strong>0,01 %</strong><span>Secret</span></div>
+  </div>
+  <p class="muted">Potion de chance active : <strong id="potionStatus">Non</strong></p>
+ </div>
 </section>
 
-<section id="worlds" style="display:none">
-<div class="panel">
-<h2>🌍 Les royaumes</h2>
-<p>Monte de niveau pour débloquer de nouveaux royaumes.</p>
-<div id="worldGrid" class="grid"></div>
-</div>
+<section id="collection" class="section">
+ <div class="panel">
+  <h2>📖 Bestiaire</h2>
+  <p class="muted">Toutes les créatures que tu as découvertes.</p>
+  <div id="collectionGrid"></div>
+ </div>
 </section>
 
-<section id="missions" style="display:none">
-<div class="panel">
-<h2>🎯 Missions quotidiennes</h2>
-<p>Accomplis les missions pour gagner des récompenses.</p>
-<div id="missionList"></div>
-</div>
+<section id="worlds" class="section">
+ <div class="panel">
+  <h2>🌍 Les royaumes</h2>
+  <p class="muted">Débloque de nouveaux mondes en gagnant des niveaux.</p>
+  <div id="worldGrid" class="world-grid"></div>
+ </div>
 </section>
 
-</main>
+<section id="shop" class="section">
+ <div class="panel">
+  <h2>🛒 Boutique mystique</h2>
+  <p>Fragments disponibles : <strong id="shopFragments">0</strong> 💎</p>
+  <div class="shop-grid">
+   <div class="shop-card">
+    <div style="font-size:45px">🍀</div>
+    <h3>Potion de chance</h3>
+    <p class="muted">Améliore tes chances pendant 3 invocations.</p>
+    <p><strong>50 fragments</strong></p>
+    <button onclick="buyPotion()">Acheter</button>
+   </div>
+   <div class="shop-card">
+    <div style="font-size:45px">💠</div>
+    <h3>Réserve de fragments</h3>
+    <p class="muted">Les fragments se gagnent en obtenant des doublons.</p>
+    <p><strong>Collectionne pour économiser !</strong></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="missions" class="section">
+ <div class="panel">
+  <h2>🎯 Missions quotidiennes</h2>
+  <p class="muted">Les missions se renouvellent chaque jour.</p>
+  <div id="missionList"></div>
+ </div>
+</section>
+
+<section id="profile" class="section">
+ <div class="panel" style="text-align:center">
+  <h2>👤 Ton profil</h2>
+  <div id="profileAvatar" style="font-size:75px">🧙</div>
+  <h3 id="profileName">Joueur</h3>
+  <p id="profileLevel" class="muted">Niveau 1</p>
+  <h3>Choisis ton pseudo</h3>
+  <input id="pseudoInput" maxlength="16" placeholder="Ton pseudo">
+  <h3 style="margin-top:22px">Choisis ton avatar</h3>
+  <div id="avatarChoices"></div>
+  <br>
+  <button onclick="saveProfile()">Enregistrer mon profil</button>
+ </div>
+</section>
+
+</div>
 
 <footer>
-GEN LEGENDS © 2026 — Version prototype
+GEN LEGENDS © 2026 — Jeu en développement
 </footer>
 
+<div id="toast"></div>
+
 <script>
-const creatures = [
-{name:"Umbryx",rarity:"Common",icon:"👾",fragments:5},
-{name:"Frostfang",rarity:"Rare",icon:"🐺",fragments:10},
-{name:"Noxwing",rarity:"Rare",icon:"🦇",fragments:10},
-{name:"Ignaris",rarity:"Epic",icon:"🐉",fragments:20},
-{name:"Varkhan",rarity:"Epic",icon:"🦖",fragments:20},
-{name:"Cryzalis",rarity:"Legendary",icon:"🦋",fragments:40},
-{name:"Solaryth",rarity:"Legendary",icon:"🦅",fragments:40},
-{name:"Abyssor",rarity:"Mythic",icon:"🐙",fragments:80},
-{name:"Drakoryn",rarity:"Divine",icon:"🐲",fragments:150},
-{name:"Eclypsor",rarity:"Secret",icon:"🌌",fragments:300}
+const creatures=[
+ {name:"Umbryx",rarity:"Common",icon:"👾",fragments:5},
+ {name:"Frostfang",rarity:"Rare",icon:"🐺",fragments:10},
+ {name:"Noxwing",rarity:"Rare",icon:"🦇",fragments:10},
+ {name:"Ignaris",rarity:"Epic",icon:"🐉",fragments:20},
+ {name:"Varkhan",rarity:"Epic",icon:"🦖",fragments:20},
+ {name:"Cryzalis",rarity:"Legendary",icon:"🦋",fragments:40},
+ {name:"Solaryth",rarity:"Legendary",icon:"🦅",fragments:40},
+ {name:"Abyssor",rarity:"Mythic",icon:"🐙",fragments:80},
+ {name:"Drakoryn",rarity:"Divine",icon:"🐲",fragments:150},
+ {name:"Eclypsor",rarity:"Secret",icon:"🌌",fragments:300}
 ];
 
-const rarities = [
-{rarity:"Common",weight:60},
-{rarity:"Rare",weight:25},
-{rarity:"Epic",weight:10},
-{rarity:"Legendary",weight:4},
-{rarity:"Mythic",weight:0.8},
-{rarity:"Divine",weight:0.19},
-{rarity:"Secret",weight:0.01}
+const rarities=[
+ {rarity:"Common",weight:60},
+ {rarity:"Rare",weight:25},
+ {rarity:"Epic",weight:10},
+ {rarity:"Legendary",weight:4},
+ {rarity:"Mythic",weight:.8},
+ {rarity:"Divine",weight:.19},
+ {rarity:"Secret",weight:.01}
 ];
 
-const worlds = [
-{name:"Royaume des Ombres",level:1,description:"Un royaume mystérieux rempli de créatures.",icon:"🌑"},
-{name:"Royaume du Givre",level:10,description:"Un monde glacé où vivent des créatures rares.",icon:"❄️"},
-{name:"Royaume des Flammes",level:25,description:"Un royaume brûlant et dangereux.",icon:"🔥"},
-{name:"Royaume Céleste",level:50,description:"Un monde céleste réservé aux légendes.",icon:"☀️"}
+const worlds=[
+ {name:"Royaume des Ombres",level:1,icon:"🌑",description:"Un royaume mystérieux rempli de créatures."},
+ {name:"Royaume du Givre",level:10,icon:"❄️",description:"Un monde glacé et silencieux."},
+ {name:"Royaume des Flammes",level:25,icon:"🔥",description:"Un royaume brûlant et dangereux."},
+ {name:"Royaume Céleste",level:50,icon:"☀️",description:"Un monde céleste réservé aux légendes."}
 ];
+
+const avatars=["🧙","🧝","🧛","🥷","👑","🧚","🐉","🦊"];
 
 function defaultData(){
  return {
-  rolls:0,
-  fragments:0,
-  owned:{},
-  xp:0,
-  level:1,
-  world:0,
-  missionDate:"",
+  rolls:0,fragments:0,owned:{},xp:0,level:1,world:0,
   missions:{summons:0,discoveries:0,rare:0},
-  claimed:{}
+  claimed:{},missionDate:"",
+  pseudo:"Joueur",avatar:"🧙",luck:0
  };
 }
 
 let data;
 try{
  data=JSON.parse(localStorage.getItem("genLegends")||"null");
-}catch(e){
- data=null;
-}
+}catch(e){data=null}
 
-if(!data || typeof data!=="object") data=defaultData();
+if(!data||typeof data!=="object")data=defaultData();
 
 data.rolls=Number(data.rolls)||0;
 data.fragments=Number(data.fragments)||0;
 data.owned=data.owned||{};
 data.xp=Number(data.xp)||0;
-data.level=Number(data.level)||1;
+data.level=Math.max(1,Number(data.level)||1);
 data.world=Number(data.world)||0;
 data.missions=data.missions||{summons:0,discoveries:0,rare:0};
 data.claimed=data.claimed||{};
+data.pseudo=data.pseudo||"Joueur";
+data.avatar=data.avatar||"🧙";
+data.luck=Number(data.luck)||0;
 
 function save(){
  localStorage.setItem("genLegends",JSON.stringify(data));
  update();
 }
 
-function getLevelXP(){
- return data.level*100;
+function toast(message){
+ const box=document.getElementById("toast");
+ box.textContent=message;
+ box.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>box.style.display="none",2600);
 }
+
+function showPage(page){
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("visible"));
+ document.getElementById(page).classList.add("visible");
+ document.querySelectorAll("nav button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===page);
+ });
+ update();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function getLevelXP(){return data.level*100}
 
 function addXP(amount){
  data.xp+=amount;
-
+ let gained=0;
  while(data.xp>=getLevelXP()){
   data.xp-=getLevelXP();
   data.level++;
-  showMessage("🎉 Niveau supérieur ! Tu es niveau "+data.level+" !");
+  gained++;
  }
+ if(gained)toast("🎉 Niveau supérieur ! Niveau "+data.level);
 }
 
-function showMessage(text){
- document.getElementById("message").textContent=text;
-}
-
-function currentWorld(){
- return worlds[data.world]||worlds[0];
-}
+function currentWorld(){return worlds[data.world]||worlds[0]}
 
 function update(){
  document.getElementById("level").textContent=data.level;
@@ -342,28 +542,43 @@ function update(){
  document.getElementById("xpText").textContent=data.xp+" / "+needed+" XP";
  document.getElementById("xpBar").style.width=Math.min(100,data.xp/needed*100)+"%";
 
- document.getElementById("worldTitle").textContent=currentWorld().icon+" "+currentWorld().name;
+ document.getElementById("miniAvatar").textContent=data.avatar;
+ document.getElementById("miniName").textContent=data.pseudo;
+ document.getElementById("profileAvatar").textContent=data.avatar;
+ document.getElementById("profileName").textContent=data.pseudo;
+ document.getElementById("profileLevel").textContent="Niveau "+data.level;
+ document.getElementById("shopFragments").textContent=data.fragments;
+ document.getElementById("potionStatus").textContent=data.luck>0?data.luck+" invocations restantes":"Non";
  document.getElementById("worldDescription").textContent=currentWorld().description;
 
  renderCollection();
  renderWorlds();
  renderMissions();
-}
-
-function showSection(section){
- ["home","collection","worlds","missions"].forEach(id=>{
-  document.getElementById(id).style.display=id===section?"block":"none";
- });
+ renderAvatars();
 }
 
 function chooseCreature(){
- let random=Math.random()*100;
- let total=0;
+ let weights=rarities.map(x=>({...x}));
+
+ if(data.luck>0){
+  weights=[
+   {rarity:"Common",weight:40},
+   {rarity:"Rare",weight:30},
+   {rarity:"Epic",weight:15},
+   {rarity:"Legendary",weight:8},
+   {rarity:"Mythic",weight:4},
+   {rarity:"Divine",weight:2},
+   {rarity:"Secret",weight:1}
+  ];
+ }
+
+ const total=weights.reduce((sum,x)=>sum+x.weight,0);
+ let random=Math.random()*total;
  let selected="Common";
 
- for(const item of rarities){
-  total+=item.weight;
-  if(random<total){
+ for(const item of weights){
+  random-=item.weight;
+  if(random<0){
    selected=item.rarity;
    break;
   }
@@ -375,12 +590,10 @@ function chooseCreature(){
 
 function summon(){
  const creature=chooseCreature();
- const id=creature.name;
- const isNew=!data.owned[id];
+ const isNew=!data.owned[creature.name];
 
  data.rolls++;
- data.owned[id]=(data.owned[id]||0)+1;
-
+ data.owned[creature.name]=(data.owned[creature.name]||0)+1;
  addXP(10);
 
  data.missions.summons=(data.missions.summons||0)+1;
@@ -395,14 +608,15 @@ function summon(){
   data.missions.rare=(data.missions.rare||0)+1;
  }
 
- document.getElementById("portalText").textContent="Le portail vient de libérer une créature !";
+ if(data.luck>0)data.luck--;
 
  document.getElementById("result").innerHTML=`
- <div class="creature ${creature.rarity}">${creature.icon}</div>
- <h2 class="${creature.rarity}">${creature.name}</h2>
- <h3 class="${creature.rarity}">${creature.rarity}</h3>
- <p>${isNew?"✨ Nouvelle créature découverte !":"Doublon ! Tu gagnes "+creature.fragments+" fragments."}</p>
- `;
+ <div class="result-creature">
+  <span class="creature-icon ${creature.rarity}">${creature.icon}</span>
+  <h2 class="${creature.rarity}">${creature.name}</h2>
+  <h3 class="${creature.rarity}">${creature.rarity}</h3>
+  <p>${isNew?"✨ Nouvelle créature découverte !":"Doublon ! +"+creature.fragments+" fragments"}</p>
+ </div>`;
 
  save();
 }
@@ -410,55 +624,56 @@ function summon(){
 function renderCollection(){
  const grid=document.getElementById("collectionGrid");
  if(!grid)return;
-
  grid.innerHTML="";
 
  creatures.forEach(c=>{
   const count=data.owned[c.name]||0;
   grid.innerHTML+=`
-  <div class="card">
-   <div class="creature ${c.rarity}">${count?c.icon:"❔"}</div>
-   <strong>${count?c.name:"Inconnue"}</strong>
-   <small class="${c.rarity}">${count?c.rarity:"???"}</small>
-   <small>Possédée : ${count}</small>
-  </div>`;
+   <div class="creature-card">
+    <span class="creature-icon ${c.rarity}">${count?c.icon:"❔"}</span>
+    <strong>${count?c.name:"Inconnue"}</strong>
+    <p class="${c.rarity}">${count?c.rarity:"???"}</p>
+    <small class="muted">Possédée : ${count}</small>
+   </div>`;
  });
 }
 
 function renderWorlds(){
  const grid=document.getElementById("worldGrid");
  if(!grid)return;
-
  grid.innerHTML="";
 
  worlds.forEach((w,index)=>{
   const unlocked=data.level>=w.level;
   const active=data.world===index;
-
   grid.innerHTML+=`
-  <div class="world ${unlocked?"":"locked"} ${active?"active":""}">
-   <div style="font-size:35px">${w.icon}</div>
-   <h3>${w.name}</h3>
-   <p>${w.description}</p>
-   <p>Niveau requis : ${w.level}</p>
-   <button ${unlocked?"":"disabled"} onclick="selectWorld(${index})">
-   ${active?"Sélectionné":unlocked?"Explorer":"Verrouillé"}
-   </button>
-  </div>`;
+   <div class="world-card ${unlocked?"":"locked"} ${active?"active":""}">
+    <div class="world-icon">${w.icon}</div>
+    <h3>${w.name}</h3>
+    <p class="muted">${w.description}</p>
+    <p>Niveau requis : ${w.level}</p>
+    <button ${unlocked?"":"disabled"} onclick="selectWorld(${index})">
+     ${active?"Sélectionné":unlocked?"Explorer":"Verrouillé"}
+    </button>
+   </div>`;
  });
 }
 
 function selectWorld(index){
  if(data.level<worlds[index].level)return;
-
  data.world=index;
- document.getElementById("portalText").textContent="Bienvenue dans "+worlds[index].name+" !";
  save();
+ toast("Bienvenue dans "+worlds[index].name+" !");
 }
 
-function resetDailyMissions(){
- const today=new Date().toLocaleDateString("fr-FR");
+const missionGoals={
+ summons:{title:"Faire 5 invocations",goal:5,xp:50,fragments:10},
+ discoveries:{title:"Découvrir 2 créatures différentes",goal:2,xp:75,fragments:15},
+ rare:{title:"Obtenir une créature Rare ou supérieure",goal:1,xp:40,fragments:10}
+};
 
+function resetDailyMissions(){
+ const today=new Date().getFullYear()+"-"+(new Date().getMonth()+1)+"-"+new Date().getDate();
  if(data.missionDate!==today){
   data.missionDate=today;
   data.missions={summons:0,discoveries:0,rare:0};
@@ -467,51 +682,74 @@ function resetDailyMissions(){
  }
 }
 
-const missionGoals={
- summons:{title:"Faire 5 invocations",goal:5,xp:50,fragments:10},
- discoveries:{title:"Découvrir 2 créatures différentes",goal:2,xp:75,fragments:15},
- rare:{title:"Obtenir 1 créature Rare ou supérieure",goal:1,xp:40,fragments:10}
-};
-
 function renderMissions(){
  const list=document.getElementById("missionList");
  if(!list)return;
-
  list.innerHTML="";
 
  Object.keys(missionGoals).forEach(id=>{
-  const mission=missionGoals[id];
+  const m=missionGoals[id];
   const progress=data.missions[id]||0;
   const claimed=!!data.claimed[id];
-  const completed=progress>=mission.goal;
+  const completed=progress>=m.goal;
 
   list.innerHTML+=`
-  <div class="mission">
-   <strong>${mission.title}</strong>
-   <p>Progression : ${Math.min(progress,mission.goal)} / ${mission.goal}</p>
-   <p>Récompense : ${mission.xp} XP et ${mission.fragments} fragments</p>
-   <button ${!completed||claimed?"disabled":""} onclick="claimMission('${id}')">
-   ${claimed?"Récompense récupérée":completed?"Récupérer":"En cours"}
-   </button>
-  </div>`;
+   <div class="mission">
+    <strong>${m.title}</strong>
+    <p>Progression : ${Math.min(progress,m.goal)} / ${m.goal}</p>
+    <p class="muted">Récompense : ${m.xp} XP et ${m.fragments} fragments</p>
+    <button ${!completed||claimed?"disabled":""} onclick="claimMission('${id}')">
+     ${claimed?"Récupérée":completed?"Récupérer":"En cours"}
+    </button>
+   </div>`;
  });
 }
 
 function claimMission(id){
- const mission=missionGoals[id];
- if(!mission)return;
-
- const progress=data.missions[id]||0;
-
- if(progress<mission.goal||data.claimed[id])return;
+ const m=missionGoals[id];
+ if(!m||(data.missions[id]||0)<m.goal||data.claimed[id])return;
 
  data.claimed[id]=true;
- data.fragments+=mission.fragments;
- addXP(mission.xp);
-
- showMessage("🎁 Mission terminée ! Récompenses récupérées.");
+ data.fragments+=m.fragments;
+ addXP(m.xp);
  save();
+ toast("🎁 Récompense de mission récupérée !");
 }
+
+function buyPotion(){
+ if(data.fragments<50){
+  toast("Il te faut 50 fragments pour acheter cette potion.");
+  return;
+ }
+ data.fragments-=50;
+ data.luck+=3;
+ save();
+ toast("🍀 Potion achetée ! 3 invocations améliorées.");
+}
+
+function renderAvatars(){
+ const box=document.getElementById("avatarChoices");
+ if(!box)return;
+ box.innerHTML="";
+ avatars.forEach(a=>{
+  box.innerHTML+=`
+   <button class="avatar-choice ${data.avatar===a?"selected":""}" onclick="chooseAvatar('${a}')">${a}</button>`;
+ });
+}
+
+function chooseAvatar(a){
+ data.avatar=a;
+ update();
+}
+
+function saveProfile(){
+ const value=document.getElementById("pseudoInput").value.trim();
+ if(value)data.pseudo=value.slice(0,16);
+ save();
+ toast("Profil enregistré !");
+}
+
+document.getElementById("pseudoInput").value=data.pseudo;
 
 resetDailyMissions();
 update();
