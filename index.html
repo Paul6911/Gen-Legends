@@ -130,50 +130,126 @@ box-shadow:inset 0 0 20px color-mix(in srgb,var(--rarity) 20%,transparent);
 .world b{display:block;font:600 14px Cinzel;margin-bottom:5px}
 .world small{color:#b9b1d5}
 .common{--rarity:#b8b8c8}
-.rare{--rarity:#63c8ff}
-.epic{--rarity:#bd83ff}
-.legendary{--rarity:#ffd166}
-.mythic{--rarity:#ff75c8}
-.divine{--rarity:#fff2a1}
-.secret{--rarity:#ff626d}
-.empty{grid-column:1/-1;text-align:center;color:#aaa;padding:20px}
-footer{text-align:center;color:#77718f;font-size:11px;padding:20px}
-@media(max-width:480px){.worlds{grid-template-columns:1fr}}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100d20">
+<title>GEN LEGENDS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Manrope:wght@400;600;700;800&display=swap');
+
+*{box-sizing:border-box}
+:root{color-scheme:dark;--purple:#b99aff}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#422665 0,#17122d 42%,#090812 82%);color:#f8f3ff;font-family:Manrope,Arial,sans-serif;overflow-x:hidden}
+header{text-align:center;padding:27px 12px 22px;border-bottom:1px solid #b99aff44;background:linear-gradient(#ffffff08,transparent)}
+.kicker{font-size:10px;letter-spacing:4px;color:#c9b7ed}
+h1{font:800 clamp(30px,7vw,53px) Cinzel,serif;letter-spacing:4px;color:#d7c6ff;text-shadow:0 0 25px #a77cff;margin:8px 0}
+.subtitle{font-size:11px;letter-spacing:3px;color:#b8a9d8}
+main{max-width:980px;margin:auto;padding:17px 12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#211b39;border:1px solid #a78bfa38;padding:12px 5px;border-radius:13px;text-align:center}
+.stat span{font-size:9px;letter-spacing:1px;color:#c6b9df}
+.stat b{display:block;font-size:21px;margin-top:4px}
+.panel{background:linear-gradient(145deg,#1d1833ed,#100e20f2);border:1px solid #a78bfa45;border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 12px 35px #0005}
+h2{font:700 19px Cinzel,serif;margin:3px 0 7px}
+.hint{font-size:12px;color:#b9aecf;line-height:1.6}
+.summon-panel{text-align:center;position:relative;overflow:hidden}
+.portal-wrap{display:grid;place-items:center;min-height:280px;padding:16px 0 19px;position:relative}
+.portal{width:min(65vw,245px);aspect-ratio:1;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle,#080714 29%,#38205d 38%,#9a70e4 42%,#281644 48%,#090714 62%);box-shadow:0 0 25px #a78bfa,0 0 80px #7547e8;animation:pulse 3s ease-in-out infinite;transition:box-shadow .3s,filter .3s}
+.portal:before,.portal:after{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px solid #d5c2ff;border-left-color:transparent;border-right-color:#6ce8ed;animation:spin 8s linear infinite}
+.portal:after{inset:10px;border:2px dashed #fff9;animation:spin 13s linear infinite reverse}
+.ring{position:absolute;inset:27px;border:1px solid #c4b5fd99;border-radius:50%;box-shadow:inset 0 0 25px #a78bfa66;animation:spin 17s linear infinite}
+.portal-core{font-size:68px;color:#fff4d6;text-shadow:0 0 20px white,0 0 40px #d7a8ff;animation:float 2.8s ease-in-out infinite;z-index:2}
+.portal.charging{animation:charge .55s ease-in-out infinite;filter:brightness(1.7)}
+.portal.charging:before{animation-duration:1s}
+.portal.charging:after{animation-duration:1.5s}
+.portal.reveal{box-shadow:0 0 45px var(--glow),0 0 115px var(--glow)}
+button{border:0;border-radius:12px;padding:15px 20px;font:800 13px Manrope;color:#170e2c;background:linear-gradient(100deg,#e1d3ff,#a88aff,#81e9ef);cursor:pointer;min-height:48px}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.6;cursor:wait}
+.summon{width:min(100%,310px);letter-spacing:.5px}
+.result{min-height:155px;display:grid;place-items:center;margin-top:15px}
+.empty-result{font-size:12px;color:#b9aecf}
+.rarity-common{--glow:#b8b8c8;--rarity:#b8b8c8}
+.rarity-rare{--glow:#63c8ff;--rarity:#63c8ff}
+.rarity-epic{--glow:#bd83ff;--rarity:#bd83ff}
+.rarity-legendary{--glow:#ffd166;--rarity:#ffd166}
+.rarity-mythic{--glow:#ff75c8;--rarity:#ff75c8}
+.rarity-divine{--glow:#fff2a1;--rarity:#fff2a1}
+.rarity-secret{--glow:#ff626d;--rarity:#ff626d}
+.reveal-card{width:min(100%,340px);padding:14px;border-radius:17px;background:linear-gradient(145deg,#30234f,#111027);border:1px solid var(--rarity);box-shadow:0 0 28px color-mix(in srgb,var(--rarity) 55%,transparent);text-align:center;animation:appear .6s cubic-bezier(.2,.8,.2,1) both;position:relative;overflow:hidden}
+.reveal-card:after{content:"";position:absolute;inset:-70%;background:linear-gradient(110deg,transparent 43%,#ffffff26 50%,transparent 57%);transform:translateX(-70%) rotate(15deg);animation:shine 1.4s ease-out}
+.art{width:100%;height:155px;display:grid;place-items:center;position:relative}
+.art svg{width:100%;height:100%;max-width:250px;filter:drop-shadow(0 0 12px var(--rarity));overflow:visible}
+.reveal-card h3{font:700 23px Cinzel;margin:4px;position:relative}
+.rarity-label{color:var(--rarity);font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase;position:relative}
+.reveal-card small{display:block;color:#e5def8;margin-top:7px;position:relative}
+.reveal-card.mega{animation:appear .6s ease both,rarePulse 1s ease-in-out .6s 3}
+.collection{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
+.creature-card{position:relative;text-align:center;padding:10px 8px;border-radius:14px;background:linear-gradient(145deg,#292345,#121027);border:1px solid var(--rarity);box-shadow:inset 0 0 20px color-mix(in srgb,var(--rarity) 15%,transparent);overflow:hidden}
+.creature-card .art{height:100px}
+.creature-card strong{display:block;margin:4px;font:600 13px Cinzel}
+.creature-card small{color:var(--rarity);font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.count{position:absolute;right:8px;top:7px;font-size:10px;color:white;background:#090812bb;padding:3px 6px;border-radius:20px;z-index:2}
+.worlds{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.world{padding:14px;background:#ffffff09;border:1px solid #a78bfa44;border-radius:12px}
+.world b{display:block;font:600 13px Cinzel;margin-bottom:5px}
+.world small{color:#b9b1d5;font-size:11px}
+.empty{grid-column:1/-1;text-align:center;color:#aaa;padding:22px;font-size:12px}
+.flash{position:fixed;inset:0;pointer-events:none;z-index:10;opacity:0;background:radial-gradient(circle,#fff9,transparent 65%)}
+.flash.active{animation:flash .65s ease-out}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-9px) scale(1.08)}}
+@keyframes pulse{50%{filter:brightness(1.4)}}
+@keyframes charge{50%{transform:scale(1.08)}}
+@keyframes appear{from{opacity:0;transform:scale(.65) rotate(-5deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes shine{to{transform:translateX(70%) rotate(15deg)}}
+@keyframes rarePulse{50%{filter:brightness(1.6);transform:scale(1.035)}}
+@keyframes flash{20%{opacity:.85}100%{opacity:0}}
+footer{text-align:center;color:#77718f;font-size:10px;padding:20px}
+@media(max-width:480px){.worlds{grid-template-columns:1fr}.portal-wrap{min-height:250px}.portal{width:min(62vw,220px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
 </head>
+
 <body>
+<div class="flash" id="flash"></div>
 
 <header>
-<div>UN MONDE · MILLE LÉGENDES</div>
+<div class="kicker">UN MONDE · MILLE LÉGENDES</div>
 <h1>GEN LEGENDS</h1>
 <div class="subtitle">LE PORTAIL DES OMBRES</div>
 </header>
 
 <main>
-
 <div class="stats">
 <div class="stat"><span>FRAGMENTS</span><b id="fragments">0</b></div>
 <div class="stat"><span>INVOCATIONS</span><b id="rolls">0</b></div>
 <div class="stat"><span>DÉCOUVERTES</span><b id="discovered">0 / 10</b></div>
 </div>
 
-<section class="panel" style="text-align:center">
+<section class="panel summon-panel">
 <h2>Le portail mystérieux</h2>
-<p class="hint">Le voile entre les mondes est prêt à s'ouvrir...</p>
+<p class="hint" id="portalHint">Le voile entre les mondes est prêt à s'ouvrir...</p>
 
 <div class="portal-wrap">
-<div class="portal">
-<div class="core">✦</div>
+<div class="portal" id="portal">
+<div class="ring"></div>
+<div class="portal-core">✦</div>
 </div>
 </div>
 
-<button class="summon" onclick="summon()">✧ INVOQUER UNE CRÉATURE ✧</button>
-<div class="result" id="result">Une légende attend d'être découverte.</div>
+<button class="summon" id="summonButton">✧ INVOQUER UNE CRÉATURE ✧</button>
+<div class="result" id="result" aria-live="polite">
+<span class="empty-result">Une légende attend d'être découverte.</span>
+</div>
 </section>
 
 <section class="panel">
-<h2>📜 Bestiaire</h2>
-<p class="hint">Toutes tes créatures découvertes.</p>
+<h2>📜 Bestiaire illustré</h2>
+<p class="hint">Découvre les créatures et collectionne leurs apparitions.</p>
 <div class="collection" id="collection"></div>
 </section>
 
@@ -186,95 +262,161 @@ footer{text-align:center;color:#77718f;font-size:11px;padding:20px}
 <div class="world"><b>☀️ Royaume Céleste</b><small>Débloqué au niveau 50</small></div>
 </div>
 </section>
-
 </main>
 
 <footer>GEN LEGENDS · Que la chance accompagne tes invocations</footer>
 
 <script>
 const creatures=[
-{name:"Umbryx",emoji:"🟣",rarity:"Common",chance:60,fragments:5},
-{name:"Frostfang",emoji:"🐺",rarity:"Rare",chance:25,fragments:10},
-{name:"Noxwing",emoji:"🐦‍⬛",rarity:"Rare",chance:0,fragments:10},
-{name:"Ignaris",emoji:"🦎",rarity:"Epic",chance:10,fragments:20},
-{name:"Varkhan",emoji:"👹",rarity:"Epic",chance:0,fragments:20},
-{name:"Cryzalis",emoji:"🐉",rarity:"Legendary",chance:4,fragments:40},
-{name:"Solaryth",emoji:"🦅",rarity:"Legendary",chance:0,fragments:40},
-{name:"Abyssor",emoji:"🐍",rarity:"Mythic",chance:0.8,fragments:80},
-{name:"Drakoryn",emoji:"🐲",rarity:"Divine",chance:0.19,fragments:150},
-{name:"Eclypsor",emoji:"🌑",rarity:"Secret",chance:0.01,fragments:300}
+{name:'Umbryx',rarity:'Common',fragments:5,kind:'shadow',colors:['#a78bfa','#34205f','#e9d5ff'],chance:60},
+{name:'Frostfang',rarity:'Rare',fragments:10,kind:'wolf',colors:['#8de4ff','#245c91','#e8fbff'],chance:12.5},
+{name:'Noxwing',rarity:'Rare',fragments:10,kind:'bird',colors:['#b9a7ff','#34245d','#f4eaff'],chance:12.5},
+{name:'Ignaris',rarity:'Epic',fragments:20,kind:'lizard',colors:['#ff9b48','#8b271c','#ffe2a1'],chance:5},
+{name:'Varkhan',rarity:'Epic',fragments:20,kind:'demon',colors:['#d58cff','#52206f','#ffe0ff'],chance:5},
+{name:'Cryzalis',rarity:'Legendary',fragments:40,kind:'dragon',colors:['#ffd166','#9b4e24','#fff2c2'],chance:2},
+{name:'Solaryth',rarity:'Legendary',fragments:40,kind:'phoenix',colors:['#ffe78a','#d65b2b','#fff8d5'],chance:2},
+{name:'Abyssor',rarity:'Mythic',fragments:80,kind:'serpent',colors:['#ff75c8','#54216f','#ffe2fa'],chance:.8},
+{name:'Drakoryn',rarity:'Divine',fragments:150,kind:'celestial',colors:['#fff2a1','#9a7b36','#ffffff'],chance:.19},
+{name:'Eclypsor',rarity:'Secret',fragments:300,kind:'eclipse',colors:['#ff626d','#4b102f','#ffffff'],chance:.01}
 ];
+
+function artwork(c){
+const [a,b,light]=c.colors;
+const common=`<defs><linearGradient id="body-${c.name}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><radialGradient id="shine-${c.name}"><stop stop-color="${light}"/><stop offset="1" stop-color="${a}"/></radialGradient></defs>`;
+let shape='';
+
+switch(c.kind){
+case'shadow':
+shape=`<path d="M0 -58 C-42 -34 -49 18 -25 48 L0 30 L25 48 C49 18 42 -34 0 -58Z" fill="url(#body-${c.name})"/><path d="M-30 -25 L-48 -54 L-12 -40 M30 -25 L48 -54 L12 -40" fill="${b}" stroke="${a}" stroke-width="5"/><ellipse cy="-4" rx="26" ry="29" fill="url(#shine-${c.name})"/><g fill="${light}"><ellipse cx="-13" cy="-7" rx="4" ry="6"/><ellipse cx="13" cy="-7" rx="4" ry="6"/></g><path d="M-10 15 Q0 23 10 15" fill="none" stroke="${b}" stroke-width="4"/>`;
+break;
+
+case'wolf':
+shape=`<path d="M-45 8 L-55 -45 L-18 -25 Q0 -42 18 -25 L55 -45 L45 8 Q38 45 0 50 Q-38 45 -45 8Z" fill="url(#body-${c.name})" stroke="${light}" stroke-width="3"/><path d="M-35 -20 L-48 -58 L-12 -34 M35 -20 L48 -58 L12 -34" fill="${b}" stroke="${a}" stroke-width="5"/><path d="M-25 5 Q-14 -4 -5 5 M5 5 Q14 -4 25 5" stroke="${light}" stroke-width="6" stroke-linecap="round"/><path d="M-9 24 Q0 32 9 24" stroke="${b}" stroke-width="4" fill="none"/>`;
+break;
+
+case'bird':
+shape=`<path d="M-8 -22 Q-50 -72 -58 -20 Q-45 7 -20 13 Q-60 43 -48 55 Q-8 43 0 22 Q8 43 48 55 Q60 43 20 13 Q45 7 58 -20 Q50 -72 8 -22Z" fill="url(#body-${c.name})" stroke="${light}" stroke-width="3"/><ellipse cy="-7" rx="22" ry="27" fill="url(#shine-${c.name})"/><path d="M-5 5 L5 5 L0 19Z" fill="${light}"/><circle cx="-9" cy="-13" r="3" fill="white"/><circle cx="9" cy="-13" r="3" fill="white"/>`;
+break;
+
+case'lizard':
+shape=`<path d="M-12 15 Q-50 30 -55 55 Q-20 62 0 35 Q20 62 55 55 Q50 30 12 15Z" fill="${b}"/><path d="M-28 15 Q-38 -18 -14 -40 L0 -56 L14 -40 Q38 -18 28 15 Q20 45 0 48 Q-20 45 -28 15Z" fill="url(#body-${c.name})" stroke="${light}" stroke-width="3"/><path d="M-17 -35 L-30 -55 L-6 -45 M17 -35 L30 -55 L6 -45" fill="${a}"/><circle cx="-11" cy="-9" r="4" fill="${light}"/><circle cx="11" cy="-9" r="4" fill="${light}"/><path d="M-9 12 Q0 18 9 12" stroke="${b}" stroke-width="4" fill="none"/>`;
+break;
+
+case'demon':
+shape=`<path d="M-35 -10 L-56 -58 L-12 -38 L0 -53 L12 -38 L56 -58 L35 -10 L40 35 L0 55 L-40 35Z" fill="url(#body-${c.name})" stroke="${light}" stroke-width="3"/><path d="M-25 -22 L-47 -68 L-7 -38 M25 -22 L47 -68 L7 -38" fill="${b}" stroke="${a}" stroke-width="5"/><path d="M-23 -7 L-5 -2 M23 -7 L5 -2" stroke="${light}" stroke-width="6" stroke-linecap="round"/><path d="M-12 20 L0 12 L12 20" stroke="${light}" stroke-width="3" fill="none"/>`;
+break;
+
+case'dragon':
+shape=`<path d="M-15 -12 Q-70 -70 -66 -4 Q-55 28 -20 24 L-40 55 L0 39 L40 55 L20 24 Q55 28 66 -4 Q70 -70 15 -12Z" fill="${b}" stroke="${a}" stroke-width="4"/><path d="M-25 -10 L-48 -48 L-5 -30 M25 -10 L48 -48 L5 -30" fill="url(#body-${c.name})" stroke="${light}" stroke-width="3"/><ellipse cy="-2" rx="26" ry="32" fill="url(#shine-${c.name})"/><path d="M-17 -10 L-7 -5 M17 -10 L7 -5" stroke="${b}" stroke-width="5"/><path d="M-8 17 L0 23 L8 17" fill="none" stroke="${b}" stroke-width="3"/>`;
+break;
+
+case'phoenix':
+shape=`<path d="M0 10 Q-80 -15 -63 -65 Q-25 -45 -15 -15 Q-35 -76 0 -82 Q35 -76 15 -15 Q25 -45 63 -65 Q80 -15 0 10Z" fill="url(#body-${c.name})" stroke="${light}" stroke-width="3"/><path d="M0 -35 Q-40 8 -24 53 L0 36 L24 53 Q40 8 0 -35Z" fill="url(#shine-${c.name})"/><path d="M-12 44 L0 67 L12 44" fill="${b}"/><circle cy="-12" r="5" fill="white"/>`;
+break;
+
+case'serpent':
+shape=`<path d="M-50 45 Q-72 0 -25 -8 Q30 -18 35 -52 Q40 -78 10 -68 Q-12 -60 0 -40 Q10 -24 30 -35" fill="none" stroke="${b}" stroke-width="25" stroke-linecap="round"/><path d="M-50 45 Q-72 0 -25 -8 Q30 -18 35 -52 Q40 -78 10 -68 Q-12 -60 0 -40 Q10 -24 30 -35" fill="none" stroke="${a}" stroke-width="16" stroke-linecap="round"/><path d="M8 -69 Q28 -91 49 -65 L39 -37 L15 -32 L0 -46Z" fill="url(#shine-${c.name})"/><circle cx="30" cy="-60" r="4" fill="${b}"/><path d="M-62 35 L-78 20 M-57 43 L-76 48" stroke="${light}" stroke-width="4"/>`;
+break;
+
+case'celestial':
+shape=`<circle r="49" fill="none" stroke="${light}" stroke-width="3" stroke-dasharray="7 7"/><path d="M0 -65 L15 -25 L55 -35 L27 -4 L53 30 L12 23 L0 63 L-12 23 L-53 30 L-27 -4 L-55 -35 L-15 -25Z" fill="url(#body-${c.name})" stroke="${light}" stroke-width="3"/><circle r="24" fill="url(#shine-${c.name})"/><path d="M-10 -4 L-3 -8 M10 -4 L3 -8 M-8 10 Q0 16 8 10" stroke="${b}" stroke-width="3" fill="none"/>`;
+break;
+
+case'eclipse':
+shape=`<circle r="54" fill="none" stroke="${a}" stroke-width="3" stroke-dasharray="3 7"/><circle r="38" fill="url(#body-${c.name})"/><circle cx="17" cy="-10" r="34" fill="#100b22"/><path d="M-48 0 Q0 -72 48 0 Q0 72 -48 0Z" fill="none" stroke="${light}" stroke-width="2"/><path d="M-15 -5 L-5 0 L-15 5 M15 -5 L5 0 L15 5" stroke="${light}" stroke-width="4" fill="none"/><circle r="5" fill="${light}"/>`;
+break;
+}
+
+return `<svg viewBox="-90 -90 180 180" role="img" aria-label="Illustration de ${c.name}">${common}<circle r="76" fill="${a}" opacity=".07"/><g>${shape}</g></svg>`;
+}
 
 let data;
 try{
-data=JSON.parse(localStorage.getItem("genLegends")||"null");
+data=JSON.parse(localStorage.getItem('genLegends')||'null');
 }catch(e){data=null}
 
-if(!data||typeof data!=="object")data={rolls:0,fragments:0,owned:{}};
+if(!data||typeof data!=='object')data={rolls:0,fragments:0,owned:{}};
 if(!data.owned)data.owned={};
 
 function save(){
-localStorage.setItem("genLegends",JSON.stringify(data));
+try{localStorage.setItem('genLegends',JSON.stringify(data))}catch(e){}
 update();
 }
 
 function update(){
-document.getElementById("rolls").textContent=data.rolls||0;
-document.getElementById("fragments").textContent=data.fragments||0;
-document.getElementById("discovered").textContent=Object.keys(data.owned).length+" / "+creatures.length;
+document.getElementById('rolls').textContent=data.rolls||0;
+document.getElementById('fragments').textContent=data.fragments||0;
+document.getElementById('discovered').textContent=Object.keys(data.owned).filter(n=>creatures.some(c=>c.name===n)).length+' / '+creatures.length;
 
-let html="";
-
-for(const name in data.owned){
-const c=creatures.find(x=>x.name===name);
-if(!c)continue;
-
-html+=`
-<div class="creature-card ${c.rarity.toLowerCase()}">
-<span class="count">×${data.owned[name]}</span>
-<div class="emoji">${c.emoji}</div>
-<strong>${c.name}</strong>
-<small>${c.rarity}</small>
-</div>`;
+let html='';
+for(const c of creatures){
+if(!data.owned[c.name])continue;
+html+=`<div class="creature-card rarity-${c.rarity.toLowerCase()}"><span class="count">×${data.owned[c.name]}</span><div class="art">${artwork(c)}</div><strong>${c.name}</strong><small>${c.rarity}</small></div>`;
 }
 
-document.getElementById("collection").innerHTML=
-html||'<div class="empty">Ton bestiaire est encore vide. Fais ta première invocation !</div>';
+document.getElementById('collection').innerHTML=html||'<div class="empty">Ton bestiaire est encore vide. Fais ta première invocation !</div>';
+}
+
+function chooseCreature(){
+let roll=Math.random()*100,total=0;
+for(const c of creatures){
+total+=c.chance;
+if(roll<total)return c;
+}
+return creatures[0];
 }
 
 function summon(){
-let r=Math.random()*100;
-let total=0;
-let chosen=creatures[0];
+const button=document.getElementById('summonButton');
+if(button.disabled)return;
 
-for(const c of creatures){
-total+=c.chance;
-if(r<total){
-chosen=c;
-break;
-}
-}
+button.disabled=true;
+button.textContent='✦ LE PORTAIL S’OUVRE... ✦';
 
+const portal=document.getElementById('portal');
+const hint=document.getElementById('portalHint');
+const result=document.getElementById('result');
+
+portal.className='portal charging';
+hint.textContent='Une énergie magique traverse le portail...';
+result.innerHTML='<span class="hint">Invocation en cours...</span>';
+
+const chosen=chooseCreature();
 const duplicate=!!data.owned[chosen.name];
+
+setTimeout(()=>{
+const rarity=chosen.rarity.toLowerCase();
+portal.className='portal reveal rarity-'+rarity;
+
+hint.textContent=chosen.rarity==='Secret'
+?'UNE LÉGENDE SECRÈTE VIENT D’APPARAÎTRE !'
+:['Divine','Mythic'].includes(chosen.rarity)
+?'UNE PUISSANCE EXCEPTIONNELLE !'
+:'Le portail révèle son trésor...';
+
+document.getElementById('flash').className='flash active';
+
+result.innerHTML=`<div class="reveal-card rarity-${rarity} ${['mythic','divine','secret'].includes(rarity)?'mega':''}"><div class="art">${artwork(chosen)}</div><h3>${chosen.name}</h3><div class="rarity-label">${chosen.rarity}</div><small>${duplicate?'Doublon ! +'+chosen.fragments+' fragments universels':'Nouvelle créature découverte !'}</small></div>`;
 
 data.rolls=(data.rolls||0)+1;
 data.owned[chosen.name]=(data.owned[chosen.name]||0)+1;
 
-if(duplicate){
-data.fragments=(data.fragments||0)+chosen.fragments;
-}
-
-document.getElementById("result").innerHTML=`
-<div class="result-card ${chosen.rarity.toLowerCase()}">
-<div class="emoji">${chosen.emoji}</div>
-<h3>${chosen.name}</h3>
-<p>${chosen.rarity}</p>
-<small>${duplicate?"Doublon ! +"+chosen.fragments+" fragments universels":"Nouvelle créature découverte !"}</small>
-</div>`;
+if(duplicate)data.fragments=(data.fragments||0)+chosen.fragments;
 
 save();
+
+setTimeout(()=>{
+portal.className='portal';
+button.disabled=false;
+button.textContent='✧ INVOQUER UNE CRÉATURE ✧';
+hint.textContent='Le voile entre les mondes est prêt à s’ouvrir...';
+document.getElementById('flash').className='flash';
+},900);
+
+},950);
 }
 
+document.getElementById('summonButton').addEventListener('click',summon);
 update();
 </script>
 </body>
