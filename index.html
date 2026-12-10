@@ -610,7 +610,7 @@ for(let w=0;w<4;w++){
   for(let i=0;i<80;i++){
    let prefix=generatedPrefixes[(i*7+ri*3+w*5)%generatedPrefixes.length];
    let suffix=generatedSuffixes[(i*11+w*5+ri*2)%generatedSuffixes.length];
-   let name=prefix+suffix+(i>=20?" "+(Math.floor(i/20)+1):"");
+   let name=prefix+suffix+"-"+(w+1)+"-"+(ri+1)+"-"+(i+1);
    let family=familyData[w];
    generatedCreatures.push({name,emoji:family.emoji[(i+ri)%family.emoji.length],rarity,world:w,fragments:rarityFragments[rarity],description:family.description+" Famille : "+family.family+"."});
   }
@@ -900,7 +900,7 @@ function addXP(amount){
 function chooseCreature(){
  const pool=creatures.filter(c=>c.world===data.world);
  const rarities=Object.keys(rarityOdds);
- const luckFactor=1+data.permanentLuck*0.18+(data.luckCharges>0?0.75:0);
+ const luckFactor=1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0);
  const weighted=rarities.map((rarity,index)=>({rarity,weight:rarityOdds[rarity]*Math.pow(luckFactor,index)}));
  const total=weighted.reduce((sum,item)=>sum+item.weight,0);
  let roll=Math.random()*total, rarity="Common";
