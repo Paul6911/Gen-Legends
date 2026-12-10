@@ -1,0 +1,36 @@
+# Gen Legends — configuration Supabase
+
+Le jeu est hébergé en statique sur GitHub Pages. Supabase fournira l'authentification et la base de données en ligne.
+
+## 1. Créer le projet
+1. Crée un compte sur https://supabase.com/ puis un projet.
+2. Choisis un mot de passe de base de données et conserve-le en lieu sûr.
+3. Dans le projet, ouvre **SQL Editor**, colle le contenu de `supabase/schema.sql`, puis exécute-le.
+
+## 2. Récupérer les paramètres publics
+Dans **Project Settings → API** (ou **Connect** selon l'interface), copie :
+- l'URL du projet ;
+- la clé **publishable** (ou l'ancienne clé anon).
+
+Ces deux valeurs peuvent être utilisées dans le navigateur. Ne publie jamais la clé `service_role` et ne la mets jamais dans le jeu.
+
+## 3. Créer un code cadeau
+Dans SQL Editor, exécute une requête comme celle-ci en remplaçant le code et la récompense :
+
+```sql
+insert into public.gift_codes (code_hash, fragments_reward, max_uses)
+values (
+  encode(digest('TONCODESECRET', 'sha256'), 'hex'),
+  250,
+  100
+);
+```
+
+Le code brut n'est pas conservé dans la table : seule son empreinte est enregistrée. `max_uses = 100` limite le nombre total de réclamations. Mets `null` pour une utilisation totale illimitée. Pour désactiver un code : `update public.gift_codes set active = false where code_hash = encode(digest('TONCODESECRET','sha256'),'hex');`
+
+## Sécurité
+- Les profils publics ne contiennent que des statistiques publiques.
+- Les demandes d'amis sont limitées aux deux joueurs concernés.
+- Les codes ne sont ni listables ni modifiables depuis le navigateur.
+- La fonction de réclamation attribue les fragments côté serveur et bloque les doubles utilisations.
+- N'utilise jamais la clé secrète `service_role` dans le code client.
