@@ -457,6 +457,23 @@ body.font-mono,body.font-mono button,body.font-mono h1,body.font-mono h2,body.fo
 .wallet-label{font-size:9px;letter-spacing:2px;color:#9ba99a}
 @media(max-width:520px){.shop-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-tab{padding:10px 5px}}
 
+
+/* Clean summon screen labels and portal core */
+#summonPage .panel>h2{font-size:clamp(20px,3vw,27px);letter-spacing:3px;font-weight:850}
+#summonPage .panel>.hint{max-width:440px;margin:8px auto 18px;line-height:1.7;color:#9aa7a0}
+#summonPage .row[style*="justify-content:center"]{gap:9px;margin:0 0 18px}
+#summonPage .badge{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #35443e;background:#111a17;color:#c4d2c5;border-radius:3px;font-size:9px;letter-spacing:1.25px;font-weight:800}
+#summonPage .world-badge .badge-mark{width:7px;height:7px;display:inline-block;background:#91b77c;box-shadow:0 0 9px #91b77c;border-radius:50%}
+#summonPage .potion-badge{border-color:#343b42;background:#11161b;color:#9da8ae}
+#summonPage #summonBtn{min-width:220px;padding:16px 30px;font-size:12px;letter-spacing:3px;font-weight:900;border-radius:3px;box-shadow:0 5px 24px #a5c66c1c}
+#summonPage #autoBtn{display:block;min-width:150px;margin:10px auto 0;font-size:10px;letter-spacing:1.5px;border-radius:3px}
+#summonPage .portal-wrap{margin:18px auto 24px}
+#summonPage .portal .core{display:grid;place-items:center}
+#summonPage .portal .core span{display:block;width:12px;height:12px;background:#d9f1bd;transform:rotate(45deg);box-shadow:0 0 12px #d9f1bd,0 0 32px #9acb85,0 0 65px #75b7a0}
+#summonPage .timer{margin-top:20px;font-size:12px;letter-spacing:1.5px;color:#c2d0c3}
+#summonPage .message{font-size:11px;color:#89968f}
+#summonPage .roll-display{border-radius:4px}
+
 </style>
 </head>
 
@@ -523,13 +540,13 @@ body.font-mono,body.font-mono button,body.font-mono h1,body.font-mono h2,body.fo
  <div class="panel" style="text-align:center">
   <h2>LE PORTAIL</h2>
   <p class="hint">Une légende attend d'être découverte...</p>
-  <div class="portal-wrap"><div class="portal" id="portal"><div class="core">✦</div></div></div>
+  <div class="portal-wrap"><div class="portal" id="portal"><div class="core"><span></span></div></div></div>
   <div class="row" style="justify-content:center">
-   <span class="badge" id="worldBadge">🌑 Royaume des Ombres</span>
-   <span class="badge" id="potionBadge">Potion inactive</span>
+   <span class="badge world-badge" id="worldBadge"><span class="badge-mark"></span> ROYAUME DES OMBRES</span>
+   <span class="badge potion-badge" id="potionBadge">POTION INACTIVE</span>
   </div>
-  <button id="summonBtn" onclick="summon()">✧ INVOQUER ✧</button>
-  <button class="secondary" id="autoBtn" onclick="toggleAuto()">▶ AUTO : OFF</button>
+  <button id="summonBtn" onclick="summon()">INVOQUER</button>
+  <button class="secondary" id="autoBtn" onclick="toggleAuto()">AUTO : OFF</button>
   <div class="timer" id="timer">Portail prêt !</div>
   <div class="cooldown"><div class="cooldown-fill" id="cooldownFill"></div></div>
   <div class="message" id="message">Le portail attend ton invocation.</div>
