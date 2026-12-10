@@ -1269,7 +1269,7 @@ function summon(){
      <p class="hint">${chosen.description}</p>
     </div>`;
    document.getElementById("message").textContent=duplicate?"Créature déjà découverte. Fragments récupérés.":"Nouvelle créature ajoutée au bestiaire.";
-   // Rafraîchir les données après que le résultat a bien été affiché.
+   // Mettre à jour les compteurs sans interrompre l'invocation en cours.
    try{update();}catch(renderError){console.warn("Rafraîchissement de l'interface incomplet",renderError);}
   }finally{
    // L'automatique ne dépend plus du succès du rendu du résultat.
@@ -1280,55 +1280,66 @@ function summon(){
 
 function startCooldown(onProgress,onComplete){
  const duration=data.speedUpgrade?3000:5000;
- const start=Date.now();
+ const startedAt=Date.now();
  let lastMessage=0;
- if(cooldownInterval)clearInterval(cooldownInterval);
+ if(cooldownInterval!==null){clearInterval(cooldownInterval);cooldownInterval=null;}
  const fill=document.getElementById("cooldownFill");
+ const timer=document.getElementById("timer");
+ const button=document.getElementById("summonBtn");
+ const portal=document.getElementById("portal");
  fill.style.transition="none";
  fill.style.width="0%";
- requestAnimationFrame(()=>{fill.style.transition="width .1s linear";});
- document.getElementById("portal").classList.add("busy");
+ // Force le navigateur à appliquer le retour à zéro avant l'animation.
+ void fill.offsetWidth;
+ fill.style.transition="width .1s linear";
+ portal.classList.add("busy");
+
+ const finish=(failed=false)=>{
+  if(cooldownInterval!==null){clearInterval(cooldownInterval);cooldownInterval=null;}
+  fill.style.width=failed?"0%":"100%";
+  timer.textContent=failed?"Tirage interrompu — réessaie":"Tirage terminé — portail prêt !";
+  portal.classList.remove("busy");
+  // Libérer le verrou en dernier, après le rendu du résultat.
+  busy=false;
+  button.disabled=false;
+  if(autoRunning&&!autoTimeout){
+   autoTimeout=setTimeout(()=>{
+    autoTimeout=null;
+    if(autoRunning&&!busy)summon();
+   },500);
+  }
+ };
 
  cooldownInterval=setInterval(()=>{
+  const elapsed=Date.now()-startedAt;
+  const progress=Math.min(1,elapsed/duration);
+  const remaining=Math.max(0,duration-elapsed);
+  fill.style.width=(progress*100)+"%";
+  timer.textContent=remaining>0?"Prochaine invocation dans "+Math.ceil(remaining/1000)+" s":"Révélation…";
+
   try{
-   const elapsed=Date.now()-start;
-   const remaining=Math.max(0,duration-elapsed);
-   const seconds=Math.ceil(remaining/1000);
-   document.getElementById("timer").textContent="Prochaine invocation dans "+seconds+" s";
-   document.getElementById("cooldownFill").style.width=(Math.min(1,elapsed/duration)*100)+"%";
-   if(typeof onProgress==="function")onProgress(Math.min(1,elapsed/duration));
-   const currentMessage=Math.floor(elapsed/1000);
-   if(currentMessage>lastMessage&&remaining>0){
-    lastMessage=currentMessage;
-    document.getElementById("message").textContent=messages[Math.floor(Math.random()*messages.length)];
-   }
-   if(remaining<=0){
-    clearInterval(cooldownInterval);cooldownInterval=null;
-    busy=false;
-    document.getElementById("summonBtn").disabled=false;
-    document.getElementById("portal").classList.remove("busy");
-    document.getElementById("timer").textContent="Tirage terminé — portail prêt !";
-    document.getElementById("cooldownFill").style.width="100%";
-    try{if(typeof onComplete==="function")onComplete();}
-    catch(error){console.error("Erreur d'affichage du résultat",error);}
-    // Une seule relance programmée, même si le rendu du résultat échoue.
-    if(autoRunning&&!autoTimeout){
-     autoTimeout=setTimeout(()=>{
-      autoTimeout=null;
-      if(autoRunning&&!busy)summon();
-     },350);
-    }
-   }
+   if(typeof onProgress==="function")onProgress(progress);
   }catch(error){
-   console.error("Erreur pendant l'invocation",error);
-   clearInterval(cooldownInterval);cooldownInterval=null;
-   busy=false;
-   document.getElementById("summonBtn").disabled=false;
-   document.getElementById("portal").classList.remove("busy");
-   document.getElementById("timer").textContent="Portail prêt — réessaie";
-   if(autoRunning&&!autoTimeout)autoTimeout=setTimeout(()=>{autoTimeout=null;if(autoRunning&&!busy)summon();},500);
+   console.error("Erreur dans l'animation des lettres",error);
   }
- },100);
+
+  const currentMessage=Math.floor(elapsed/1000);
+  if(currentMessage>lastMessage&&remaining>0){
+   lastMessage=currentMessage;
+   document.getElementById("message").textContent=messages[Math.floor(Math.random()*messages.length)];
+  }
+
+  if(progress>=1){
+   if(cooldownInterval!==null){clearInterval(cooldownInterval);cooldownInterval=null;}
+   try{
+    if(typeof onComplete==="function")onComplete();
+   }catch(error){
+    console.error("Erreur lors de la révélation de la créature",error);
+   }finally{
+    finish(false);
+   }
+  }
+ },50);
 }
 function toggleAuto(){
  autoRunning=!autoRunning;
