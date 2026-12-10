@@ -444,6 +444,19 @@ body.font-mono,body.font-mono button,body.font-mono h1,body.font-mono h2,body.fo
 .skin-card{min-height:112px}
 .skin-action{min-width:110px}
 
+
+.shop-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:18px 0 16px;padding:5px;background:#0b1015;border:1px solid #29343c;border-radius:6px}
+.shop-tab{background:transparent;color:#9aa6ad;border:1px solid transparent;border-radius:4px;padding:11px 8px;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}
+.shop-tab:hover{background:#182128;color:#e3e9e3;transform:none}
+.shop-tab.active{background:#263127;color:#d4e5a5;border-color:#53654a;box-shadow:inset 0 -2px #c5d98b}
+.shop-tab-panel{display:none;animation:shopPanelIn .18s ease-out}
+.shop-tab-panel.active{display:block}
+@keyframes shopPanelIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.wallet-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:145px;margin:14px 0;padding:24px;background:linear-gradient(145deg,#17221c,#0d1418);border:1px solid #485b43;border-radius:6px}
+.wallet-number{font-size:38px;font-weight:850;color:#d4e5a5;font-variant-numeric:tabular-nums}
+.wallet-label{font-size:9px;letter-spacing:2px;color:#9ba99a}
+@media(max-width:520px){.shop-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-tab{padding:10px 5px}}
+
 </style>
 </head>
 
@@ -601,13 +614,14 @@ body.font-mono,body.font-mono button,body.font-mono h1,body.font-mono h2,body.fo
  <div class="panel">
   <h2>BOUTIQUE</h2>
   <p class="hint">Personnalise l’apparence de ton interface et de ton portail. Les skins achetés restent disponibles.</p>
-  <div class="shop-featured">
-   <div class="shop-section-title">PERSONNALISATION · POLICES</div>
-   <div id="fontSkins" class="skin-grid"></div>
-   <div class="shop-section-title">PERSONNALISATION · PORTAILS</div>
-   <div id="portalSkins" class="skin-grid"></div>
+  <div class="shop-tabs" role="tablist" aria-label="Catégories de la boutique">
+   <button class="shop-tab active" data-shop-tab="upgrades" onclick="showShopTab('upgrades',this)">Améliorations</button>
+   <button class="shop-tab" data-shop-tab="fonts" onclick="showShopTab('fonts',this)">Polices</button>
+   <button class="shop-tab" data-shop-tab="portals" onclick="showShopTab('portals',this)">Portails</button>
+   <button class="shop-tab" data-shop-tab="wallet" onclick="showShopTab('wallet',this)">Fragments</button>
   </div>
-  <div class="shop-section-title">AMÉLIORATIONS</div>
+  <div class="shop-tab-panel active" id="shopTab-upgrades">
+   <div class="shop-section-title">AMÉLIORATIONS ET BONUS</div>
   <div class="mission">
    <b>Potion de chance</b>
    <p class="hint">Améliore tes chances pendant les 3 prochaines invocations.</p>
@@ -632,10 +646,21 @@ body.font-mono,body.font-mono button,body.font-mono h1,body.font-mono h2,body.fo
    <div class="row"><span>Prix : 400 fragments</span><button onclick="buyItem('permanentLuck')">Acheter</button></div>
    <small id="luckStatus" class="hint"></small>
   </div>
-  <div class="mission">
-   <b>Solde de fragments</b>
-   <p class="hint">Les fragments sont gagnés lorsque tu obtiens une créature déjà présente dans ton bestiaire.</p>
-   <b id="shopFragments">0 fragments</b>
+  </div>
+  <div class="shop-tab-panel" id="shopTab-fonts">
+   <div class="shop-section-title">SKINS DE POLICE</div>
+   <p class="hint">Choisis une typographie pour personnaliser l'apparence du jeu.</p>
+   <div id="fontSkins" class="skin-grid"></div>
+  </div>
+  <div class="shop-tab-panel" id="shopTab-portals">
+   <div class="shop-section-title">SKINS DE PORTAIL</div>
+   <p class="hint">Change l'apparence du portail utilisé pour tes invocations.</p>
+   <div id="portalSkins" class="skin-grid"></div>
+  </div>
+  <div class="shop-tab-panel" id="shopTab-wallet">
+   <div class="shop-section-title">TON SOLDE</div>
+   <div class="wallet-card"><span class="wallet-number" id="shopFragments">0</span><span class="wallet-label">FRAGMENTS DISPONIBLES</span></div>
+   <p class="hint">Les fragments sont gagnés lorsque tu obtiens une créature déjà présente dans ton bestiaire. Utilise-les pour acheter des améliorations et des skins.</p>
   </div>
  </div>
 </section>
@@ -796,6 +821,13 @@ function save(){
  update();
 }
 
+function showShopTab(tab,button){
+ document.querySelectorAll(".shop-tab").forEach(el=>el.classList.toggle("active",el===button));
+ document.querySelectorAll(".shop-tab-panel").forEach(el=>el.classList.toggle("active",el.id==="shopTab-"+tab));
+ if(tab==="fonts"||tab==="portals")renderShopSkins();
+ if(tab==="wallet")document.getElementById("shopFragments").textContent=data.fragments;
+}
+
 function showPage(id,button){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  document.getElementById(id).classList.add("active");
@@ -803,7 +835,7 @@ function showPage(id,button){
  if(button)button.classList.add("active");
  window.scrollTo({top:0,behavior:"smooth"});
  if(id==="battlePage")renderTeamSelectors();
- if(id==="shopPage"){renderShopSkins();document.getElementById("shopFragments").textContent=data.fragments+" fragments";}
+ if(id==="shopPage"){showShopTab("upgrades",document.querySelector('.shop-tab[data-shop-tab="upgrades"]'));document.getElementById("shopFragments").textContent=data.fragments;}
 }
 
 function rarityClass(r){return r.toLowerCase()}
