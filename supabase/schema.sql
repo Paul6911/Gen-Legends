@@ -63,6 +63,32 @@ create table if not exists public.gift_code_redemptions (
   unique (code_id, user_id)
 );
 
+create table if not exists public.game_saves (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  save_data jsonb not null,
+  updated_at timestamptz not null default now(),
+  constraint game_saves_object check (jsonb_typeof(save_data) = 'object')
+);
+
+grant select, insert, update on table public.game_saves to authenticated;
+alter table public.game_saves enable row level security;
+
+drop policy if exists "Players read their own game save" on public.game_saves;
+create policy "Players read their own game save"
+  on public.game_saves for select to authenticated
+  using (auth.uid() = user_id);
+
+drop policy if exists "Players create their own game save" on public.game_saves;
+create policy "Players create their own game save"
+  on public.game_saves for insert to authenticated
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Players update their own game save" on public.game_saves;
+create policy "Players update their own game save"
+  on public.game_saves for update to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
 -- Table privileges required by the browser client (RLS still controls which rows are accessible).
 grant select on table public.profiles to anon, authenticated;
 grant update on table public.profiles to authenticated;
