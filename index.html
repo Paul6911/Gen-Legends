@@ -811,7 +811,14 @@ img,svg,video{max-width:100%}
   <div id="myPublicProfile" class="hint">Connecte-toi pour publier ton profil.</div>
   <div class="row"><button onclick="sharePublicProfile()">COPIER LE LIEN DE MON PROFIL</button><span id="shareStatus" class="hint"></span></div>
  </div>
- <div class="panel"><h2>MES JOUEURS</h2><div id="friendsList" class="collection"></div></div>
+ <div class="panel">
+  <h2>DEMANDES D'AMIS</h2>
+  <div class="hint">Les demandes reçues et envoyées depuis ton compte apparaissent ici.</div>
+  <div id="incomingFriendRequests" class="collection"></div>
+  <div id="outgoingFriendRequests" class="collection"></div>
+ </div>
+ <div class="panel"><h2>AMIS EN LIGNE</h2><div id="onlineFriendsList" class="collection"></div></div>
+ <div class="panel"><h2>MES JOUEURS AJOUTÉS PAR LIEN</h2><div class="hint">Ancienne liste locale : ces entrées ne sont pas de vraies relations d'amis en ligne.</div><div id="friendsList" class="collection"></div></div>
  <div class="panel"><h2>PROFIL DU JOUEUR</h2><div id="publicProfilePreview" class="hint">Sélectionne un joueur dans les résultats pour consulter son profil.</div></div>
 </section>
 
@@ -852,9 +859,9 @@ function renderOnlineAuth(user){
   document.getElementById("authIdentity").textContent=user.email||"Compte connecté";
   loadOnlineProfile();
   inspectCloudSave();
- }else{
-  document.getElementById("authPlayerTag").textContent="";
  }
+ refreshOnlineFriends();
+ if(!user)document.getElementById("authPlayerTag").textContent="";
 }
 async function registerOnline(){
  const email=document.getElementById("authEmail").value.trim();
@@ -1420,25 +1427,74 @@ async function searchPublicPlayers(){
  }
  if(onlineUser)rows=rows.filter(p=>p.id!==onlineUser.id);
  status.textContent=rows.length?rows.length+" joueur(s) trouvé(s).":"Aucun joueur trouvé. Vérifie le pseudo ou l'identifiant.";
- results.innerHTML=rows.map(p=>'<article class="creature-card"><strong>'+escapeSocialText(p.username)+'</strong><small>'+escapeSocialText(p.player_tag)+' · NIVEAU '+Number(p.level||1)+'</small><p class="hint">'+Number(p.creatures_count||0)+' créatures · '+Number(p.rolls||0)+' invocations<br>'+Number(p.boss_wins||0)+' victoires contre les boss</p><button onclick="viewPublicProfile(\''+p.id+'\')">VOIR LE PROFIL</button><button class="secondary" onclick="addPublicPlayerToFriends(\''+p.id+'\')">AJOUTER</button></article>').join("");
+ results.innerHTML=rows.map(p=>'<article class="creature-card"><strong>'+escapeSocialText(p.username)+'</strong><small>'+escapeSocialText(p.player_tag)+' · NIVEAU '+Number(p.level||1)+'</small><p class="hint">'+Number(p.creatures_count||0)+' créatures · '+Number(p.rolls||0)+' invocations<br>'+Number(p.boss_wins||0)+' victoires contre les boss</p><button onclick="viewPublicProfile(\''+p.id+'\')">VOIR LE PROFIL</button><button class="secondary" onclick="sendFriendRequest(\''+p.id+'\')">AJOUTER</button></article>').join("");
 }
 async function viewPublicProfile(playerId){
  const box=document.getElementById("publicProfilePreview");
  box.textContent="Chargement du profil…";
  const {data:p,error}=await onlineClient.from("profiles").select("id,player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins,created_at,updated_at").eq("id",playerId).maybeSingle();
  if(error||!p){box.textContent="Profil introuvable ou indisponible.";return;}
- box.innerHTML='<div class="row"><div><h3 style="margin:0">'+escapeSocialText(p.username)+'</h3><span class="badge">'+escapeSocialText(p.player_tag)+'</span></div><span class="badge">NIVEAU '+Number(p.level||1)+'</span></div><div class="collection"><div class="mission"><b>'+Number(p.creatures_count||0)+'</b><br><small>CRÉATURES</small></div><div class="mission"><b>'+Number(p.rolls||0)+'</b><br><small>INVOCATIONS</small></div><div class="mission"><b>'+Number(p.boss_wins||0)+'</b><br><small>VICTOIRES BOSS</small></div><div class="mission"><b>'+Number(p.fragments||0)+'</b><br><small>FRAGMENTS</small></div></div><p class="hint">Membre depuis le '+new Date(p.created_at).toLocaleDateString("fr-FR")+' · Profil actualisé le '+new Date(p.updated_at).toLocaleDateString("fr-FR")+'</p><button class="secondary" onclick="addPublicPlayerToFriends(\''+p.id+'\')">AJOUTER À MES JOUEURS</button>';
+ box.innerHTML='<div class="row"><div><h3 style="margin:0">'+escapeSocialText(p.username)+'</h3><span class="badge">'+escapeSocialText(p.player_tag)+'</span></div><span class="badge">NIVEAU '+Number(p.level||1)+'</span></div><div class="collection"><div class="mission"><b>'+Number(p.creatures_count||0)+'</b><br><small>CRÉATURES</small></div><div class="mission"><b>'+Number(p.rolls||0)+'</b><br><small>INVOCATIONS</small></div><div class="mission"><b>'+Number(p.boss_wins||0)+'</b><br><small>VICTOIRES BOSS</small></div><div class="mission"><b>'+Number(p.fragments||0)+'</b><br><small>FRAGMENTS</small></div></div><p class="hint">Membre depuis le '+new Date(p.created_at).toLocaleDateString("fr-FR")+' · Profil actualisé le '+new Date(p.updated_at).toLocaleDateString("fr-FR")+'</p><button class="secondary" onclick="sendFriendRequest(\''+p.id+'\')">AJOUTER À MES JOUEURS</button>';
 }
-function addPublicPlayerToFriends(playerId){
- const status=document.getElementById("playerSearchStatus")||document.getElementById("friendStatus");
- if(!onlineUser){status.textContent="Connecte-toi pour ajouter des joueurs à ta liste.";return;}
- if(playerId===onlineUser.id){status.textContent="C'est ton propre profil.";return;}
- if(data.friends.some(f=>f.id===playerId)){status.textContent="Ce joueur est déjà dans ta liste.";return;}
- onlineClient.from("profiles").select("id,username,level,rolls,creatures_count,boss_wins").eq("id",playerId).maybeSingle().then(({data:p,error})=>{
-  if(error||!p){status.textContent="Impossible de récupérer ce profil.";return;}
-  data.friends.push({id:p.id,pseudo:p.username,level:p.level,title:"Joueur Gen Legends",rolls:p.rolls,creatures:p.creatures_count,battleVictories:p.boss_wins});
-  save();renderSocial();status.textContent=p.username+" ajouté à tes joueurs.";
- });
+async function sendFriendRequest(playerId){
+ const status=document.getElementById("playerSearchStatus");
+ if(!onlineUser){status.textContent="Connecte-toi pour envoyer une demande d'ami.";return;}
+ if(playerId===onlineUser.id){status.textContent="Tu ne peux pas t'ajouter toi-même.";return;}
+ const {data:existing,error:checkError}=await onlineClient.from("friend_requests").select("id,sender_id,receiver_id,status").or("and(sender_id.eq."+onlineUser.id+",receiver_id.eq."+playerId+"),and(sender_id.eq."+playerId+",receiver_id.eq."+onlineUser.id+")");
+ if(checkError){status.textContent="Vérification impossible : "+checkError.message;return;}
+ const list=existing||[];
+ if(list.some(r=>r.status==="accepted")){status.textContent="Vous êtes déjà amis.";return;}
+ if(list.some(r=>r.sender_id===playerId&&r.receiver_id===onlineUser.id&&r.status==="pending")){status.textContent="Ce joueur t'a déjà envoyé une demande. Tu peux y répondre ci-dessous.";await refreshOnlineFriends();return;}
+ if(list.some(r=>r.sender_id===onlineUser.id&&r.receiver_id===playerId&&r.status==="pending")){status.textContent="Ta demande est déjà en attente.";return;}
+ const {error}=await onlineClient.from("friend_requests").insert({sender_id:onlineUser.id,receiver_id:playerId,status:"pending"});
+ if(error){status.textContent=error.code==="23505"?"Une demande existe déjà pour ce joueur.":"Envoi impossible : "+error.message;return;}
+ status.textContent="Demande d'ami envoyée !";
+ await refreshOnlineFriends();
+}
+async function refreshOnlineFriends(){
+ const incomingBox=document.getElementById("incomingFriendRequests");
+ const outgoingBox=document.getElementById("outgoingFriendRequests");
+ const friendsBox=document.getElementById("onlineFriendsList");
+ if(!incomingBox||!outgoingBox||!friendsBox)return;
+ if(!onlineUser){
+  incomingBox.innerHTML='<p class="hint">Connecte-toi pour voir tes demandes.</p>';
+  outgoingBox.innerHTML="";
+  friendsBox.innerHTML='<p class="hint">Connecte-toi pour voir tes amis en ligne.</p>';
+  return;
+ }
+ incomingBox.innerHTML='<p class="hint">Chargement des demandes…</p>';
+ const {data:requests,error}=await onlineClient.from("friend_requests").select("id,sender_id,receiver_id,status,created_at").or("sender_id.eq."+onlineUser.id+",receiver_id.eq."+onlineUser.id).order("created_at",{ascending:false}).limit(100);
+ if(error){incomingBox.textContent="Chargement impossible : "+error.message;return;}
+ const rows=requests||[];
+ const otherIds=[...new Set(rows.map(r=>r.sender_id===onlineUser.id?r.receiver_id:r.sender_id))];
+ const people={};
+ if(otherIds.length){
+  const {data:profiles,error:profileError}=await onlineClient.from("profiles").select("id,player_tag,username,level").in("id",otherIds);
+  if(profileError){incomingBox.textContent="Impossible de charger les profils : "+profileError.message;return;}
+  for(const p of profiles||[])people[p.id]=p;
+ }
+ const incoming=rows.filter(r=>r.receiver_id===onlineUser.id&&r.status==="pending");
+ const outgoing=rows.filter(r=>r.sender_id===onlineUser.id&&r.status==="pending");
+ const accepted=rows.filter(r=>r.status==="accepted");
+ incomingBox.innerHTML='<h3>Reçues ('+incoming.length+')</h3>'+(incoming.length?incoming.map(r=>{
+  const p=people[r.sender_id]||{username:"Joueur",level:1};
+  return '<article class="creature-card"><strong>'+escapeSocialText(p.username)+'</strong><small>NIVEAU '+Number(p.level||1)+'</small><div><button onclick="respondFriendRequest(&quot;'+r.id+'&quot;,&quot;accepted&quot;)">ACCEPTER</button><button class="secondary" onclick="respondFriendRequest(&quot;'+r.id+'&quot;,&quot;declined&quot;)">REFUSER</button></div></article>';
+ }).join(""):'<p class="hint">Aucune demande reçue.</p>');
+ outgoingBox.innerHTML='<h3>Envoyées ('+outgoing.length+')</h3>'+(outgoing.length?outgoing.map(r=>{
+  const p=people[r.receiver_id]||{username:"Joueur"};
+  return '<article class="mission"><b>'+escapeSocialText(p.username)+'</b> · En attente de réponse</article>';
+ }).join(""):'<p class="hint">Aucune demande envoyée en attente.</p>');
+ friendsBox.innerHTML=accepted.length?accepted.map(r=>{
+  const id=r.sender_id===onlineUser.id?r.receiver_id:r.sender_id;
+  const p=people[id]||{username:"Joueur",level:1};
+  return '<article class="creature-card"><strong>'+escapeSocialText(p.username)+'</strong><small>'+escapeSocialText(p.player_tag||"")+' · NIVEAU '+Number(p.level||1)+'</small><button class="secondary" onclick="viewPublicProfile(&quot;'+id+'&quot;)">VOIR LE PROFIL</button></article>';
+ }).join(""):'<p class="hint">Tu n'as pas encore d'amis en ligne. Recherche un joueur pour lui envoyer une demande.</p>';
+}
+async function respondFriendRequest(requestId,newStatus){
+ if(!onlineUser||!["accepted","declined"].includes(newStatus))return;
+ const {error}=await onlineClient.from("friend_requests").update({status:newStatus,updated_at:new Date().toISOString()}).eq("id",requestId).eq("receiver_id",onlineUser.id).eq("status","pending");
+ if(error){const box=document.getElementById("incomingFriendRequests");if(box)box.textContent="Action impossible : "+error.message;return;}
+ await refreshOnlineFriends();
 }
 function removeFriend(index){data.friends.splice(index,1);save();renderSocial();}
 function loadSharedProfile(){
