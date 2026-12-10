@@ -346,6 +346,57 @@ footer{padding:22px;color:#586a7f;border-top:1px solid #1c2835;font-size:10px}
 @media(max-width:560px){.main-shell header{align-items:flex-start}.stats{width:100%;justify-content:stretch}.stat{flex:1;min-width:0}.collection{grid-template-columns:repeat(2,minmax(0,1fr))}.creature-card .emoji{height:100px}.fighters{gap:6px}.fighter{padding:8px}.team-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.team-slot{padding:6px}.team-slot select{font-size:9px;padding:6px}.panel{padding:14px}.worlds{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+
+/* ===== ART DIRECTION: QUIET, PREMIUM RNG INTERFACE ===== */
+:root{--bg:#090b0f;--panel:#11151b;--panel2:#171d25;--stroke:#28313b;--muted:#87919c;--text:#e7e9e7;--lime:#c5d98b;--cyan:#9abdc0;--gold:#d8bd83}
+body{background:#090b0f;color:#e7e9e7;font-family:Inter,"Segoe UI",sans-serif;letter-spacing:0}
+.sidebar{background:#0d1014;border-color:#20262d}
+.brand-mark{font-family:Inter,sans-serif;font-size:17px;letter-spacing:3px;font-weight:800}
+.brand-mark span{color:#c5d98b}
+.brand-sub,.side-label,.subtitle{letter-spacing:1.6px;color:#717d88}
+nav button{border-radius:5px;color:#929ca6;font-size:11px}
+nav button.active{background:#202820;color:#d4e5a5;border-color:#394735;box-shadow:inset 2px 0 #c5d98b}
+header{background:#0b0e12ed;border-color:#20262d}
+h1{font-family:Inter,sans-serif;letter-spacing:3px;font-size:15px}
+.stat,.panel,.mission,.world,.fighter,.team-slot{background:#11161c;border:1px solid #29313a;border-radius:5px;box-shadow:none}
+.stat span{letter-spacing:1.2px}
+.stat b{font-variant-numeric:tabular-nums}
+.panel{padding:22px}
+h2{font-size:14px;letter-spacing:.5px;font-weight:750}
+.hint{color:#8e99a4}
+button{background:#c5d98b;border:1px solid #c5d98b;color:#151a12;border-radius:4px;letter-spacing:.7px;font-size:10px}
+button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.secondary{background:#1b222a;border:1px solid #3a4651;color:#d0d6d8}
+.badge{background:#1a2229;border:1px solid #34404a;border-radius:3px;color:#b8c2c7;letter-spacing:.6px}
+.portal-wrap{padding:34px 0 25px}
+.portal{width:min(42vw,190px);background:radial-gradient(circle,#090d11 38%,#263d3d 43%,#8cae91 46%,#283e36 49%,#090d11 59%);box-shadow:0 0 28px #8cae9140,0 0 75px #8cae9115;animation:pulse 4s infinite}
+.portal:before{border-color:#b6cba0;border-left-color:transparent;border-right-color:#799c9d}
+.portal:after{border-color:#75867a;border-left-color:transparent}
+.core{font-size:52px;color:#d7e4c2}
+.result{min-height:190px}
+.roll-display{width:min(100%,480px);padding:26px 18px;border:1px solid #303a40;background:linear-gradient(180deg,#141b20,#0d1217);text-align:center;position:relative;overflow:hidden}
+.roll-display:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,#c5d98b08 50%,transparent 75%);animation:scan 2s linear infinite}
+.roll-kicker,.roll-status,.result-rarity-label{font-size:9px;letter-spacing:2.4px;color:#89968f;font-weight:800}
+.roll-letters{position:relative;margin:18px 0 14px;font:800 clamp(22px,5vw,36px)/1.2 "Courier New",monospace;letter-spacing:5px;color:#e3e8d9;min-height:44px;text-shadow:0 0 16px #b4cf8a35;overflow-wrap:anywhere}
+.roll-status{color:#b4c39f;min-height:12px}
+@keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.result-card{width:min(100%,360px);padding:22px;background:#11171d;border:1px solid var(--rarity);border-radius:5px;box-shadow:0 8px 35px #0008,0 0 22px color-mix(in srgb,var(--rarity) 13%,transparent)}
+.result-card h3{font:800 21px Inter,sans-serif;letter-spacing:1px;margin:12px 0 5px}
+.result-rarity-label{color:#9aa59f}
+.result-card .creature-art{height:170px;max-width:190px}
+.result-card .rarity-reveal{font-size:12px;letter-spacing:2px;margin:7px 0 12px;color:var(--rarity);font-weight:900}
+.creature-card{background:#11171d;border:1px solid #2a333c;border-radius:5px;box-shadow:none}
+.creature-card:hover{border-color:var(--rarity);box-shadow:0 7px 20px #0005}
+.creature-card .emoji{background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--rarity) 12%,transparent),transparent 70%)}
+.creature-card strong{letter-spacing:.8px}
+.count{border-radius:3px}
+.world.selected{background:#1c241d;border-color:#73865c;box-shadow:none}
+.progress{background:#252e35;border-radius:2px}
+.progress div{background:#b8cc8d}
+input,select{background:#0c1116;border:1px solid #303b44;border-radius:4px}
+footer{border-color:#20262d}
+@media(max-width:900px){.sidebar{background:#0d1014}.main-shell header{background:#0b0e12}}
+
 </style>
 </head>
 
@@ -422,7 +473,7 @@ footer{padding:22px;color:#586a7f;border-top:1px solid #1c2835;font-size:10px}
   <div class="timer" id="timer">Portail prêt !</div>
   <div class="cooldown"><div class="cooldown-fill" id="cooldownFill"></div></div>
   <div class="message" id="message">Le portail attend ton invocation.</div>
-  <div class="result" id="result"></div>
+  <div class="result" id="result"><div class="roll-display" id="rollDisplay"><div class="roll-kicker">EN ATTENTE DU TIRAGE</div><div class="roll-letters" id="rollLetters">— — — — — —</div><div class="roll-status" id="rollStatus">LE PORTAIL EST STABLE</div></div></div>
  </div>
 </section>
 
@@ -939,22 +990,38 @@ function summon(){
 
  addXP(10);
 
- document.getElementById("result").innerHTML=`
-  <div class="result-card ${rarityClass(chosen.rarity)}">
-   <div class="emoji">${creatureArt(chosen)}</div>
-   <h3>${chosen.name}</h3>
-   <p>${chosen.rarity}</p>
-   <small>${duplicate?"Doublon ! +"+chosen.fragments+" fragments":"Nouvelle créature découverte !"}</small>
-   <p class="hint">${chosen.description}</p>
-  </div>`;
-
- document.getElementById("message").textContent=duplicate?"Tu as obtenu des fragments !":"Une nouvelle légende rejoint ton bestiaire !";
-
+ document.getElementById("message").textContent="Le tirage est en cours…";
+ const letters=document.getElementById("rollLetters");
+ const status=document.getElementById("rollStatus");
+ const glyphs="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ÆØЖЯ∆Ξ";
+ const rollStarted=Date.now();
+ if(window.rollGlyphInterval)clearInterval(window.rollGlyphInterval);
+ letters.textContent="· · · · · ·";
+ status.textContent="ANALYSE DE L'ÉNERGIE";
+ window.rollGlyphInterval=setInterval(()=>{
+  const count=6+Math.floor(Math.random()*3);
+  letters.textContent=Array.from({length:count},()=>glyphs[Math.floor(Math.random()*glyphs.length)]).join(" ");
+  status.textContent=["SYNCHRONISATION…","LECTURE DES SIGNAUX…","IDENTIFICATION…"][Math.floor(Math.random()*3)];
+ },75);
  save();
- startCooldown();
+ startCooldown(()=>{
+  clearInterval(window.rollGlyphInterval);
+  letters.textContent=chosen.name.toUpperCase();
+  status.textContent="RARETÉ IDENTIFIÉE";
+  document.getElementById("result").innerHTML=`
+   <div class="result-card ${rarityClass(chosen.rarity)}">
+    <div class="result-rarity-label">TIRAGE CONFIRMÉ</div>
+    <div class="emoji">${creatureArt(chosen)}</div>
+    <h3>${chosen.name}</h3>
+    <p class="rarity-reveal">${chosen.rarity}</p>
+    <small>${duplicate?"DOUBLON · +"+Math.round(chosen.fragments*(data.fragmentBoost?1.5:1))+" FRAGMENTS":"NOUVELLE DÉCOUVERTE"}</small>
+    <p class="hint">${chosen.description}</p>
+   </div>`;
+  document.getElementById("message").textContent=duplicate?"Créature déjà découverte. Fragments récupérés.":"Nouvelle créature ajoutée au bestiaire.";
+ });
 }
 
-function startCooldown(){
+function startCooldown(onComplete){
  let duration=data.speedUpgrade?3000:5000;
  let start=Date.now();
  let lastMessage=0;
@@ -982,6 +1049,7 @@ function startCooldown(){
    document.getElementById("portal").classList.remove("busy");
    document.getElementById("timer").textContent="Portail prêt !";
    document.getElementById("cooldownFill").style.width="0%";
+   if(typeof onComplete==="function")onComplete();
 
    if(autoRunning){
     autoTimeout=setTimeout(()=>{
