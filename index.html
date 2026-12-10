@@ -407,6 +407,36 @@ footer{border-color:#20262d}
 @keyframes letterFlicker{50%{opacity:.42;transform:translateY(-1px)}}
 @keyframes letterLock{from{opacity:.35;transform:translateY(5px) scale(.86)}to{opacity:1;transform:translateY(0) scale(1)}}
 
+
+.shop-section-title{margin:24px 0 10px;padding-bottom:8px;border-bottom:1px solid #303a40;color:#aab7a5;font-size:10px;font-weight:800;letter-spacing:2px}
+.skin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.skin-card{display:grid;grid-template-columns:88px 1fr;gap:12px;align-items:center;padding:12px;background:#10161b;border:1px solid #2b353d;border-radius:5px}
+.skin-preview{height:82px;display:grid;place-items:center;overflow:hidden;background:#0b1014;border:1px solid #303b40;color:#dce7d4;font-weight:800;font-size:10px;letter-spacing:1px}
+.font-preview{font-size:11px;text-align:center;padding:4px}
+.font-tech{font-family:"Trebuchet MS",Arial,sans-serif}
+body.font-tech h1,body.font-tech h2,body.font-tech h3,body.font-tech button{font-family:"Trebuchet MS",Arial,sans-serif;letter-spacing:1.2px}
+body.font-serif{font-family:Georgia,"Times New Roman",serif}
+body.font-serif h1,body.font-serif h2,body.font-serif h3,body.font-serif button{font-family:Georgia,"Times New Roman",serif;letter-spacing:.3px}
+body.font-mono,body.font-mono button,body.font-mono h1,body.font-mono h2,body.font-mono h3{font-family:"Courier New",monospace}
+.skin-info b{font-size:12px;letter-spacing:.4px}
+.skin-info p{font-size:10px;margin:5px 0 9px}
+.skin-action{font-size:9px;padding:8px 10px}
+.skin-action:disabled{opacity:1;background:#27312a;color:#c5d98b;border-color:#53624b}
+.portal-emerald{background:radial-gradient(circle,#07100c 35%,#275d42 42%,#b4e5a5 46%,#27513b 51%,#07100c 62%)}
+.portal-emerald:before{border-color:#b4e5a5;border-left-color:transparent;border-right-color:#4f9d79}
+.portal-nebula{background:radial-gradient(circle,#0c0715 34%,#492b78 42%,#c7a2ff 46%,#402365 51%,#080610 62%);box-shadow:0 0 32px #9b70db80,0 0 85px #7441b655}
+.portal-nebula:before{border-color:#d0b2ff;border-left-color:transparent;border-right-color:#8c6ec2}
+.portal-inferno{background:radial-gradient(circle,#160805 34%,#7d2c12 42%,#ffc078 46%,#9a3515 51%,#100603 62%);box-shadow:0 0 32px #ff8a3d80,0 0 85px #a7371855}
+.portal-inferno:before{border-color:#ffd09a;border-left-color:transparent;border-right-color:#f36d3d}
+.portal-void{background:radial-gradient(circle,#030305 32%,#351622 42%,#db647d 46%,#35101e 51%,#030305 62%);box-shadow:0 0 32px #c34a6980,0 0 85px #791c3d66}
+.portal-void:before{border-color:#f18ca1;border-left-color:transparent;border-right-color:#79354a}
+.portal-preview{border-radius:50%;width:74px;height:74px;margin:auto;box-shadow:0 0 15px #8cae9140}
+.portal-preview.portal-nebula{background:radial-gradient(circle,#0c0715 34%,#492b78 42%,#c7a2ff 46%,#402365 51%,#080610 62%)}
+.portal-preview.portal-inferno{background:radial-gradient(circle,#160805 34%,#7d2c12 42%,#ffc078 46%,#9a3515 51%,#100603 62%)}
+.portal-preview.portal-void{background:radial-gradient(circle,#030305 32%,#351622 42%,#db647d 46%,#35101e 51%,#030305 62%)}
+.portal-preview.portal-emerald{background:radial-gradient(circle,#07100c 35%,#275d42 42%,#b4e5a5 46%,#27513b 51%,#07100c 62%)}
+.portal-preview.portal-origin{background:radial-gradient(circle,#090d11 38%,#263d3d 43%,#8cae91 46%,#283e36 49%,#090d11 59%)}
+
 </style>
 </head>
 
@@ -471,7 +501,7 @@ footer{border-color:#20262d}
 
 <section class="page" id="summonPage">
  <div class="panel" style="text-align:center">
-  <h2>✨ Le portail mystérieux</h2>
+  <h2>LE PORTAIL</h2>
   <p class="hint">Une légende attend d'être découverte...</p>
   <div class="portal-wrap"><div class="portal" id="portal"><div class="core">✦</div></div></div>
   <div class="row" style="justify-content:center">
@@ -489,7 +519,7 @@ footer{border-color:#20262d}
 
 <section class="page" id="bestiaryPage">
  <div class="panel">
-  <h2>🐉 Ton bestiaire</h2>
+  <h2>BESTIAIRE</h2>
   <p class="hint">Des milliers de créatures générées automatiquement. Chaque tirage peut révéler une nouvelle découverte.</p>
   <div class="row" style="margin:12px 0"><span class="badge" id="dexCount">0 créature découverte</span><span class="badge">8 niveaux de rareté</span></div>
   <div class="collection" id="collection"></div>
@@ -498,7 +528,7 @@ footer{border-color:#20262d}
 
 <section class="page" id="worldPage">
  <div class="panel">
-  <h2>🌌 Les royaumes</h2>
+  <h2>ROYAUMES</h2>
   <p class="hint">Chaque royaume possède ses propres créatures. Progresse pour les débloquer.</p>
   <div class="worlds" id="worlds"></div>
  </div>
@@ -562,51 +592,57 @@ footer{border-color:#20262d}
 
 <section class="page" id="shopPage">
  <div class="panel">
-  <h2>🛍️ Boutique magique</h2>
+  <h2>BOUTIQUE</h2>
+  <p class="hint">Personnalise l’apparence de ton interface et de ton portail. Les skins achetés restent disponibles.</p>
+  <div class="shop-section-title">AMÉLIORATIONS</div>
   <div class="mission">
-   <b>🧪 Potion de chance</b>
+   <b>Potion de chance</b>
    <p class="hint">Améliore tes chances pendant les 3 prochaines invocations.</p>
    <div class="row"><span>Prix : 50 fragments</span><button onclick="buyPotion()">Acheter</button></div>
   </div>
   <div class="mission">
-   <b>🍀 Potion de chance</b><p class="hint">Augmente la chance pendant 10 tirages.</p>
+   <b>Potion de chance supérieure</b><p class="hint">Augmente la chance pendant 10 tirages.</p>
    <div class="row"><span>Prix : 150 fragments</span><button onclick="buyItem('luckPotion')">Acheter</button></div>
   </div>
   <div class="mission">
-   <b>⚡ Accélérateur</b><p class="hint">Réduit le délai entre les invocations de 5 à 3 secondes.</p>
+   <b>Accélérateur</b><p class="hint">Réduit le délai entre les invocations de 5 à 3 secondes.</p>
    <div class="row"><span>Prix : 300 fragments</span><button onclick="buyItem('speed')">Acheter</button></div>
    <small id="speedStatus" class="hint"></small>
   </div>
   <div class="mission">
-   <b>💰 Aimant à fragments</b><p class="hint">Gagne 50 % de fragments supplémentaires sur les doublons.</p>
+   <b>Aimant à fragments</b><p class="hint">Gagne 50 % de fragments supplémentaires sur les doublons.</p>
    <div class="row"><span>Prix : 500 fragments</span><button onclick="buyItem('fragmentBoost')">Acheter</button></div>
    <small id="fragmentStatus" class="hint"></small>
   </div>
   <div class="mission">
-   <b>🍀 Chance permanente</b><p class="hint">Améliore légèrement tes chances à chaque invocation. Cumulable jusqu'à 5 fois.</p>
+   <b>Chance permanente</b><p class="hint">Améliore légèrement tes chances à chaque invocation. Cumulable jusqu'à 5 fois.</p>
    <div class="row"><span>Prix : 400 fragments</span><button onclick="buyItem('permanentLuck')">Acheter</button></div>
    <small id="luckStatus" class="hint"></small>
   </div>
   <div class="mission">
-   <b>💎 Tes fragments</b>
+   <b>Solde de fragments</b>
    <p class="hint">Les fragments sont gagnés lorsque tu obtiens une créature déjà présente dans ton bestiaire.</p>
    <b id="shopFragments">0 fragments</b>
   </div>
+  <div class="shop-section-title">SKINS DE POLICE</div>
+  <div id="fontSkins" class="skin-grid"></div>
+  <div class="shop-section-title">SKINS DE PORTAIL</div>
+  <div id="portalSkins" class="skin-grid"></div>
  </div>
 </section>
 
 <section class="page" id="missionPage">
  <div class="panel">
-  <h2>📋 Missions quotidiennes</h2>
+  <h2>MISSIONS QUOTIDIENNES</h2>
   <p class="hint">Les missions sont renouvelées chaque jour.</p>
   <div id="missions"></div>
  </div>
- <div class="panel"><h2>🏆 Succès</h2><div id="achievements"></div></div>
+ <div class="panel"><h2>SUCCÈS</h2><div id="achievements"></div></div>
 </section>
 
 <section class="page" id="profilePage">
  <div class="panel">
-  <h2>👤 Profil du joueur</h2>
+  <h2>PROFIL DU JOUEUR</h2>
   <div style="font-size:50px">🧙</div>
   <h3 id="playerName">Invocateur</h3>
   <span class="badge" id="title">Novice</span>
@@ -616,7 +652,7 @@ footer{border-color:#20262d}
   <input id="pseudoInput" maxlength="18" placeholder="Ton pseudo">
   <button onclick="saveProfile()">Enregistrer</button>
  </div>
- <div class="panel"><h2>📊 Statistiques</h2><div id="statistics" class="hint"></div></div>
+ <div class="panel"><h2>STATISTIQUES</h2><div id="statistics" class="hint"></div></div>
 </section>
 
 </main>
@@ -733,6 +769,10 @@ data.luckCharges=Number(data.luckCharges)||0;
 data.permanentLuck=Math.min(5,Number(data.permanentLuck)||0);
 data.speedUpgrade=!!data.speedUpgrade;
 data.fragmentBoost=!!data.fragmentBoost;
+data.ownedFontSkins=Array.isArray(data.ownedFontSkins)?data.ownedFontSkins:["classic"];
+data.ownedPortalSkins=Array.isArray(data.ownedPortalSkins)?data.ownedPortalSkins:["origin"];
+data.equippedFont=data.ownedFontSkins.includes(data.equippedFont)?data.equippedFont:"classic";
+data.equippedPortal=data.ownedPortalSkins.includes(data.equippedPortal)?data.equippedPortal:"origin";
 
 let busy=false;
 let autoRunning=false;
@@ -820,12 +860,67 @@ function update(){
  document.getElementById("fragmentStatus").textContent=data.fragmentBoost?"Amélioration possédée":"Non possédé";
  document.getElementById("luckStatus").textContent="Niveau "+data.permanentLuck+"/5 · Charges : "+data.luckCharges;
 
+ applyCosmeticSkins();
+ renderShopSkins();
  renderCollection();
  renderWorlds();
  renderMissions();
  renderAchievements();
  renderStatistics();
  renderBossProgress();
+}
+
+
+const fontSkins=[
+{id:"classic",name:"Classique",price:0,desc:"La police originale."},
+{id:"tech",name:"Neon Circuit",price:450,desc:"Une typographie technique et futuriste."},
+{id:"serif",name:"Royal Archive",price:650,desc:"Une typographie élégante et ancienne."},
+{id:"mono",name:"Terminal",price:800,desc:"Un style monospace inspiré des consoles."}
+];
+const portalSkins=[
+{id:"origin",name:"Portail originel",price:0,desc:"Le portail standard.",className:""},
+{id:"emerald",name:"Noyau émeraude",price:500,desc:"Un cœur vert minéral.",className:"portal-emerald"},
+{id:"nebula",name:"Nébuleuse",price:850,desc:"Un vortex cosmique violet.",className:"portal-nebula"},
+{id:"inferno",name:"Fournaise",price:1100,desc:"Un portail incandescent.",className:"portal-inferno"},
+{id:"void",name:"Faille du néant",price:1600,desc:"Une faille sombre aux lueurs rouges.",className:"portal-void"}
+];
+function applyCosmeticSkins(){
+ document.body.classList.remove("font-tech","font-serif","font-mono");
+ if(data.equippedFont!=="classic")document.body.classList.add("font-"+data.equippedFont);
+ const portal=document.getElementById("portal");
+ if(portal){const skin=portalSkins.find(x=>x.id===data.equippedPortal);portal.className="portal"+(skin&&skin.className?" "+skin.className:"")+(busy?" busy":"");}
+}
+function renderShopSkins(){
+ function render(items,ownedKey,equippedKey,target){
+  const root=document.getElementById(target);if(!root)return;
+  root.innerHTML="";
+  items.forEach(item=>{
+   const owned=data[ownedKey].includes(item.id),equipped=data[equippedKey]===item.id;
+   const card=document.createElement("article");card.className="skin-card";
+   const preview=document.createElement("div");
+   preview.className="skin-preview "+(target==="fontSkins"?"font-preview "+(item.id==="classic"?"":"font-"+item.id):"portal-preview "+(item.className||""));
+   preview.textContent=target==="fontSkins"?"GEN LEGENDS":"✦";
+   const info=document.createElement("div");info.className="skin-info";
+   const name=document.createElement("b");name.textContent=item.name;
+   const desc=document.createElement("p");desc.className="hint";desc.textContent=item.desc;
+   const button=document.createElement("button");button.className="skin-action";
+   button.textContent=equipped?"ÉQUIPÉ":owned?"ÉQUIPER":item.price+" FRAGMENTS";
+   button.disabled=equipped;
+   button.onclick=()=>buyOrEquipSkin(target==="fontSkins"?"font":"portal",item.id);
+   info.append(name,desc,button);card.append(preview,info);root.appendChild(card);
+  });
+ }
+ render(fontSkins,"ownedFontSkins","equippedFont","fontSkins");
+ render(portalSkins,"ownedPortalSkins","equippedPortal","portalSkins");
+}
+function buyOrEquipSkin(type,id){
+ const isFont=type==="font",items=isFont?fontSkins:portalSkins,item=items.find(x=>x.id===id);if(!item)return;
+ const ownedKey=isFont?"ownedFontSkins":"ownedPortalSkins",equippedKey=isFont?"equippedFont":"equippedPortal";
+ if(!data[ownedKey].includes(id)){
+  if(data.fragments<item.price){document.getElementById("message").textContent="Fragments insuffisants pour ce skin.";return;}
+  data.fragments-=item.price;data[ownedKey].push(id);
+ }
+ data[equippedKey]=id;save();document.getElementById("message").textContent="Skin équipé : "+item.name;
 }
 
 /* ===== BESTIAIRE ===== */
