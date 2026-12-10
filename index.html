@@ -771,6 +771,13 @@ img,svg,video{max-width:100%}
   <div id="authSignedIn" style="display:none">
    <div class="badge" id="authIdentity">Connecté</div>
    <p class="hint" id="authPlayerTag"></p>
+   <div class="panel" style="margin:12px 0;padding:14px">
+    <h3 style="margin-top:0">SAUVEGARDE CLOUD</h3>
+    <p class="hint">La sauvegarde locale reste prioritaire tant que tu ne choisis pas de charger celle du cloud. Une copie de sécurité locale est créée avant tout chargement.</p>
+    <div id="cloudSaveStatus" class="hint">Vérification de la sauvegarde…</div>
+    <button onclick="uploadCloudSave()">ENVOYER MA SAUVEGARDE</button>
+    <button class="secondary" onclick="downloadCloudSave()">CHARGER LA SAUVEGARDE CLOUD</button>
+   </div>
    <button class="secondary" onclick="syncOnlineProfile()">SYNCHRONISER LE PROFIL</button>
    <button class="secondary" onclick="logoutOnline()">SE DÉCONNECTER</button>
   </div>
@@ -844,6 +851,7 @@ function renderOnlineAuth(user){
  if(user){
   document.getElementById("authIdentity").textContent=user.email||"Compte connecté";
   loadOnlineProfile();
+  inspectCloudSave();
  }else{
   document.getElementById("authPlayerTag").textContent="";
  }
@@ -878,6 +886,54 @@ async function loadOnlineProfile(){
  const {data:profile,error}=await onlineClient.from("profiles").select("player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins").eq("id",onlineUser.id).maybeSingle();
  if(error){authMessage("Connecté, mais profil en ligne indisponible : "+error.message,true);return;}
  if(profile)document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;
+}
+async function inspectCloudSave(){
+ if(!onlineUser)return;
+ const status=document.getElementById("cloudSaveStatus");
+ if(status)status.textContent="Vérification de la sauvegarde cloud…";
+ const {data:row,error}=await onlineClient.from("game_saves").select("updated_at").eq("user_id",onlineUser.id).maybeSingle();
+ if(error){if(status)status.textContent="Cloud indisponible : "+error.message;return;}
+ if(row){
+  if(status)status.textContent="Une sauvegarde cloud existe (mise à jour : "+new Date(row.updated_at).toLocaleString("fr-FR")+"). Choisis si tu veux l'envoyer ou la charger.";
+ }else{
+  if(status)status.textContent="Aucune sauvegarde cloud pour ce compte. Envoi de ta sauvegarde locale…";
+  await uploadCloudSave(true);
+ }
+}
+async function uploadCloudSave(silent=false){
+ if(!onlineUser){if(!silent)authMessage("Connecte-toi d'abord.",true);return;}
+ const status=document.getElementById("cloudSaveStatus");
+ if(status)status.textContent="Envoi de la sauvegarde…";
+ const snapshot=JSON.parse(JSON.stringify(data));
+ const {error}=await onlineClient.from("game_saves").upsert({user_id:onlineUser.id,save_data:snapshot,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+ if(error){if(status)status.textContent="Envoi impossible : "+error.message;return;}
+ if(status)status.textContent="Sauvegarde cloud mise à jour à "+new Date().toLocaleTimeString("fr-FR")+".";
+}
+async function downloadCloudSave(){
+ if(!onlineUser){authMessage("Connecte-toi d'abord.",true);return;}
+ const status=document.getElementById("cloudSaveStatus");
+ if(!confirm("Charger la sauvegarde cloud ? Ta sauvegarde locale actuelle sera conservée dans une copie de secours sur cet appareil."))return;
+ if(status)status.textContent="Téléchargement de la sauvegarde…";
+ const {data:row,error}=await onlineClient.from("game_saves").select("save_data,updated_at").eq("user_id",onlineUser.id).maybeSingle();
+ if(error){if(status)status.textContent="Téléchargement impossible : "+error.message;return;}
+ if(!row||!row.save_data||typeof row.save_data!=="object"||Array.isArray(row.save_data)){
+  if(status)status.textContent="Aucune sauvegarde cloud valide trouvée.";
+  return;
+ }
+ try{
+  localStorage.setItem("genLegends_backup_before_cloud",JSON.stringify(data));
+  data={...data,...row.save_data};
+  data.owned=data.owned&&typeof data.owned==="object"?data.owned:{};
+  data.friends=Array.isArray(data.friends)?data.friends:[];
+  data.battleTeam=Array.isArray(data.battleTeam)?data.battleTeam:[];
+  data.bossWins=Array.isArray(data.bossWins)?data.bossWins:[false,false,false,false];
+  while(data.bossWins.length<4)data.bossWins.push(false);
+  localStorage.setItem("genLegends",JSON.stringify(data));
+  update();
+  renderTeamSelectors();
+  document.getElementById("pseudoInput").value=data.pseudo||"Invocateur";
+  if(status)status.textContent="Sauvegarde cloud chargée. Copie locale précédente conservée.";
+ }catch(e){if(status)status.textContent="Erreur pendant le chargement : "+e.message;}
 }
 async function syncOnlineProfile(){
  if(!onlineUser){authMessage("Connecte-toi d'abord.",true);return;}
@@ -1012,9 +1068,14 @@ let battle=null;
 
 /* ===== NAVIGATION ===== */
 
+let cloudSaveTimer=null;
 function save(){
  localStorage.setItem("genLegends",JSON.stringify(data));
  update();
+ if(onlineUser){
+  if(cloudSaveTimer)clearTimeout(cloudSaveTimer);
+  cloudSaveTimer=setTimeout(()=>{cloudSaveTimer=null;uploadCloudSave(true);},1800);
+ }
 }
 
 function showShopTab(tab,button){
