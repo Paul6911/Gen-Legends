@@ -266,7 +266,11 @@ footer{color:#667b9a;border-top:1px solid #1d2b42;max-width:1100px;margin:0 auto
 @media(max-width:600px){header{padding:23px 16px 15px}.stats{padding:0 14px 12px;gap:7px}.stat{padding:10px 8px}.stat span{font-size:8px;letter-spacing:.7px}.stat b{font-size:19px}nav{padding:9px 12px}nav button{padding:10px 12px;font-size:10px}main{padding:10px 12px 30px}.panel{padding:16px;margin:10px 0}.collection{grid-template-columns:repeat(2,minmax(0,1fr))}.fighters{gap:7px}.fighter{padding:9px}.team-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.team-slot{padding:7px}.team-slot select{font-size:10px;padding:7px}}
 
 
-/* ===== GEN LEGENDS / RNG-INSPIRED GAME UI ===== */
+
+#socialPage .collection{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+#giftCodeInput{width:min(100%,320px);text-transform:uppercase;letter-spacing:1px}
+#shareStatus,#friendStatus,#codeStatus{margin-top:12px;overflow-wrap:anywhere}
+\n/* ===== GEN LEGENDS / RNG-INSPIRED GAME UI ===== */
 :root{--bg:#0b0e14;--panel:#131923;--panel2:#18212d;--stroke:#263342;--muted:#8795a7;--text:#e9eef5;--lime:#c8f36a;--cyan:#73dce5;--gold:#f3c86a}
 html{background:var(--bg)}
 body{margin:0;background:radial-gradient(ellipse at 68% -20%,#202c3b 0%,#0b0e14 55%);color:var(--text);font-family:Inter,Manrope,Arial,sans-serif;min-height:100vh}
@@ -551,6 +555,8 @@ img,svg,video{max-width:100%}
  <button onclick="showPage('shopPage',this)">◇ <span>Boutique</span></button>
  <button onclick="showPage('missionPage',this)">▤ <span>Missions</span></button>
  <button onclick="showPage('profilePage',this)">◉ <span>Profil</span></button>
+ <button onclick="showPage('socialPage',this)">◎ <span>Joueurs</span></button>
+ <button onclick="showPage('codesPage',this)">⌑ <span>Codes</span></button>
  </nav>
  <div class="sidebar-bottom">GEN LEGENDS<br><b style="color:#c8f36a">VERSION BÊTA</b><br>Construis ta collection. Décroche l'impossible.</div>
 </aside>
@@ -766,6 +772,34 @@ img,svg,video{max-width:100%}
  <div class="panel"><h2>STATISTIQUES</h2><div id="statistics" class="hint"></div></div>
 </section>
 
+<section class="page" id="socialPage">
+ <div class="panel">
+  <h2>PROFIL PUBLIC</h2>
+  <p class="hint">Partage ton profil avec un lien. Les autres joueurs pourront l'importer dans leur liste de joueurs.</p>
+  <div class="row"><button onclick="sharePublicProfile()">Partager mon profil</button><span class="badge">Profil partageable</span></div>
+  <div id="shareStatus" class="hint"></div>
+ </div>
+ <div class="panel">
+  <h2>AJOUTER UN JOUEUR</h2>
+  <p class="hint">Colle ici le lien de profil public d'un autre joueur.</p>
+  <input id="friendLinkInput" placeholder="https://.../#genprofile=..." style="width:min(100%,520px)">
+  <button onclick="addFriendFromLink()">Ajouter le joueur</button>
+  <div id="friendStatus" class="hint"></div>
+ </div>
+ <div class="panel"><h2>MES JOUEURS</h2><div id="friendsList" class="collection"></div></div>
+ <div class="panel"><h2>APERÇU DU PROFIL PARTAGÉ</h2><div id="publicProfilePreview" class="hint">Ouvre un lien de profil partagé pour afficher son aperçu ici.</div></div>
+</section>
+
+<section class="page" id="codesPage">
+ <div class="panel">
+  <h2>CODES CADEAUX</h2>
+  <p class="hint">Entre un code valide pour recevoir des fragments. Chaque code ne peut être utilisé qu'une fois sur cette sauvegarde.</p>
+  <div class="row"><input id="giftCodeInput" maxlength="32" placeholder="ENTRER UN CODE"><button onclick="redeemGiftCode()">Valider le code</button></div>
+  <div id="codeStatus" class="hint" aria-live="polite"></div>
+ </div>
+ <div class="panel"><h2>CODES DISPONIBLES</h2><p class="hint">GENLAUNCH · STARTER · FRAGMENTS</p></div>
+</section>
+
 </main>
 </div>
 </div>
@@ -867,6 +901,8 @@ data.owned=data.owned&&typeof data.owned==="object"?data.owned:{};
 data.xp=Number(data.xp)||0;
 data.level=Number(data.level)||1;
 data.pseudo=data.pseudo||"Invocateur";
+data.friends=Array.isArray(data.friends)?data.friends:[];
+data.redeemedCodes=Array.isArray(data.redeemedCodes)?data.redeemedCodes:[];
 data.potion=Number(data.potion)||0;
 data.world=Number(data.world)||0;
 if(data.world<0||data.world>=worlds.length)data.world=0;
@@ -957,6 +993,7 @@ function update(){
  document.getElementById("discovered").textContent=Object.keys(data.owned).filter(n=>data.owned[n]>0).length;
  document.getElementById("dexCount").textContent=Object.keys(data.owned).filter(n=>data.owned[n]>0).length+" créatures découvertes";
  document.getElementById("playerName").textContent=data.pseudo;
+ renderSocial();
  document.getElementById("levelText").textContent="Niveau "+data.level;
  document.getElementById("title").textContent=getTitle();
 
@@ -1154,11 +1191,72 @@ function renderBossProgress(){
 /* ===== PROFIL ET XP ===== */
 
 function saveProfile(){
- let value=document.getElementById("pseudoInput").value.trim();
- if(!value)return;
+ let value=document.getElementById("pseudoInput").value.trim().replace(/[<>]/g,"").slice(0,18);
+ if(!value){document.getElementById("message").textContent="Choisis un pseudo valide.";return;}
  data.pseudo=value;
  save();
  document.getElementById("message").textContent="Profil enregistré !";
+ renderSocial();
+}
+
+function profileSnapshot(){
+ return {v:1,id:data.playerId||(data.playerId="GL-"+Math.random().toString(36).slice(2,8).toUpperCase()),pseudo:data.pseudo,level:data.level,title:getTitle(),rolls:data.rolls,fragments:data.fragments,creatures:Object.keys(data.owned).filter(n=>data.owned[n]>0).length,battleVictories:data.battleVictories||0,sharedAt:Date.now()};
+}
+function encodeProfile(profile){return btoa(unescape(encodeURIComponent(JSON.stringify(profile))));}
+function decodeProfile(link){
+ const match=String(link).match(/(?:#|&)genprofile=([^&]+)/);
+ if(!match)throw new Error("Lien de profil introuvable.");
+ const p=JSON.parse(decodeURIComponent(escape(atob(match[1]))));
+ if(!p||p.v!==1||!p.pseudo||!p.id)throw new Error("Profil invalide.");
+ return p;
+}
+function sharePublicProfile(){
+ try{
+  const snapshot=profileSnapshot();
+  const url=location.href.split("#")[0]+"#genprofile="+encodeProfile(snapshot);
+  const field=document.getElementById("shareStatus");
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(url).then(()=>field.textContent="Lien copié ! Envoie-le à tes amis.").catch(()=>field.textContent=url);
+  }else field.textContent=url;
+  field.dataset.link=url;
+  save();
+ }catch(e){document.getElementById("shareStatus").textContent="Impossible de créer le lien."; }
+}
+function addFriendFromLink(){
+ const status=document.getElementById("friendStatus");
+ try{
+  const p=decodeProfile(document.getElementById("friendLinkInput").value.trim());
+  if(p.id===profileSnapshot().id)throw new Error("C'est ton propre profil.");
+  if(data.friends.some(f=>f.id===p.id))throw new Error("Ce joueur est déjà dans ta liste.");
+  data.friends.push({id:p.id,pseudo:String(p.pseudo).slice(0,18),level:Number(p.level)||1,title:String(p.title||"Invocateur"),rolls:Number(p.rolls)||0,creatures:Number(p.creatures)||0,battleVictories:Number(p.battleVictories)||0});
+  save();status.textContent=p.pseudo+" a été ajouté à tes joueurs.";
+  document.getElementById("friendLinkInput").value="";
+ }catch(e){status.textContent=e.message||"Lien invalide.";}
+}
+function renderSocial(){
+ const list=document.getElementById("friendsList");
+ if(list)list.innerHTML=data.friends.length?data.friends.map((f,i)=>'<div class="creature-card"><strong>'+escapeSocialText(f.pseudo)+'</strong><small>NIVEAU '+(Number(f.level)||1)+'</small><p class="hint">'+escapeSocialText(f.title||"Invocateur")+'<br>'+Number(f.creatures||0)+' créatures · '+Number(f.rolls||0)+' invocations</p><button class="secondary" onclick="removeFriend('+i+')">Retirer</button></div>').join(""):'<p class="hint">Aucun joueur ajouté pour le moment.</p>';
+}
+function escapeSocialText(value){return String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function removeFriend(index){data.friends.splice(index,1);save();renderSocial();}
+function loadSharedProfile(){
+ if(!location.hash.includes("genprofile="))return;
+ try{
+  const p=decodeProfile(location.href);
+  document.getElementById("publicProfilePreview").innerHTML='<b>'+escapeSocialText(p.pseudo)+'</b> · Niveau '+(Number(p.level)||1)+'<br>'+escapeSocialText(p.title||"Invocateur")+'<br>'+Number(p.creatures||0)+' créatures · '+Number(p.rolls||0)+' invocations · '+Number(p.battleVictories||0)+' victoires contre les boss';
+ }catch(e){document.getElementById("publicProfilePreview").textContent="Ce lien de profil est invalide.";}
+}
+function redeemGiftCode(){
+ const input=document.getElementById("giftCodeInput");
+ const status=document.getElementById("codeStatus");
+ const code=input.value.trim().toUpperCase();
+ const rewards={GENLAUNCH:100,STARTER:250,FRAGMENTS:500};
+ if(!code){status.textContent="Entre un code.";return;}
+ if(!Object.prototype.hasOwnProperty.call(rewards,code)){status.textContent="Code inconnu ou expiré.";return;}
+ if(data.redeemedCodes.includes(code)){status.textContent="Ce code a déjà été utilisé sur cette sauvegarde.";return;}
+ data.redeemedCodes.push(code);data.fragments+=rewards[code];save();
+ status.textContent="Code validé : +"+rewards[code]+" fragments !";
+ input.value="";
 }
 
 function addXP(amount){
@@ -1648,6 +1746,7 @@ document.getElementById("pseudoInput").value=data.pseudo;
 
 update();
 renderTeamSelectors();
+loadSharedProfile();
 
 </script>
 </body>
