@@ -799,20 +799,20 @@ img,svg,video{max-width:100%}
 
 <section class="page" id="socialPage">
  <div class="panel">
-  <h2>PROFIL PUBLIC</h2>
-  <p class="hint">Partage ton profil avec un lien. Les autres joueurs pourront l'importer dans leur liste de joueurs.</p>
-  <div class="row"><button onclick="sharePublicProfile()">Partager mon profil</button><span class="badge">Profil partageable</span></div>
-  <div id="shareStatus" class="hint"></div>
+  <h2>RECHERCHER DES JOUEURS</h2>
+  <p class="hint">Trouve les profils publics de tous les joueurs inscrits à Gen Legends grâce à leur pseudo ou leur identifiant.</p>
+  <div class="row"><input id="playerSearchInput" maxlength="24" placeholder="Pseudo ou identifiant GL-..." style="width:min(100%,420px)"><button onclick="searchPublicPlayers()">RECHERCHER</button></div>
+  <div id="playerSearchStatus" class="hint" aria-live="polite"></div>
+  <div id="playerSearchResults" class="collection"></div>
  </div>
  <div class="panel">
-  <h2>AJOUTER UN JOUEUR</h2>
-  <p class="hint">Colle ici le lien de profil public d'un autre joueur.</p>
-  <input id="friendLinkInput" placeholder="https://.../#genprofile=..." style="width:min(100%,520px)">
-  <button onclick="addFriendFromLink()">Ajouter le joueur</button>
-  <div id="friendStatus" class="hint"></div>
+  <h2>MON PROFIL PUBLIC</h2>
+  <p class="hint">Ton profil est visible par les autres joueurs. Tes statistiques sont actualisées automatiquement pendant que tu joues.</p>
+  <div id="myPublicProfile" class="hint">Connecte-toi pour publier ton profil.</div>
+  <div class="row"><button onclick="sharePublicProfile()">COPIER LE LIEN DE MON PROFIL</button><span id="shareStatus" class="hint"></span></div>
  </div>
  <div class="panel"><h2>MES JOUEURS</h2><div id="friendsList" class="collection"></div></div>
- <div class="panel"><h2>APERÇU DU PROFIL PARTAGÉ</h2><div id="publicProfilePreview" class="hint">Ouvre un lien de profil partagé pour afficher son aperçu ici.</div></div>
+ <div class="panel"><h2>PROFIL DU JOUEUR</h2><div id="publicProfilePreview" class="hint">Sélectionne un joueur dans les résultats pour consulter son profil.</div></div>
 </section>
 
 <section class="page" id="codesPage">
@@ -885,7 +885,7 @@ async function loadOnlineProfile(){
  if(!onlineUser)return;
  const {data:profile,error}=await onlineClient.from("profiles").select("player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins").eq("id",onlineUser.id).maybeSingle();
  if(error){authMessage("Connecté, mais profil en ligne indisponible : "+error.message,true);return;}
- if(profile)document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;
+ if(profile){document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;renderMyPublicProfile();}
 }
 async function inspectCloudSave(){
  if(!onlineUser)return;
@@ -935,12 +935,25 @@ async function downloadCloudSave(){
   if(status)status.textContent="Sauvegarde cloud chargée. Copie locale précédente conservée.";
  }catch(e){if(status)status.textContent="Erreur pendant le chargement : "+e.message;}
 }
+let onlineProfileTimer=null;
+function scheduleOnlineProfileSync(){
+ if(!onlineUser)return;
+ if(onlineProfileTimer)clearTimeout(onlineProfileTimer);
+ onlineProfileTimer=setTimeout(()=>{onlineProfileTimer=null;publishOnlineProfile(true);},2500);
+}
+async function publishOnlineProfile(silent=false){
+ if(!onlineUser)return;
+ const profile={username:String(data.pseudo||"Invocateur").slice(0,18),level:data.level,xp:data.xp,fragments:data.fragments,rolls:data.rolls,creatures_count:Object.keys(data.owned).filter(n=>data.owned[n]>0).length,boss_wins:data.battleVictories||0,updated_at:new Date().toISOString()};
+ const {error}=await onlineClient.from("profiles").update(profile).eq("id",onlineUser.id);
+ if(error){if(!silent)authMessage("Synchronisation impossible : "+error.message,true);return;}
+ if(!silent)authMessage("Profil public synchronisé.");
+ const tag=document.getElementById("authPlayerTag");
+ if(tag)tag.textContent="Identifiant joueur : "+(await onlineClient.from("profiles").select("player_tag").eq("id",onlineUser.id).maybeSingle()).data?.player_tag+" · Niveau "+data.level;
+ renderMyPublicProfile();
+}
 async function syncOnlineProfile(){
  if(!onlineUser){authMessage("Connecte-toi d'abord.",true);return;}
- const profile={id:onlineUser.id,username:String(data.pseudo||"Invocateur").slice(0,18),level:data.level,xp:data.xp,fragments:data.fragments,rolls:data.rolls,creatures_count:Object.keys(data.owned).filter(n=>data.owned[n]>0).length,boss_wins:data.battleVictories||0,updated_at:new Date().toISOString()};
- const {error}=await onlineClient.from("profiles").update(profile).eq("id",onlineUser.id);
- if(error){authMessage("Synchronisation impossible : "+error.message,true);return;}
- authMessage("Statistiques du profil synchronisées.");
+ await publishOnlineProfile(false);
  await loadOnlineProfile();
 }
 onlineClient.auth.getSession().then(({data})=>renderOnlineAuth(data.session?.user||null));
@@ -1078,6 +1091,7 @@ function save(){
  localStorage.setItem("genLegends",JSON.stringify(data));
  update();
  scheduleCloudSave();
+ scheduleOnlineProfileSync();
 }
 
 function showShopTab(tab,button){
@@ -1381,9 +1395,51 @@ function addFriendFromLink(){
 }
 function renderSocial(){
  const list=document.getElementById("friendsList");
- if(list)list.innerHTML=data.friends.length?data.friends.map((f,i)=>'<div class="creature-card"><strong>'+escapeSocialText(f.pseudo)+'</strong><small>NIVEAU '+(Number(f.level)||1)+'</small><p class="hint">'+escapeSocialText(f.title||"Invocateur")+'<br>'+Number(f.creatures||0)+' créatures · '+Number(f.rolls||0)+' invocations</p><button class="secondary" onclick="removeFriend('+i+')">Retirer</button></div>').join(""):'<p class="hint">Aucun joueur ajouté pour le moment.</p>';
+ if(list)list.innerHTML=data.friends.length?data.friends.map((f,i)=>'<div class="creature-card"><strong>'+escapeSocialText(f.pseudo)+'</strong><small>NIVEAU '+(Number(f.level)||1)+'</small><p class="hint">'+escapeSocialText(f.title||"Invocateur")+'<br>'+Number(f.creatures||0)+' créatures · '+Number(f.rolls||0)+' invocations</p>'+(String(f.id||"").includes("-")&&String(f.id).length>20?'<button class="secondary" onclick="viewPublicProfile(\''+escapeSocialText(f.id)+'\')">VOIR LE PROFIL</button>':'')+'<button class="secondary" onclick="removeFriend('+i+')">Retirer</button></div>').join(""):'<p class="hint">Aucun joueur ajouté pour le moment.</p>';
 }
 function escapeSocialText(value){return String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderMyPublicProfile(){
+ const box=document.getElementById("myPublicProfile");
+ if(!box)return;
+ if(!onlineUser){box.textContent="Connecte-toi pour publier ton profil.";return;}
+ box.innerHTML='<b>'+escapeSocialText(data.pseudo||"Invocateur")+'</b> · Niveau '+Number(data.level||1)+'<br>Identifiant : '+escapeSocialText(document.getElementById("authPlayerTag")?.textContent.replace("Identifiant joueur : ","").split(" · ")[0]||"chargement…")+'<br>'+Object.keys(data.owned).filter(n=>data.owned[n]>0).length+' créatures découvertes · '+Number(data.rolls||0)+' invocations · '+Number(data.battleVictories||0)+' victoires contre les boss';
+}
+async function searchPublicPlayers(){
+ const input=document.getElementById("playerSearchInput"),status=document.getElementById("playerSearchStatus"),results=document.getElementById("playerSearchResults");
+ const term=String(input?.value||"").trim();
+ if(!term){status.textContent="Entre un pseudo ou un identifiant.";return;}
+ status.textContent="Recherche des joueurs…";results.innerHTML="";
+ const safe=term.replace(/[%,()]/g," ").trim();
+ const {data:byName,error}=await onlineClient.from("profiles").select("id,player_tag,username,level,rolls,creatures_count,boss_wins,updated_at").ilike("username","%"+safe+"%").limit(12);
+ if(error){status.textContent="Recherche impossible : "+error.message;return;}
+ let rows=byName||[];
+ if(/^GL-/i.test(term)){
+  const {data:byTag,error:tagError}=await onlineClient.from("profiles").select("id,player_tag,username,level,rolls,creatures_count,boss_wins,updated_at").ilike("player_tag",term).limit(1);
+  if(tagError){status.textContent="Recherche impossible : "+tagError.message;return;}
+  rows=[...(byTag||[]),...rows.filter(p=>p.id!==byTag?.[0]?.id)];
+ }
+ if(onlineUser)rows=rows.filter(p=>p.id!==onlineUser.id);
+ status.textContent=rows.length?rows.length+" joueur(s) trouvé(s).":"Aucun joueur trouvé. Vérifie le pseudo ou l'identifiant.";
+ results.innerHTML=rows.map(p=>'<article class="creature-card"><strong>'+escapeSocialText(p.username)+'</strong><small>'+escapeSocialText(p.player_tag)+' · NIVEAU '+Number(p.level||1)+'</small><p class="hint">'+Number(p.creatures_count||0)+' créatures · '+Number(p.rolls||0)+' invocations<br>'+Number(p.boss_wins||0)+' victoires contre les boss</p><button onclick="viewPublicProfile(\''+p.id+'\')">VOIR LE PROFIL</button><button class="secondary" onclick="addPublicPlayerToFriends(\''+p.id+'\')">AJOUTER</button></article>').join("");
+}
+async function viewPublicProfile(playerId){
+ const box=document.getElementById("publicProfilePreview");
+ box.textContent="Chargement du profil…";
+ const {data:p,error}=await onlineClient.from("profiles").select("id,player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins,created_at,updated_at").eq("id",playerId).maybeSingle();
+ if(error||!p){box.textContent="Profil introuvable ou indisponible.";return;}
+ box.innerHTML='<div class="row"><div><h3 style="margin:0">'+escapeSocialText(p.username)+'</h3><span class="badge">'+escapeSocialText(p.player_tag)+'</span></div><span class="badge">NIVEAU '+Number(p.level||1)+'</span></div><div class="collection"><div class="mission"><b>'+Number(p.creatures_count||0)+'</b><br><small>CRÉATURES</small></div><div class="mission"><b>'+Number(p.rolls||0)+'</b><br><small>INVOCATIONS</small></div><div class="mission"><b>'+Number(p.boss_wins||0)+'</b><br><small>VICTOIRES BOSS</small></div><div class="mission"><b>'+Number(p.fragments||0)+'</b><br><small>FRAGMENTS</small></div></div><p class="hint">Membre depuis le '+new Date(p.created_at).toLocaleDateString("fr-FR")+' · Profil actualisé le '+new Date(p.updated_at).toLocaleDateString("fr-FR")+'</p><button class="secondary" onclick="addPublicPlayerToFriends(\''+p.id+'\')">AJOUTER À MES JOUEURS</button>';
+}
+function addPublicPlayerToFriends(playerId){
+ const status=document.getElementById("playerSearchStatus")||document.getElementById("friendStatus");
+ if(!onlineUser){status.textContent="Connecte-toi pour ajouter des joueurs à ta liste.";return;}
+ if(playerId===onlineUser.id){status.textContent="C'est ton propre profil.";return;}
+ if(data.friends.some(f=>f.id===playerId)){status.textContent="Ce joueur est déjà dans ta liste.";return;}
+ onlineClient.from("profiles").select("id,username,level,rolls,creatures_count,boss_wins").eq("id",playerId).maybeSingle().then(({data:p,error})=>{
+  if(error||!p){status.textContent="Impossible de récupérer ce profil.";return;}
+  data.friends.push({id:p.id,pseudo:p.username,level:p.level,title:"Joueur Gen Legends",rolls:p.rolls,creatures:p.creatures_count,battleVictories:p.boss_wins});
+  save();renderSocial();status.textContent=p.username+" ajouté à tes joueurs.";
+ });
+}
 function removeFriend(index){data.friends.splice(index,1);save();renderSocial();}
 function loadSharedProfile(){
  if(!location.hash.includes("genprofile="))return;
@@ -1897,6 +1953,7 @@ document.getElementById("pseudoInput").value=data.pseudo;
 update();
 renderTeamSelectors();
 loadSharedProfile();
+renderMyPublicProfile();
 
 </script>
 </body>
