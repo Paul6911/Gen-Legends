@@ -1069,13 +1069,15 @@ let battle=null;
 /* ===== NAVIGATION ===== */
 
 let cloudSaveTimer=null;
+function scheduleCloudSave(){
+ if(!onlineUser)return;
+ if(cloudSaveTimer)clearTimeout(cloudSaveTimer);
+ cloudSaveTimer=setTimeout(()=>{cloudSaveTimer=null;uploadCloudSave(true);},1800);
+}
 function save(){
  localStorage.setItem("genLegends",JSON.stringify(data));
  update();
- if(onlineUser){
-  if(cloudSaveTimer)clearTimeout(cloudSaveTimer);
-  cloudSaveTimer=setTimeout(()=>{cloudSaveTimer=null;uploadCloudSave(true);},1800);
- }
+ scheduleCloudSave();
 }
 
 function showShopTab(tab,button){
@@ -1487,7 +1489,7 @@ function summon(){
   });
  },65);
  // Sauvegarder sans lancer le rafraîchissement complet de l'interface au milieu du tirage.
- try{localStorage.setItem("genLegends",JSON.stringify(data));}catch(error){console.warn("Sauvegarde temporairement indisponible",error);}
+ try{localStorage.setItem("genLegends",JSON.stringify(data));scheduleCloudSave();}catch(error){console.warn("Sauvegarde temporairement indisponible",error);}
  startCooldown(progress=>{
   const settled=Math.min(characterNodes.length,Math.floor(progress*(characterNodes.length+1)));
   characterNodes.forEach((item,index)=>{
@@ -1675,6 +1677,7 @@ function saveTeam(){
  data.battleTeam=names;
  [0,1,2].forEach(updateTeamPreview);
  localStorage.setItem("genLegends",JSON.stringify(data));
+ scheduleCloudSave();
 }
 
 function startBattle(){
