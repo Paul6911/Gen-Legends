@@ -758,6 +758,24 @@ img,svg,video{max-width:100%}
 </section>
 
 <section class="page" id="profilePage">
+ <div class="panel" id="authPanel">
+  <h2>COMPTE EN LIGNE</h2>
+  <p class="hint">Crée un compte ou connecte-toi pour retrouver ton identité de joueur en ligne.</p>
+  <div id="authSignedOut">
+   <input id="authEmail" type="email" autocomplete="email" placeholder="Adresse e-mail" style="width:min(100%,360px);display:block;margin:8px 0">
+   <input id="authPassword" type="password" autocomplete="current-password" placeholder="Mot de passe (6 caractères minimum)" style="width:min(100%,360px);display:block;margin:8px 0">
+   <input id="authUsername" maxlength="18" placeholder="Pseudo du joueur" style="width:min(100%,360px);display:block;margin:8px 0">
+   <button onclick="registerOnline()">CRÉER UN COMPTE</button>
+   <button class="secondary" onclick="loginOnline()">SE CONNECTER</button>
+  </div>
+  <div id="authSignedIn" style="display:none">
+   <div class="badge" id="authIdentity">Connecté</div>
+   <p class="hint" id="authPlayerTag"></p>
+   <button class="secondary" onclick="syncOnlineProfile()">SYNCHRONISER LE PROFIL</button>
+   <button class="secondary" onclick="logoutOnline()">SE DÉCONNECTER</button>
+  </div>
+  <div id="authStatus" class="hint" aria-live="polite"></div>
+ </div>
  <div class="panel">
   <h2>PROFIL DU JOUEUR</h2>
   <div style="font-size:50px">🧙</div>
@@ -805,7 +823,73 @@ img,svg,video{max-width:100%}
 
 <footer>GEN LEGENDS · COLLECT THE IMPOSSIBLE</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+/* ===== SUPABASE / COMPTE EN LIGNE ===== */
+const SUPABASE_URL = "https://gldtqlapuhcreqargrzf.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_hrCsqrvHzgKMLVFNggPANw_sk_-RoXE";
+const onlineClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let onlineUser = null;
+
+function authMessage(message, isError=false){
+ const el=document.getElementById("authStatus");
+ if(el){el.textContent=message;el.style.color=isError?"#ff9292":"#a8c9a1";}
+}
+function renderOnlineAuth(user){
+ onlineUser=user||null;
+ const out=document.getElementById("authSignedOut"), inside=document.getElementById("authSignedIn");
+ if(!out||!inside)return;
+ out.style.display=user?"none":"block";
+ inside.style.display=user?"block":"none";
+ if(user){
+  document.getElementById("authIdentity").textContent=user.email||"Compte connecté";
+  loadOnlineProfile();
+ }else{
+  document.getElementById("authPlayerTag").textContent="";
+ }
+}
+async function registerOnline(){
+ const email=document.getElementById("authEmail").value.trim();
+ const password=document.getElementById("authPassword").value;
+ const username=document.getElementById("authUsername").value.trim()||data.pseudo||"Invocateur";
+ if(!email||password.length<6){authMessage("Entre un e-mail valide et un mot de passe d'au moins 6 caractères.",true);return;}
+ authMessage("Création du compte…");
+ const {data:result,error}=await onlineClient.auth.signUp({email,password,options:{data:{username}}});
+ if(error){authMessage(error.message,true);return;}
+ if(result.session){renderOnlineAuth(result.user);authMessage("Compte créé et connecté.");await syncOnlineProfile();}
+ else authMessage("Compte créé. Vérifie ta boîte mail pour confirmer l'adresse, puis connecte-toi.");
+}
+async function loginOnline(){
+ const email=document.getElementById("authEmail").value.trim();
+ const password=document.getElementById("authPassword").value;
+ if(!email||!password){authMessage("Entre ton e-mail et ton mot de passe.",true);return;}
+ authMessage("Connexion…");
+ const {data:result,error}=await onlineClient.auth.signInWithPassword({email,password});
+ if(error){authMessage(error.message,true);return;}
+ renderOnlineAuth(result.user);authMessage("Connexion réussie.");await syncOnlineProfile();
+}
+async function logoutOnline(){
+ const {error}=await onlineClient.auth.signOut();
+ if(error){authMessage(error.message,true);return;}
+ renderOnlineAuth(null);authMessage("Tu es déconnecté.");
+}
+async function loadOnlineProfile(){
+ if(!onlineUser)return;
+ const {data:profile,error}=await onlineClient.from("profiles").select("player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins").eq("id",onlineUser.id).maybeSingle();
+ if(error){authMessage("Connecté, mais profil en ligne indisponible : "+error.message,true);return;}
+ if(profile)document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;
+}
+async function syncOnlineProfile(){
+ if(!onlineUser){authMessage("Connecte-toi d'abord.",true);return;}
+ const profile={id:onlineUser.id,username:String(data.pseudo||"Invocateur").slice(0,18),level:data.level,xp:data.xp,fragments:data.fragments,rolls:data.rolls,creatures_count:Object.keys(data.owned).filter(n=>data.owned[n]>0).length,boss_wins:data.battleVictories||0,updated_at:new Date().toISOString()};
+ const {error}=await onlineClient.from("profiles").update(profile).eq("id",onlineUser.id);
+ if(error){authMessage("Synchronisation impossible : "+error.message,true);return;}
+ authMessage("Statistiques du profil synchronisées.");
+ await loadOnlineProfile();
+}
+onlineClient.auth.getSession().then(({data})=>renderOnlineAuth(data.session?.user||null));
+onlineClient.auth.onAuthStateChange((_event,session)=>renderOnlineAuth(session?.user||null));
+
 /* ===== CRÉATURES ===== */
 
 const creatures=[
@@ -1245,17 +1329,20 @@ function loadSharedProfile(){
   document.getElementById("publicProfilePreview").innerHTML='<b>'+escapeSocialText(p.pseudo)+'</b> · Niveau '+(Number(p.level)||1)+'<br>'+escapeSocialText(p.title||"Invocateur")+'<br>'+Number(p.creatures||0)+' créatures · '+Number(p.rolls||0)+' invocations · '+Number(p.battleVictories||0)+' victoires contre les boss';
  }catch(e){document.getElementById("publicProfilePreview").textContent="Ce lien de profil est invalide.";}
 }
-function redeemGiftCode(){
+async function redeemGiftCode(){
  const input=document.getElementById("giftCodeInput");
  const status=document.getElementById("codeStatus");
  const code=input.value.trim().toUpperCase();
- const rewards={GENLAUNCH:100,STARTER:250,FRAGMENTS:500};
  if(!code){status.textContent="Entre un code.";return;}
- if(!Object.prototype.hasOwnProperty.call(rewards,code)){status.textContent="Code inconnu ou expiré.";return;}
- if(data.redeemedCodes.includes(code)){status.textContent="Ce code a déjà été utilisé sur cette sauvegarde.";return;}
- data.redeemedCodes.push(code);data.fragments+=rewards[code];save();
- status.textContent="Code validé : +"+rewards[code]+" fragments !";
+ if(!onlineUser){status.textContent="Connecte-toi à ton compte pour utiliser un code.";return;}
+ status.textContent="Vérification du code…";
+ const {data:result,error}=await onlineClient.rpc("redeem_gift_code",{input_code:code});
+ if(error){status.textContent=error.message;return;}
+ const reward=Number(result?.fragments_awarded)||0;
+ data.fragments+=reward;save();
+ status.textContent="Code validé : +"+reward+" fragments !";
  input.value="";
+ await syncOnlineProfile();
 }
 
 function addXP(amount){
