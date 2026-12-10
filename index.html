@@ -1545,7 +1545,7 @@ function summon(){
   });
  },65);
  // Sauvegarder sans lancer le rafraîchissement complet de l'interface au milieu du tirage.
- try{localStorage.setItem("genLegends",JSON.stringify(data));scheduleCloudSave();}catch(error){console.warn("Sauvegarde temporairement indisponible",error);}
+ try{localStorage.setItem("genLegends",JSON.stringify(data));scheduleCloudSave();scheduleOnlineProfileSync();}catch(error){console.warn("Sauvegarde temporairement indisponible",error);}
  startCooldown(progress=>{
   const settled=Math.min(characterNodes.length,Math.floor(progress*(characterNodes.length+1)));
   characterNodes.forEach((item,index)=>{
@@ -1734,6 +1734,7 @@ function saveTeam(){
  [0,1,2].forEach(updateTeamPreview);
  localStorage.setItem("genLegends",JSON.stringify(data));
  scheduleCloudSave();
+ scheduleOnlineProfileSync();
 }
 
 function startBattle(){
