@@ -610,7 +610,7 @@ img,svg,video{max-width:100%}
   <div class="timer" id="timer">Portail prêt !</div>
   <div class="cooldown"><div class="cooldown-fill" id="cooldownFill"></div></div>
   <div class="message" id="message">Le portail attend ton invocation.</div>
-  <div class="result" id="result"><div class="roll-display" id="rollDisplay"><div class="roll-kicker">EN ATTENTE DU TIRAGE</div><div class="roll-letters" id="rollLetters">— — — — — —</div><div class="roll-status" id="rollStatus">LE PORTAIL EST STABLE</div></div></div>
+  <div class="result" id="result"><div class="roll-display" id="rollDisplay"><div class="roll-kicker">EN ATTENTE DU TIRAGE</div><div class="roll-letters" id="rollLetters">— — — — — —</div><div class="roll-status" id="rollStatus">LE PORTAIL EST STABLE</div></div><div id="resultReveal"></div></div>
  </div>
 </section>
 
@@ -1192,6 +1192,9 @@ function summon(){
  document.getElementById("portal").classList.add("busy");
  document.getElementById("cooldownFill").style.width="0%";
  document.getElementById("timer").textContent="Préparation du tirage…";
+ // Les emplacements des lettres restent permanents entre tous les tirages.
+ const reveal=document.getElementById("resultReveal");
+ if(reveal)reveal.innerHTML="";
 
  let chosen=chooseCreature();
  let duplicate=!!data.owned[chosen.name];
@@ -1259,7 +1262,7 @@ function summon(){
     item.span.classList.add("locked");
    });
    status.textContent="RARETÉ IDENTIFIÉE";
-   document.getElementById("result").innerHTML=`
+   document.getElementById("resultReveal").innerHTML=`
     <div class="result-card ${rarityClass(chosen.rarity)}">
      <div class="result-rarity-label">TIRAGE CONFIRMÉ</div>
      <div class="emoji">${creatureArt(chosen)}</div>
