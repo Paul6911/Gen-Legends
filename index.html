@@ -173,6 +173,7 @@ select option{background:#292345;color:white}
 .legendary{--rarity:#ffd166}
 .mythic{--rarity:#ff75c8}
 .divine{--rarity:#fff2a1}
+.uncommon{--rarity:#77d68a}
 .secret{--rarity:#ff626d}
 
 .battle-arena{
@@ -428,7 +429,8 @@ footer{padding:22px;color:#586a7f;border-top:1px solid #1c2835;font-size:10px}
 <section class="page" id="bestiaryPage">
  <div class="panel">
   <h2>🐉 Ton bestiaire</h2>
-  <p class="hint">Découvre les 20 créatures des quatre royaumes.</p>
+  <p class="hint">Des milliers de créatures générées automatiquement. Chaque tirage peut révéler une nouvelle découverte.</p>
+  <div class="row" style="margin:12px 0"><span class="badge" id="dexCount">0 créature découverte</span><span class="badge">8 niveaux de rareté</span></div>
   <div class="collection" id="collection"></div>
  </div>
 </section>
@@ -506,6 +508,25 @@ footer{padding:22px;color:#586a7f;border-top:1px solid #1c2835;font-size:10px}
    <div class="row"><span>Prix : 50 fragments</span><button onclick="buyPotion()">Acheter</button></div>
   </div>
   <div class="mission">
+   <b>🍀 Potion de chance</b><p class="hint">Augmente la chance pendant 10 tirages.</p>
+   <div class="row"><span>Prix : 150 fragments</span><button onclick="buyItem('luckPotion')">Acheter</button></div>
+  </div>
+  <div class="mission">
+   <b>⚡ Accélérateur</b><p class="hint">Réduit le délai entre les invocations de 5 à 3 secondes.</p>
+   <div class="row"><span>Prix : 300 fragments</span><button onclick="buyItem('speed')">Acheter</button></div>
+   <small id="speedStatus" class="hint"></small>
+  </div>
+  <div class="mission">
+   <b>💰 Aimant à fragments</b><p class="hint">Gagne 50 % de fragments supplémentaires sur les doublons.</p>
+   <div class="row"><span>Prix : 500 fragments</span><button onclick="buyItem('fragmentBoost')">Acheter</button></div>
+   <small id="fragmentStatus" class="hint"></small>
+  </div>
+  <div class="mission">
+   <b>🍀 Chance permanente</b><p class="hint">Améliore légèrement tes chances à chaque invocation. Cumulable jusqu'à 5 fois.</p>
+   <div class="row"><span>Prix : 400 fragments</span><button onclick="buyItem('permanentLuck')">Acheter</button></div>
+   <small id="luckStatus" class="hint"></small>
+  </div>
+  <div class="mission">
    <b>💎 Tes fragments</b>
    <p class="hint">Les fragments sont gagnés lorsque tu obtiens une créature déjà présente dans ton bestiaire.</p>
    <b id="shopFragments">0 fragments</b>
@@ -572,6 +593,31 @@ const creatures=[
 {name:"Seraphyx",emoji:"🪽",rarity:"Divine",world:3,fragments:150,description:"Une créature divine qui veille sur les étoiles."}
 ];
 
+// Catalogue procédural : 2 560 créatures générées à partir de familles, noms et variantes.
+const rarityOdds={Common:650000,Uncommon:250000,Rare:80000,Epic:18000,Legendary:1800,Mythic:180,Divine:18,Secret:1};
+const generatedPrefixes=["Umbra","Noct","Frost","Cryo","Pyro","Magma","Astra","Aether","Void","Luma","Thorn","Storm","Dread","Luna","Solar","Venom","Obsi","Rune","Vexa","Drako"];
+const generatedSuffixes=["lyn","gorn","thar","mora","dris","vex","zor","nix","rath","lith","myr","drax","sera","wyn","khan","tros","phage","rion","zeth","moth"];
+const familyData=[
+ {family:"Ombre",emoji:["🐺","🦇","🕷️","🐍"],description:"Une entité née des brumes obscures."},
+ {family:"Givre",emoji:["🐻‍❄️","🦊","🦌","🐉"],description:"Une créature façonnée par les glaces éternelles."},
+ {family:"Flamme",emoji:["🦂","🦎","🦁","🐲"],description:"Une bête forgée dans les entrailles du volcan."},
+ {family:"Céleste",emoji:["🦅","🦄","🪽","🐉"],description:"Un être mystérieux venu des confins stellaires."}
+];
+const rarityFragments={Common:5,Uncommon:7,Rare:12,Epic:22,Legendary:45,Mythic:90,Divine:180,Secret:350};
+const generatedCreatures=[];
+for(let w=0;w<4;w++){
+ for(const [ri,rarity] of Object.keys(rarityOdds).entries()){
+  for(let i=0;i<80;i++){
+   let prefix=generatedPrefixes[(i*7+ri*3+w*5)%generatedPrefixes.length];
+   let suffix=generatedSuffixes[(i*11+w*5+ri*2)%generatedSuffixes.length];
+   let name=prefix+suffix+(i>=20?" "+(Math.floor(i/20)+1):"");
+   let family=familyData[w];
+   generatedCreatures.push({name,emoji:family.emoji[(i+ri)%family.emoji.length],rarity,world:w,fragments:rarityFragments[rarity],description:family.description+" Famille : "+family.family+"."});
+  }
+ }
+}
+creatures.push(...generatedCreatures);
+
 const worlds=[
 {name:"Royaume des Ombres",emoji:"🌑",level:1,boss:"Morvath",bossEmoji:"👹",hp:260,attack:18,defense:5},
 {name:"Royaume du Givre",emoji:"❄️",level:10,boss:"Glacior",bossEmoji:"🧊",hp:430,attack:27,defense:9},
@@ -581,6 +627,7 @@ const worlds=[
 
 const rarityStats={
 Common:{hp:100,attack:15,defense:7,speed:8},
+Uncommon:{hp:112,attack:17,defense:8,speed:9},
 Rare:{hp:125,attack:19,defense:10,speed:10},
 Epic:{hp:155,attack:24,defense:13,speed:12},
 Legendary:{hp:185,attack:30,defense:16,speed:14},
@@ -589,14 +636,7 @@ Divine:{hp:260,attack:43,defense:23,speed:18},
 Secret:{hp:300,attack:50,defense:27,speed:20}
 };
 
-const worldOdds=[
- {Common:70,Rare:28,Mythic:2},
- {Rare:75,Legendary:25},
- {Epic:100},
- {Legendary:80,Divine:19,Secret:1}
-];
-
-const luckyOdds={Common:40,Rare:30,Epic:15,Legendary:8,Mythic:4,Divine:2,Secret:1};
+const worldOdds=[{Common:1},{Common:1},{Common:1},{Common:1}];
 
 const messages=[
 "Le portail absorbe l'énergie...",
@@ -628,6 +668,10 @@ data.battleTeam=Array.isArray(data.battleTeam)?data.battleTeam:[];
 data.bossWins=Array.isArray(data.bossWins)?data.bossWins:[false,false,false,false];
 while(data.bossWins.length<4)data.bossWins.push(false);
 data.battleVictories=Number(data.battleVictories)||0;
+data.luckCharges=Number(data.luckCharges)||0;
+data.permanentLuck=Math.min(5,Number(data.permanentLuck)||0);
+data.speedUpgrade=!!data.speedUpgrade;
+data.fragmentBoost=!!data.fragmentBoost;
 
 let busy=false;
 let autoRunning=false;
@@ -690,7 +734,8 @@ function getTitle(){
 function update(){
  document.getElementById("fragments").textContent=data.fragments;
  document.getElementById("rolls").textContent=data.rolls;
- document.getElementById("discovered").textContent=Object.keys(data.owned).filter(n=>data.owned[n]>0).length+"/20";
+ document.getElementById("discovered").textContent=Object.keys(data.owned).filter(n=>data.owned[n]>0).length;
+ document.getElementById("dexCount").textContent=Object.keys(data.owned).filter(n=>data.owned[n]>0).length+" créatures découvertes";
  document.getElementById("playerName").textContent=data.pseudo;
  document.getElementById("levelText").textContent="Niveau "+data.level;
  document.getElementById("title").textContent=getTitle();
@@ -710,6 +755,9 @@ function update(){
  document.getElementById("worldBadge").textContent=worlds[data.world].emoji+" "+worlds[data.world].name;
  document.getElementById("potionBadge").textContent=data.potion>0?"🧪 Potion : "+data.potion+" tirages":"Potion inactive";
  document.getElementById("shopFragments").textContent=data.fragments+" fragments";
+ document.getElementById("speedStatus").textContent=data.speedUpgrade?"Amélioration possédée":"Non possédé";
+ document.getElementById("fragmentStatus").textContent=data.fragmentBoost?"Amélioration possédée":"Non possédé";
+ document.getElementById("luckStatus").textContent="Niveau "+data.permanentLuck+"/5 · Charges : "+data.luckCharges;
 
  renderCollection();
  renderWorlds();
@@ -745,7 +793,7 @@ function renderWorlds(){
   html+=`<div class="world ${unlocked?"":"locked"} ${data.world===i?"selected":""}">
    <b>${w.emoji} ${w.name}</b>
    <small>${unlocked?"Disponible":"Niveau "+w.level+" requis"}</small><br>
-   <small>5 créatures à découvrir</small><br>
+   <small>80 créatures générées dans cette famille de rareté</small><br>
    <button class="secondary" ${unlocked?"":"disabled"} onclick="selectWorld(${i})">${data.world===i?"Royaume actuel":"Explorer"}</button>
   </div>`;
  });
@@ -806,7 +854,7 @@ function renderStatistics(){
  Niveau : ${data.level}<br>
  Expérience : ${data.xp} XP<br>
  Total d'invocations : ${data.rolls}<br>
- Créatures différentes : ${Object.keys(data.owned).filter(n=>data.owned[n]>0).length}/20<br>
+ Créatures différentes : ${Object.keys(data.owned).filter(n=>data.owned[n]>0).length}<br>
  Doublons obtenus : ${data.totalDuplicates}<br>
  Fragments disponibles : ${data.fragments}<br>
  Victoires contre les boss : ${data.battleVictories}`;
@@ -850,28 +898,15 @@ function addXP(amount){
 /* ===== INVOCATIONS ===== */
 
 function chooseCreature(){
- let pool=creatures.filter(c=>c.world===data.world);
- let localOdds={...worldOdds[data.world]};
-
- if(data.potion>0){
-  let adjusted={};
-  Object.keys(localOdds).forEach(r=>{
-   adjusted[r]=luckyOdds[r]||1;
-  });
-  localOdds=adjusted;
- }
-
- let total=Object.values(localOdds).reduce((a,b)=>a+b,0);
- let roll=Math.random()*total;
- let rarity=Object.keys(localOdds)[0];
-
- for(const r of Object.keys(localOdds)){
-  roll-=localOdds[r];
-  if(roll<0){rarity=r;break}
- }
-
- let candidates=pool.filter(c=>c.rarity===rarity);
- return candidates[Math.floor(Math.random()*candidates.length)]||pool[0];
+ const pool=creatures.filter(c=>c.world===data.world);
+ const rarities=Object.keys(rarityOdds);
+ const luckFactor=1+data.permanentLuck*0.18+(data.luckCharges>0?0.75:0);
+ const weighted=rarities.map((rarity,index)=>({rarity,weight:rarityOdds[rarity]*Math.pow(luckFactor,index)}));
+ const total=weighted.reduce((sum,item)=>sum+item.weight,0);
+ let roll=Math.random()*total, rarity="Common";
+ for(const item of weighted){roll-=item.weight;if(roll<0){rarity=item.rarity;break;}}
+ const candidates=pool.filter(c=>c.rarity===rarity);
+ return candidates[Math.floor(Math.random()*candidates.length)]||pool[Math.floor(Math.random()*pool.length)];
 }
 
 function summon(){
@@ -888,7 +923,7 @@ function summon(){
  data.owned[chosen.name]=(data.owned[chosen.name]||0)+1;
 
  if(duplicate){
-  data.fragments+=chosen.fragments;
+  data.fragments+=Math.round(chosen.fragments*(data.fragmentBoost?1.5:1));
   data.totalDuplicates++;
  }
 
@@ -900,6 +935,7 @@ function summon(){
  }
 
  if(data.potion>0)data.potion--;
+ if(data.luckCharges>0)data.luckCharges--;
 
  addXP(10);
 
@@ -919,7 +955,7 @@ function summon(){
 }
 
 function startCooldown(){
- let duration=5000;
+ let duration=data.speedUpgrade?3000:5000;
  let start=Date.now();
  let lastMessage=0;
 
@@ -972,14 +1008,24 @@ function toggleAuto(){
 /* ===== BOUTIQUE ===== */
 
 function buyPotion(){
- if(data.fragments<50){
-  document.getElementById("message").textContent="Pas assez de fragments !";
-  return;
- }
- data.fragments-=50;
- data.potion+=3;
+ buyItem("basicPotion");
+}
+function buyItem(item){
+ const prices={basicPotion:50,luckPotion:150,speed:300,fragmentBoost:500,permanentLuck:400};
+ const price=prices[item];
+ if(price===undefined)return;
+ if(data.fragments<price){document.getElementById("message").textContent="Pas assez de fragments !";return;}
+ if(item==="speed"&&data.speedUpgrade){document.getElementById("message").textContent="Amélioration déjà possédée !";return;}
+ if(item==="fragmentBoost"&&data.fragmentBoost){document.getElementById("message").textContent="Amélioration déjà possédée !";return;}
+ if(item==="permanentLuck"&&data.permanentLuck>=5){document.getElementById("message").textContent="Chance permanente au maximum !";return;}
+ data.fragments-=price;
+ if(item==="basicPotion")data.potion+=3;
+ if(item==="luckPotion")data.luckCharges+=10;
+ if(item==="speed")data.speedUpgrade=true;
+ if(item==="fragmentBoost")data.fragmentBoost=true;
+ if(item==="permanentLuck")data.permanentLuck++;
  save();
- document.getElementById("message").textContent="🧪 Potion achetée ! 3 invocations améliorées.";
+ document.getElementById("message").textContent="✨ Achat effectué !";
 }
 
 /* ===== SYSTEME DE COMBAT ===== */
