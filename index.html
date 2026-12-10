@@ -437,6 +437,13 @@ body.font-mono,body.font-mono button,body.font-mono h1,body.font-mono h2,body.fo
 .portal-preview.portal-emerald{background:radial-gradient(circle,#07100c 35%,#275d42 42%,#b4e5a5 46%,#27513b 51%,#07100c 62%)}
 .portal-preview.portal-origin{background:radial-gradient(circle,#090d11 38%,#263d3d 43%,#8cae91 46%,#283e36 49%,#090d11 59%)}
 
+
+.shop-featured{display:grid;grid-template-columns:1fr;gap:4px;margin:12px 0 24px;padding:14px;background:#0d1318;border:1px solid #39464d;border-radius:6px}
+.shop-featured .shop-section-title{margin-top:8px}
+.shop-featured .skin-grid{margin-bottom:10px}
+.skin-card{min-height:112px}
+.skin-action{min-width:110px}
+
 </style>
 </head>
 
@@ -594,6 +601,12 @@ body.font-mono,body.font-mono button,body.font-mono h1,body.font-mono h2,body.fo
  <div class="panel">
   <h2>BOUTIQUE</h2>
   <p class="hint">Personnalise l’apparence de ton interface et de ton portail. Les skins achetés restent disponibles.</p>
+  <div class="shop-featured">
+   <div class="shop-section-title">PERSONNALISATION · POLICES</div>
+   <div id="fontSkins" class="skin-grid"></div>
+   <div class="shop-section-title">PERSONNALISATION · PORTAILS</div>
+   <div id="portalSkins" class="skin-grid"></div>
+  </div>
   <div class="shop-section-title">AMÉLIORATIONS</div>
   <div class="mission">
    <b>Potion de chance</b>
@@ -624,10 +637,6 @@ body.font-mono,body.font-mono button,body.font-mono h1,body.font-mono h2,body.fo
    <p class="hint">Les fragments sont gagnés lorsque tu obtiens une créature déjà présente dans ton bestiaire.</p>
    <b id="shopFragments">0 fragments</b>
   </div>
-  <div class="shop-section-title">SKINS DE POLICE</div>
-  <div id="fontSkins" class="skin-grid"></div>
-  <div class="shop-section-title">SKINS DE PORTAIL</div>
-  <div id="portalSkins" class="skin-grid"></div>
  </div>
 </section>
 
@@ -794,6 +803,7 @@ function showPage(id,button){
  if(button)button.classList.add("active");
  window.scrollTo({top:0,behavior:"smooth"});
  if(id==="battlePage")renderTeamSelectors();
+ if(id==="shopPage"){renderShopSkins();document.getElementById("shopFragments").textContent=data.fragments+" fragments";}
 }
 
 function rarityClass(r){return r.toLowerCase()}
