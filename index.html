@@ -1190,6 +1190,8 @@ function summon(){
  busy=true;
  document.getElementById("summonBtn").disabled=true;
  document.getElementById("portal").classList.add("busy");
+ document.getElementById("cooldownFill").style.width="0%";
+ document.getElementById("timer").textContent="Préparation du tirage…";
 
  let chosen=chooseCreature();
  let duplicate=!!data.owned[chosen.name];
@@ -1281,6 +1283,10 @@ function startCooldown(onProgress,onComplete){
  const start=Date.now();
  let lastMessage=0;
  if(cooldownInterval)clearInterval(cooldownInterval);
+ const fill=document.getElementById("cooldownFill");
+ fill.style.transition="none";
+ fill.style.width="0%";
+ requestAnimationFrame(()=>{fill.style.transition="width .1s linear";});
  document.getElementById("portal").classList.add("busy");
 
  cooldownInterval=setInterval(()=>{
@@ -1301,8 +1307,8 @@ function startCooldown(onProgress,onComplete){
     busy=false;
     document.getElementById("summonBtn").disabled=false;
     document.getElementById("portal").classList.remove("busy");
-    document.getElementById("timer").textContent="Portail prêt !";
-    document.getElementById("cooldownFill").style.width="0%";
+    document.getElementById("timer").textContent="Tirage terminé — portail prêt !";
+    document.getElementById("cooldownFill").style.width="100%";
     try{if(typeof onComplete==="function")onComplete();}
     catch(error){console.error("Erreur d'affichage du résultat",error);}
     // Une seule relance programmée, même si le rendu du résultat échoue.
