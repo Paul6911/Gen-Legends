@@ -63,6 +63,11 @@ create table if not exists public.gift_code_redemptions (
   unique (code_id, user_id)
 );
 
+-- Table privileges required by the browser client (RLS still controls which rows are accessible).
+grant select on table public.profiles to anon, authenticated;
+grant update on table public.profiles to authenticated;
+grant select, insert, update on table public.friend_requests to authenticated;
+
 alter table public.profiles enable row level security;
 alter table public.friend_requests enable row level security;
 alter table public.gift_codes enable row level security;
