@@ -1236,7 +1236,8 @@ function summon(){
    }
   });
  },65);
- save();
+ // Sauvegarder sans lancer le rafraîchissement complet de l'interface au milieu du tirage.
+ try{localStorage.setItem("genLegends",JSON.stringify(data));}catch(error){console.warn("Sauvegarde temporairement indisponible",error);}
  startCooldown(progress=>{
   const settled=Math.min(characterNodes.length,Math.floor(progress*(characterNodes.length+1)));
   characterNodes.forEach((item,index)=>{
@@ -1248,75 +1249,89 @@ function summon(){
    }
   });
  },()=>{
-  clearInterval(window.rollGlyphInterval);
-  characterNodes.forEach(item=>{
-   item.span.textContent=item.character===" "?" ":item.character;
-   item.span.classList.remove("rolling");
-   item.span.classList.add("locked");
-  });
-  status.textContent="RARETÉ IDENTIFIÉE";
-  document.getElementById("result").innerHTML=`
-   <div class="result-card ${rarityClass(chosen.rarity)}">
-    <div class="result-rarity-label">TIRAGE CONFIRMÉ</div>
-    <div class="emoji">${creatureArt(chosen)}</div>
-    <h3>${chosen.name}</h3>
-    <p class="rarity-reveal">${chosen.rarity}</p>
-    <small>${duplicate?"DOUBLON · +"+Math.round(chosen.fragments*(data.fragmentBoost?1.5:1))+" FRAGMENTS":"NOUVELLE DÉCOUVERTE"}</small>
-    <p class="hint">${chosen.description}</p>
-   </div>`;
-  document.getElementById("message").textContent=duplicate?"Créature déjà découverte. Fragments récupérés.":"Nouvelle créature ajoutée au bestiaire.";
+  try{
+   clearInterval(window.rollGlyphInterval);
+   characterNodes.forEach(item=>{
+    item.span.textContent=item.character===" "?" ":item.character;
+    item.span.classList.remove("rolling");
+    item.span.classList.add("locked");
+   });
+   status.textContent="RARETÉ IDENTIFIÉE";
+   document.getElementById("result").innerHTML=`
+    <div class="result-card ${rarityClass(chosen.rarity)}">
+     <div class="result-rarity-label">TIRAGE CONFIRMÉ</div>
+     <div class="emoji">${creatureArt(chosen)}</div>
+     <h3>${chosen.name}</h3>
+     <p class="rarity-reveal">${chosen.rarity}</p>
+     <small>${duplicate?"DOUBLON · +"+Math.round(chosen.fragments*(data.fragmentBoost?1.5:1))+" FRAGMENTS":"NOUVELLE DÉCOUVERTE"}</small>
+     <p class="hint">${chosen.description}</p>
+    </div>`;
+   document.getElementById("message").textContent=duplicate?"Créature déjà découverte. Fragments récupérés.":"Nouvelle créature ajoutée au bestiaire.";
+   // Rafraîchir les données après que le résultat a bien été affiché.
+   try{update();}catch(renderError){console.warn("Rafraîchissement de l'interface incomplet",renderError);}
+  }finally{
+   // L'automatique ne dépend plus du succès du rendu du résultat.
+   if(autoRunning&&!autoTimeout)autoTimeout=setTimeout(()=>{autoTimeout=null;if(autoRunning&&!busy)summon();},350);
+  }
  });
 }
 
 function startCooldown(onProgress,onComplete){
- let duration=data.speedUpgrade?3000:5000;
- let start=Date.now();
+ const duration=data.speedUpgrade?3000:5000;
+ const start=Date.now();
  let lastMessage=0;
-
+ if(cooldownInterval)clearInterval(cooldownInterval);
  document.getElementById("portal").classList.add("busy");
 
  cooldownInterval=setInterval(()=>{
-  let elapsed=Date.now()-start;
-  let remaining=Math.max(0,duration-elapsed);
-  let seconds=Math.ceil(remaining/1000);
-
-  document.getElementById("timer").textContent="Prochaine invocation dans "+seconds+" s";
-  document.getElementById("cooldownFill").style.width=(elapsed/duration*100)+"%";
-  if(typeof onProgress==="function")onProgress(Math.min(1,elapsed/duration));
-
-  let currentMessage=Math.floor(elapsed/1000);
-  if(currentMessage>lastMessage&&remaining>0){
-   lastMessage=currentMessage;
-   document.getElementById("message").textContent=messages[Math.floor(Math.random()*messages.length)];
-  }
-
-  if(remaining<=0){
-   clearInterval(cooldownInterval);
+  try{
+   const elapsed=Date.now()-start;
+   const remaining=Math.max(0,duration-elapsed);
+   const seconds=Math.ceil(remaining/1000);
+   document.getElementById("timer").textContent="Prochaine invocation dans "+seconds+" s";
+   document.getElementById("cooldownFill").style.width=(Math.min(1,elapsed/duration)*100)+"%";
+   if(typeof onProgress==="function")onProgress(Math.min(1,elapsed/duration));
+   const currentMessage=Math.floor(elapsed/1000);
+   if(currentMessage>lastMessage&&remaining>0){
+    lastMessage=currentMessage;
+    document.getElementById("message").textContent=messages[Math.floor(Math.random()*messages.length)];
+   }
+   if(remaining<=0){
+    clearInterval(cooldownInterval);cooldownInterval=null;
+    busy=false;
+    document.getElementById("summonBtn").disabled=false;
+    document.getElementById("portal").classList.remove("busy");
+    document.getElementById("timer").textContent="Portail prêt !";
+    document.getElementById("cooldownFill").style.width="0%";
+    try{if(typeof onComplete==="function")onComplete();}
+    catch(error){console.error("Erreur d'affichage du résultat",error);}
+    // Une seule relance programmée, même si le rendu du résultat échoue.
+    if(autoRunning&&!autoTimeout){
+     autoTimeout=setTimeout(()=>{
+      autoTimeout=null;
+      if(autoRunning&&!busy)summon();
+     },350);
+    }
+   }
+  }catch(error){
+   console.error("Erreur pendant l'invocation",error);
+   clearInterval(cooldownInterval);cooldownInterval=null;
    busy=false;
    document.getElementById("summonBtn").disabled=false;
    document.getElementById("portal").classList.remove("busy");
-   document.getElementById("timer").textContent="Portail prêt !";
-   document.getElementById("cooldownFill").style.width="0%";
-   if(typeof onComplete==="function")onComplete();
-
-   if(autoRunning){
-    autoTimeout=setTimeout(()=>{
-     if(autoRunning)summon();
-    },200);
-   }
+   document.getElementById("timer").textContent="Portail prêt — réessaie";
+   if(autoRunning&&!autoTimeout)autoTimeout=setTimeout(()=>{autoTimeout=null;if(autoRunning&&!busy)summon();},500);
   }
  },100);
 }
-
 function toggleAuto(){
  autoRunning=!autoRunning;
  document.getElementById("autoBtn").textContent=autoRunning?"⏸ AUTO : ON":"▶ AUTO : OFF";
-
  if(autoRunning){
   document.getElementById("message").textContent="Invocation automatique activée !";
-  if(!busy)summon();
+  if(!busy&&!autoTimeout)summon();
  }else{
-  clearTimeout(autoTimeout);
+  if(autoTimeout){clearTimeout(autoTimeout);autoTimeout=null;}
   document.getElementById("message").textContent="Invocation automatique arrêtée.";
  }
 }
