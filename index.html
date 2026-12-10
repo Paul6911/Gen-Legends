@@ -1451,7 +1451,7 @@ async function sendFriendRequest(playerId){
  status.textContent="Demande d'ami envoyée !";
  await refreshOnlineFriends();
 }
-async function refreshOnlineFriends(){
+async async function refreshOnlineFriends(){
  const incomingBox=document.getElementById("incomingFriendRequests");
  const outgoingBox=document.getElementById("outgoingFriendRequests");
  const friendsBox=document.getElementById("onlineFriendsList");
