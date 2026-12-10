@@ -854,7 +854,7 @@ async function registerOnline(){
  const username=document.getElementById("authUsername").value.trim()||data.pseudo||"Invocateur";
  if(!email||password.length<6){authMessage("Entre un e-mail valide et un mot de passe d'au moins 6 caractères.",true);return;}
  authMessage("Création du compte…");
- const {data:result,error}=await onlineClient.auth.signUp({email,password,options:{data:{username}}});
+ const {data:result,error}=await onlineClient.auth.signUp({email,password,options:{data:{username},emailRedirectTo:"https://paul6911.github.io/Gen-Legends/"}});
  if(error){authMessage(error.message,true);return;}
  if(result.session){renderOnlineAuth(result.user);authMessage("Compte créé et connecté.");await syncOnlineProfile();}
  else authMessage("Compte créé. Vérifie ta boîte mail pour confirmer l'adresse, puis connecte-toi.");
