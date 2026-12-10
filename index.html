@@ -538,6 +538,51 @@ img,svg,video{max-width:100%}
  .roll-char{font-size:clamp(17px,4vw,27px);min-width:.48em}
 }
 
+
+/* ===== APPARENCE DES CREATURES SELON LA RARETE (CSS uniquement) ===== */
+.creature-card .creature-art,.result-card .creature-art{
+ transform-origin:50% 65%;
+ transition:filter .25s ease,transform .25s ease;
+}
+.creature-card.common .creature-art,.result-card.common .creature-art{
+ filter:drop-shadow(0 5px 5px #0008);
+}
+.creature-card.uncommon .creature-art,.result-card.uncommon .creature-art{
+ filter:drop-shadow(0 0 7px #77d68a88);
+}
+.creature-card.rare .creature-art,.result-card.rare .creature-art{
+ filter:drop-shadow(0 0 9px #65d9ffcc) drop-shadow(0 5px 5px #0008);
+}
+.creature-card.epic .creature-art,.result-card.epic .creature-art{
+ filter:drop-shadow(0 0 10px #b88cff) drop-shadow(0 0 20px #8b5cf688);
+}
+.creature-card.legendary .creature-art,.result-card.legendary .creature-art{
+ filter:drop-shadow(0 0 11px #ffd36e) drop-shadow(0 0 23px #f59e0b99);
+}
+.creature-card.mythic .creature-art,.result-card.mythic .creature-art{
+ filter:drop-shadow(0 0 12px #ff82c8) drop-shadow(0 0 25px #ec489988);
+ animation:mythicCreatureGlow 2.4s ease-in-out infinite;
+}
+.creature-card.divine .creature-art,.result-card.divine .creature-art{
+ filter:drop-shadow(0 0 13px #fff0a1) drop-shadow(0 0 29px #facc15bb);
+ animation:divineCreatureGlow 2s ease-in-out infinite;
+}
+.creature-card.secret .creature-art,.result-card.secret .creature-art{
+ filter:drop-shadow(0 0 14px #ff667a) drop-shadow(0 0 30px #dc2626cc);
+ animation:secretCreatureGlow 1.65s ease-in-out infinite;
+}
+.creature-card.rare{border-color:#65d9ff88}
+.creature-card.epic{border-color:#b88cffaa;box-shadow:inset 0 0 25px #8b5cf622,0 0 12px #8b5cf622}
+.creature-card.legendary{border-color:#ffd36ecc;box-shadow:inset 0 0 28px #f59e0b22,0 0 15px #f59e0b22}
+.creature-card.mythic{border-color:#ff82c8cc;box-shadow:inset 0 0 30px #ec489933,0 0 18px #ec489933}
+.creature-card.divine{border-color:#fff0a1;box-shadow:inset 0 0 32px #facc1533,0 0 20px #facc1544}
+.creature-card.secret{border-color:#ff667a;box-shadow:inset 0 0 34px #dc262644,0 0 23px #dc262655}
+@keyframes mythicCreatureGlow{0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 9px #ff82c8)}50%{transform:translateY(-3px) scale(1.035);filter:drop-shadow(0 0 17px #ff82c8) drop-shadow(0 0 27px #ec4899)}}
+@keyframes divineCreatureGlow{0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 12px #fff0a1)}50%{transform:translateY(-4px) scale(1.055);filter:drop-shadow(0 0 20px #fff0a1) drop-shadow(0 0 32px #facc15)}}
+@keyframes secretCreatureGlow{0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 12px #ff667a)}50%{transform:translateY(-5px) scale(1.07);filter:drop-shadow(0 0 23px #ff667a) drop-shadow(0 0 38px #dc2626)}}
+@media(prefers-reduced-motion:reduce){
+ .creature-card .creature-art,.result-card .creature-art{animation:none!important;transition:none}
+}
 </style>
 </head>
 
