@@ -397,6 +397,16 @@ input,select{background:#0c1116;border:1px solid #303b44;border-radius:4px}
 footer{border-color:#20262d}
 @media(max-width:900px){.sidebar{background:#0d1014}.main-shell header{background:#0b0e12}}
 
+
+/* RNG-style sequential character reveal */
+.roll-letters{display:flex;justify-content:center;align-items:center;gap:clamp(2px,1vw,8px);white-space:pre;letter-spacing:0;min-height:48px;overflow-wrap:normal}
+.roll-char{display:inline-block;min-width:.55em;padding:2px 0;font:800 clamp(21px,4.8vw,35px)/1.2 "Courier New",monospace;text-align:center}
+.roll-char.rolling{color:#87958a;opacity:.8;filter:blur(.25px);animation:letterFlicker .12s steps(2,end) infinite}
+.roll-char.locked{color:#e4ebd8;text-shadow:0 0 13px #c5d98b55;animation:letterLock .18s ease-out}
+.roll-char.separator{color:#8e9b91;min-width:.3em}
+@keyframes letterFlicker{50%{opacity:.42;transform:translateY(-1px)}}
+@keyframes letterLock{from{opacity:.35;transform:translateY(5px) scale(.86)}to{opacity:1;transform:translateY(0) scale(1)}}
+
 </style>
 </head>
 
@@ -993,20 +1003,43 @@ function summon(){
  document.getElementById("message").textContent="Le tirage est en cours…";
  const letters=document.getElementById("rollLetters");
  const status=document.getElementById("rollStatus");
- const glyphs="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ÆØЖЯ∆Ξ";
- const rollStarted=Date.now();
+ const targetName=chosen.name.toUpperCase();
+ const glyphs="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+ const characterNodes=Array.from(targetName).map(character=>{
+  const span=document.createElement("span");
+  span.className=character===" "||character==="-"?"roll-char separator":"roll-char rolling";
+  span.textContent=character===" "?" ":character==="-"?"-":glyphs[Math.floor(Math.random()*glyphs.length)];
+  letters.appendChild(span);
+  return {span,character,separator:character===" "||character==="-"};
+ });
+ letters.replaceChildren(...characterNodes.map(item=>item.span));
+ status.textContent="DÉCRYPTAGE DU NOM…";
  if(window.rollGlyphInterval)clearInterval(window.rollGlyphInterval);
- letters.textContent="· · · · · ·";
- status.textContent="ANALYSE DE L'ÉNERGIE";
  window.rollGlyphInterval=setInterval(()=>{
-  const count=6+Math.floor(Math.random()*3);
-  letters.textContent=Array.from({length:count},()=>glyphs[Math.floor(Math.random()*glyphs.length)]).join(" ");
-  status.textContent=["SYNCHRONISATION…","LECTURE DES SIGNAUX…","IDENTIFICATION…"][Math.floor(Math.random()*3)];
- },75);
+  characterNodes.forEach(item=>{
+   if(!item.separator&&item.span.classList.contains("rolling")){
+    item.span.textContent=glyphs[Math.floor(Math.random()*glyphs.length)];
+   }
+  });
+ },65);
  save();
- startCooldown(()=>{
+ startCooldown(progress=>{
+  const settled=Math.min(characterNodes.length,Math.floor(progress*(characterNodes.length+1)));
+  characterNodes.forEach((item,index)=>{
+   if(item.separator){item.span.textContent=item.character===" "?" ":item.character;return;}
+   if(index<settled){
+    item.span.textContent=item.character;
+    item.span.classList.remove("rolling");
+    item.span.classList.add("locked");
+   }
+  });
+ },()=>{
   clearInterval(window.rollGlyphInterval);
-  letters.textContent=chosen.name.toUpperCase();
+  characterNodes.forEach(item=>{
+   item.span.textContent=item.character===" "?" ":item.character;
+   item.span.classList.remove("rolling");
+   item.span.classList.add("locked");
+  });
   status.textContent="RARETÉ IDENTIFIÉE";
   document.getElementById("result").innerHTML=`
    <div class="result-card ${rarityClass(chosen.rarity)}">
@@ -1021,7 +1054,7 @@ function summon(){
  });
 }
 
-function startCooldown(onComplete){
+function startCooldown(onProgress,onComplete){
  let duration=data.speedUpgrade?3000:5000;
  let start=Date.now();
  let lastMessage=0;
@@ -1035,6 +1068,7 @@ function startCooldown(onComplete){
 
   document.getElementById("timer").textContent="Prochaine invocation dans "+seconds+" s";
   document.getElementById("cooldownFill").style.width=(elapsed/duration*100)+"%";
+  if(typeof onProgress==="function")onProgress(Math.min(1,elapsed/duration));
 
   let currentMessage=Math.floor(elapsed/1000);
   if(currentMessage>lastMessage&&remaining>0){
