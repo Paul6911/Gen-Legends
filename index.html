@@ -1266,8 +1266,8 @@ function loadMonster3DEngine(){
  if(monster3DLoading)return;
  monster3DLoading=true;
  const script=document.createElement("script");
- script.src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js";
- script.onload=()=>{monster3DLoading=false;setupMonster3D();};
+ script.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js";
+ script.onload=()=>{monster3DLoading=false;if(window.THREE){setupMonster3D();}else{document.querySelectorAll(".creature-3d").forEach(el=>{el.innerHTML='<span class="monster-loading">🐉</span>';});}};
  script.onerror=()=>{monster3DLoading=false;document.querySelectorAll(".creature-3d").forEach(el=>{el.innerHTML='<span class="monster-loading">🐉</span>';});};
  document.head.appendChild(script);
 }
@@ -1286,6 +1286,7 @@ function setupMonster3D(){
  function buildMonster(el){
   if(el.dataset.rendered==="1"||!el.isConnected)return;
   el.dataset.rendered="1";
+  try{
   const seed=Number(el.dataset.monsterSeed)||1,rarity=el.dataset.monsterRarity||"common";
   const rand=(n,shift)=>((seed>>>shift)%n);
   const colors=palettes[rarity]||palettes.common;
@@ -1298,7 +1299,7 @@ function setupMonster3D(){
   const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
   renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.setSize(Math.max(100,el.clientWidth),Math.max(100,el.clientHeight),false);
+  renderer.setSize(Math.max(140,el.clientWidth||180),Math.max(110,el.clientHeight||140),true);
   el.innerHTML="";el.appendChild(renderer.domElement);
   scene.add(new THREE.HemisphereLight(0xdcecff,0x25203d,2.1));
   const key=new THREE.DirectionalLight(0xffffff,3.2);key.position.set(3,5,6);scene.add(key);
@@ -1346,6 +1347,7 @@ function setupMonster3D(){
   group.rotation.x=-.06;
   scene.updateMatrixWorld(true);renderer.render(scene,camera);
   el._monsterRenderer=renderer;el._monsterScene=scene;el._monsterCamera=camera;
+  }catch(error){el.innerHTML='<span class="monster-loading">🐲</span>';el.dataset.rendered="fallback";}
  }
  const scan=()=>document.querySelectorAll(".creature-3d:not([data-rendered='1'])").forEach(el=>buildMonster(el));
  if("IntersectionObserver" in window){
