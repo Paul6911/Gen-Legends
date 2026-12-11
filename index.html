@@ -666,6 +666,17 @@ img,svg,video{max-width:100%}
 .detail-card-preview .tc-footer{font-size:7px;letter-spacing:.7px}
 @media(max-width:480px){#collection{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#collection .creature-card{padding:5px}#collection .tc-artbox{min-height:90px}#collection .tc-description{font-size:9px}}
 
+
+/* ===== MONSTRES 3D EN COULEURS ===== */
+.creature-3d{position:relative;display:grid;place-items:center;min-width:0;min-height:0;isolation:isolate;perspective:700px;overflow:visible}
+.creature-3d canvas{display:block;width:100%!important;height:100%!important;max-width:100%;position:relative;z-index:2;filter:drop-shadow(0 10px 9px #0009)}
+.monster-loading{position:absolute;color:#fff;font-size:30px;text-shadow:0 0 18px #fff;animation:monsterPulse 1s infinite alternate}
+@keyframes monsterPulse{to{opacity:.35;transform:scale(1.25)}}
+.tc-artbox .creature-3d{width:100%;height:100%;min-height:100px}
+.detail-card-preview .tc-artbox .creature-3d{height:185px}
+.result-card .creature-3d{width:100%;height:145px}
+.fighter .creature-3d,.team-slot .creature-3d{height:100px;width:100%}
+
 </style>
 </head>
 
@@ -1243,31 +1254,109 @@ function rarityClass(r){return r.toLowerCase()}
 
 function creatureArt(c){
  const rarity=(c.rarity||"Common").toLowerCase();
- const palette={common:["#c5d0dc","#536477","#e6edf5"],uncommon:["#a8e8a5","#397b53","#e1ffe0"],rare:["#72dcff","#205d8b","#d8f8ff"],epic:["#c6a0ff","#57328e","#f1e4ff"],legendary:["#ffdb7b","#92512b","#fff2c4"],mythic:["#ff91ce","#8e326c","#ffe2f4"],divine:["#fff3ad","#927b3b","#fffde2"],secret:["#ff7b83","#75233d","#ffe1df"]};
- const colors=palette[rarity]||palette.common;
  let seed=0;for(let i=0;i<(c.name||"").length;i++)seed=(seed*31+c.name.charCodeAt(i))>>>0;
- const pick=(n,shift=0)=>((seed>>>shift)%n);
- const bodyType=pick(6),headType=pick(4,3),appendage=pick(5,6),mark=pick(5,9),eye=pick(3,12),id="mon"+seed.toString(16);
- const bodies=["M47 48 Q60 34 76 48 L87 78 Q84 105 60 111 Q36 105 33 78Z","M39 54 Q48 35 68 42 Q91 45 87 76 L78 105 Q59 117 39 99 L29 75Z","M48 43 Q62 31 76 47 L94 81 Q83 105 61 108 Q35 101 27 79Z","M42 49 Q59 34 79 48 Q91 65 82 96 Q60 117 38 96 Q28 70 42 49Z","M49 40 Q68 34 80 54 L88 88 Q72 111 50 103 Q27 94 33 66Z","M37 57 Q48 37 66 44 Q88 42 91 67 L82 97 Q61 115 39 99 Q25 81 37 57Z"];
- const heads=["M39 57 Q35 31 59 26 Q84 29 81 58 Q76 77 60 78 Q43 75 39 57Z","M37 55 Q37 30 60 27 Q86 33 82 59 L73 74 Q53 82 40 65Z","M42 52 Q49 23 68 32 Q91 40 78 66 Q61 82 44 66Z","M35 55 Q42 28 62 30 Q87 27 84 57 Q77 79 55 76Z"];
- const horns=['<path d="M45 42 Q27 7 37 12 Q51 22 54 38 M72 41 Q93 5 88 17 Q84 31 77 43"/>','<path d="M46 39 L32 10 L55 31 M72 39 L91 9 L66 31"/>','<path d="M47 40 Q35 5 49 17 L57 35 M69 38 Q85 4 78 17 L64 36"/>','<path d="M48 39 L45 7 L60 31 L76 8 L70 41"/>'];
- const fins=['<path d="M38 61 Q7 35 12 76 Q18 93 39 84Z M82 61 Q113 35 108 76 Q102 93 81 84Z"/>','<path d="M37 65 Q7 55 16 93 L42 84Z M83 65 Q113 55 104 93 L78 84Z"/>','<path d="M39 58 Q13 20 9 55 L34 80Z M81 58 Q107 20 111 55 L86 80Z"/>','<path d="M39 70 Q12 76 21 103 L45 88Z M81 70 Q108 76 99 103 L75 88Z"/>','<path d="M43 54 Q24 22 19 48 L39 78Z M77 54 Q96 22 101 48 L81 78Z"/>'];
- const tails=["M78 88 Q112 84 108 111 Q99 101 85 105Z","M79 88 Q111 64 112 96 Q98 94 87 108Z","M78 91 Q102 104 94 119 Q84 109 78 106Z","M78 88 Q113 102 105 119 Q94 109 83 105Z","M79 88 Q104 75 113 83 Q103 101 86 106Z"];
- const pupils=eye===0?'<ellipse cx="49" cy="61" rx="4" ry="7"/><ellipse cx="70" cy="61" rx="4" ry="7"/>':eye===1?'<ellipse cx="49" cy="61" rx="5" ry="4"/><ellipse cx="70" cy="61" rx="5" ry="4"/>':'<path d="M44 60 Q49 53 54 60 Q49 68 44 60 M65 60 Q70 53 75 60 Q70 68 65 60Z"/>';
- const markings=['<path d="M60 43 L54 58 L62 61 L55 78 L69 57 L61 54Z"/>','<path d="M43 82 Q60 70 77 82 M46 89 Q60 80 74 89"/>','<circle cx="60" cy="85" r="10"/><circle cx="60" cy="85" r="5"/>','<path d="M40 75 L49 82 L43 91 M80 75 L71 82 L77 91"/>','<path d="M51 40 L60 48 L69 40 M50 94 L60 101 L70 94"/>'];
- const extra=appendage===0?'<path d="M45 92 L39 111 L53 105 M72 92 L81 111 L66 105"/>':appendage===1?'<path d="M43 89 Q31 105 40 115 M76 89 Q89 105 80 115"/>':appendage===2?'<path d="M44 91 L32 101 L46 104 M75 91 L88 101 L74 104"/>':appendage===3?'<path d="M45 90 L45 113 M75 90 L75 113"/>':'<path d="M43 89 Q25 94 31 112 L48 103 M77 89 Q95 94 89 112 L72 103"/>';
- const muzzle=headType===0?'<path d="M51 69 Q60 77 69 69 Q66 82 60 82 Q54 82 51 69Z"/>':headType===1?'<path d="M53 68 L60 75 L67 68 L64 82 L56 82Z"/>':'<ellipse cx="60" cy="73" rx="9" ry="6"/>';
- return '<svg class="creature-art" viewBox="0 0 120 130" role="img" aria-label="'+c.name+'">'+
- '<defs><linearGradient id="'+id+'skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+colors[2]+'"/><stop offset=".42" stop-color="'+colors[0]+'"/><stop offset="1" stop-color="'+colors[1]+'"/></linearGradient><radialGradient id="'+id+'glow"><stop stop-color="'+colors[0]+'" stop-opacity=".45"/><stop offset="1" stop-color="'+colors[1]+'" stop-opacity="0"/></radialGradient><filter id="'+id+'shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.5"/></filter></defs>'+
- '<ellipse cx="60" cy="76" rx="54" ry="52" fill="url(#'+id+'glow)"/><ellipse cx="60" cy="111" rx="28" ry="5" fill="#050713" opacity=".55" filter="url(#'+id+'shadow)"/>'+
- '<g fill="'+colors[1]+'" stroke="'+colors[2]+'" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">'+fins[appendage]+'<path d="'+tails[mark]+'"/></g>'+
- '<path d="'+bodies[bodyType]+'" fill="url(#'+id+'skin)" stroke="'+colors[2]+'" stroke-width="2.8"/><path d="'+heads[headType]+'" fill="url(#'+id+'skin)" stroke="'+colors[2]+'" stroke-width="2.8"/>'+
- '<g fill="'+colors[1]+'" stroke="'+colors[2]+'" stroke-width="2.2" stroke-linejoin="round">'+horns[mark%4]+'</g><path d="'+markings[mark]+'" fill="none" stroke="'+colors[2]+'" stroke-width="3" stroke-linecap="round" opacity=".9"/>'+
- '<path d="'+extra+'" fill="none" stroke="'+colors[2]+'" stroke-width="5" stroke-linecap="round"/><g fill="#101321" stroke="'+colors[2]+'" stroke-width="1">'+pupils+'</g>'+
- '<g fill="#fff" opacity=".9"><circle cx="48" cy="59" r="1.8"/><circle cx="69" cy="59" r="1.8"/></g><path d="'+muzzle+'" fill="'+colors[1]+'" stroke="'+colors[2]+'" stroke-width="1.8"/>'+
- '<path d="M55 86 Q60 90 65 86" fill="none" stroke="#291d2c" stroke-width="2" stroke-linecap="round"/><path d="M42 49 Q47 42 53 45 M67 45 Q74 42 78 49" fill="none" stroke="'+colors[2]+'" stroke-width="2" opacity=".8"/>'+
- '<g fill="'+colors[2]+'"><circle cx="26" cy="39" r="2"/><circle cx="96" cy="51" r="2.5"/><circle cx="91" cy="25" r="1.5"/></g></svg>';
+ return '<div class="creature-art creature-3d" data-monster-seed="'+seed+'" data-monster-rarity="'+rarity+'" role="img" aria-label="'+c.name+' en modèle 3D"><span class="monster-loading">✦</span></div>';
 }
+
+
+/* ===== MOTEUR WEBGL : CRÉATURES EN VOLUME ===== */
+let monster3DReady=false,monster3DLoading=false,monster3DObserver=null;
+function loadMonster3DEngine(){
+ if(window.THREE){setupMonster3D();return;}
+ if(monster3DLoading)return;
+ monster3DLoading=true;
+ const script=document.createElement("script");
+ script.src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js";
+ script.onload=()=>{monster3DLoading=false;setupMonster3D();};
+ script.onerror=()=>{monster3DLoading=false;document.querySelectorAll(".creature-3d").forEach(el=>{el.innerHTML='<span class="monster-loading">🐉</span>';});};
+ document.head.appendChild(script);
+}
+function setupMonster3D(){
+ if(monster3DReady)return;monster3DReady=true;
+ const palettes={
+  common:[0x9caec2,0x35485e,0xe5f2ff],uncommon:[0x54d68b,0x176c50,0xc7ffe0],
+  rare:[0x25c8ff,0x14518e,0xc9f7ff],epic:[0xa56bff,0x4c237e,0xf0d8ff],
+  legendary:[0xffa52f,0x9d3e12,0xffef9c],mythic:[0xff52bb,0x84205c,0xffd5f1],
+  divine:[0xffe36b,0x92712a,0xffffff],secret:[0xff435f,0x74152e,0xffd1dc]
+ };
+ const material=(color,metalness=.18,roughness=.3)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
+ const sphere=new THREE.SphereGeometry(1,32,24);
+ const addOrb=(g,mat,pos,scale)=>{const m=new THREE.Mesh(sphere,mat);m.position.set(...pos);m.scale.set(...scale);g.add(m);return m;};
+ const addHorn=(g,mat,pos,rot,scale)=>{const m=new THREE.Mesh(new THREE.ConeGeometry(.19,1,7),mat);m.position.set(...pos);m.rotation.set(...rot);m.scale.set(...scale);g.add(m);};
+ function buildMonster(el){
+  if(el.dataset.rendered==="1"||!el.isConnected)return;
+  el.dataset.rendered="1";
+  const seed=Number(el.dataset.monsterSeed)||1,rarity=el.dataset.monsterRarity||"common";
+  const rand=(n,shift)=>((seed>>>shift)%n);
+  const colors=palettes[rarity]||palettes.common;
+  const main=material(colors[0],.35,.24),dark=material(colors[1],.42,.3),light=material(colors[2],.28,.2);
+  const accent=material([0x6dfff0,0xffdf62,0xff7acb,0x9e9aff,0x8cff73][rand(5,7)],.5,.18);
+  const eyeMat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x5bcfff,emissiveIntensity:.75,roughness:.12});
+  const pupilMat=new THREE.MeshStandardMaterial({color:0x101322,roughness:.12});
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,1.05,6.6);camera.lookAt(0,.05,0);
+  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.setSize(Math.max(100,el.clientWidth),Math.max(100,el.clientHeight),false);
+  el.innerHTML="";el.appendChild(renderer.domElement);
+  scene.add(new THREE.HemisphereLight(0xdcecff,0x25203d,2.1));
+  const key=new THREE.DirectionalLight(0xffffff,3.2);key.position.set(3,5,6);scene.add(key);
+  const rim=new THREE.PointLight(colors[2],24,12);rim.position.set(-3,1,2);scene.add(rim);
+  const group=new THREE.Group();scene.add(group);
+  const bodyScale=[.88,1.05,.78,1.12,.92,.82][rand(6,2)];
+  addOrb(group,main,[0,-.28,0],[.78*bodyScale,.94,.55]);
+  addOrb(group,dark,[0,-.73,.12],[.48,.43,.48]);
+  const headY=.75+rand(3,4)*.08;
+  addOrb(group,main,[0,headY,.05],[.58,.57,.53]);
+  addOrb(group,light,[0,headY-.2,.48],[.34,.19,.16]);
+  addOrb(group,accent,[0,-.1,.51],[.23,.25,.07]);
+  // Yeux brillants et pupilles en relief
+  for(const x of [-.25,.25]){
+   addOrb(group,eyeMat,[x,headY+.04,.51],[.14,.18,.09]);
+   addOrb(group,pupilMat,[x+.025,headY+.025,.59],[.055,.105,.035]);
+   addOrb(group,light,[x-.035,headY+.105,.62],[.035,.035,.02]);
+  }
+  // Cornes, oreilles et appendices variant selon chaque créature
+  const hornCount=1+rand(3,9);
+  for(let i=0;i<hornCount;i++){
+   const side=i%2===0?-1:1,offset=Math.floor(i/2)*.2;
+   addHorn(group,light,[side*(.29+offset),headY+.53-offset*.3,.02],[0,0,side*(.22+offset)], [.72,.8,.72]);
+  }
+  for(const side of [-1,1]){
+   const wing=addOrb(group,rand(2,12)?dark:main,[side*.83,.05,-.08],[.5,.72,.13]);
+   wing.rotation.z=side*-.55;
+   const fin=addHorn(group,accent,[side*1.12,.26,-.04],[0,0,side*-.9],[.85,1.1,.7]);
+   fin.rotation.x=.25;
+   // Bras et griffes
+   const arm=addOrb(group,main,[side*.67,-.38,.2],[.22,.5,.24]);arm.rotation.z=side*-.5;
+   addHorn(group,light,[side*.78,-.77,.3],[0,0,Math.PI+side*.25],[.5,.42,.55]);
+  }
+  // Crêtes dorsales et pointes colorées
+  for(let i=0;i<3+rand(3,15);i++){
+   const x=(i-2)*.23;
+   addHorn(group,i%2?light:accent,[x,-.02-(i%2)*.15,-.48],[.35,0,(i-2)*.12],[.55,.62,.55]);
+  }
+  // Queue en plusieurs segments sphériques pour donner du volume
+  const tail=addOrb(group,dark,[.65,-.65,-.18],[.55,.18,.2]);tail.rotation.z=-.55;
+  addHorn(group,accent,[1.02,-.88,-.15],[0,0,-1.2],[.75,.65,.75]);
+  // Reflets et petites gemmes
+  addOrb(group,light,[-.3,1.03,.28],[.09,.09,.07]);
+  group.rotation.y=-.12+(rand(5,18)-2)*.09;
+  group.rotation.x=-.06;
+  scene.updateMatrixWorld(true);renderer.render(scene,camera);
+  el._monsterRenderer=renderer;el._monsterScene=scene;el._monsterCamera=camera;
+ }
+ const scan=()=>document.querySelectorAll(".creature-3d:not([data-rendered='1'])").forEach(el=>buildMonster(el));
+ if("IntersectionObserver" in window){
+  monster3DObserver=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{if(entry.isIntersecting){buildMonster(entry.target);monster3DObserver.unobserve(entry.target);}});
+  },{rootMargin:"180px"});
+  const watch=()=>document.querySelectorAll(".creature-3d:not([data-rendered='1'])").forEach(el=>monster3DObserver.observe(el));
+  watch();new MutationObserver(watch).observe(document.body,{childList:true,subtree:true});
+ }else{scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});}
+}
+loadMonster3DEngine();
 
 function getTitle(){
  if(data.level>=50)return "Légende céleste";
