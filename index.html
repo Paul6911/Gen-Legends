@@ -583,6 +583,45 @@ img,svg,video{max-width:100%}
 @media(prefers-reduced-motion:reduce){
  .creature-card .creature-art,.result-card .creature-art{animation:none!important;transition:none}
 }
+
+/* ===== CARTES À COLLECTIONNER PAR RARETÉ ===== */
+.creature-card{
+  --card-glow:color-mix(in srgb,var(--rarity) 32%,transparent);
+  position:relative;isolation:isolate;overflow:hidden;cursor:pointer;
+  min-height:218px;padding:10px 9px 13px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  border:1px solid color-mix(in srgb,var(--rarity) 78%,#fff 8%);
+  border-radius:12px;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--rarity) 17%,#172019),#10161b 58%,color-mix(in srgb,var(--rarity) 10%,#10161b));
+  box-shadow:inset 0 0 24px var(--card-glow),0 8px 20px #0005;
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.creature-card:before{content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--rarity) 38%,transparent);border-radius:8px;pointer-events:none;z-index:-1}
+.creature-card:after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#fff1,transparent 35%,transparent 68%,color-mix(in srgb,var(--rarity) 12%,transparent));pointer-events:none;z-index:-1}
+.creature-card:hover,.creature-card:focus-visible{transform:translateY(-5px) scale(1.015);border-color:var(--rarity);outline:none;box-shadow:inset 0 0 30px var(--card-glow),0 12px 28px #0008,0 0 20px color-mix(in srgb,var(--rarity) 24%,transparent)}
+.creature-card .card-topline{width:100%;display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:8px;font-weight:900;letter-spacing:1.2px;color:var(--rarity);text-transform:uppercase}
+.creature-card .count{position:static;font-size:9px;color:#f2f4ee;border:1px solid color-mix(in srgb,var(--rarity) 45%,#34404a);background:#090e13;padding:4px 6px}
+.creature-card .emoji{height:116px;min-height:116px;width:100%;margin:7px 0 5px;border-radius:7px;background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--rarity) 27%,transparent),transparent 72%);display:grid;place-items:center}
+.creature-card .creature-art{width:100%;height:100%;max-width:145px;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--rarity) 45%,transparent))}
+.creature-card strong{font-size:11px;line-height:1.35;text-align:center;letter-spacing:.7px;margin:4px 0 5px;overflow-wrap:anywhere}
+.creature-card small{font-size:8px;letter-spacing:1.5px;font-weight:950;padding:4px 8px;border:1px solid color-mix(in srgb,var(--rarity) 55%,transparent);border-radius:3px;background:color-mix(in srgb,var(--rarity) 13%,#0b1118)}
+.creature-card .card-tap{margin-top:auto;padding-top:9px;color:#aab5ac;font-size:8px;letter-spacing:1.2px;font-weight:800}
+.creature-card.common{--rarity:#b8b8c8}.creature-card.uncommon{--rarity:#77d68a}.creature-card.rare{--rarity:#63c8ff}.creature-card.epic{--rarity:#bd83ff}.creature-card.legendary{--rarity:#ffd166}.creature-card.mythic{--rarity:#ff75c8}.creature-card.divine{--rarity:#fff2a1}.creature-card.secret{--rarity:#ff626d}
+#creatureDetailModal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:18px;background:#020609d9;backdrop-filter:blur(8px)}
+#creatureDetailModal[hidden]{display:none}
+.creature-detail{--rarity:#b8b8c8;width:min(100%,430px);max-height:min(90vh,760px);overflow:auto;position:relative;padding:22px;border:1px solid var(--rarity);border-radius:12px;background:linear-gradient(155deg,color-mix(in srgb,var(--rarity) 16%,#172019),#10161d 48%,#0b1016);box-shadow:0 18px 70px #000b,0 0 32px color-mix(in srgb,var(--rarity) 25%,transparent);text-align:center}
+.creature-detail.common{--rarity:#b8b8c8}.creature-detail.uncommon{--rarity:#77d68a}.creature-detail.rare{--rarity:#63c8ff}.creature-detail.epic{--rarity:#bd83ff}.creature-detail.legendary{--rarity:#ffd166}.creature-detail.mythic{--rarity:#ff75c8}.creature-detail.divine{--rarity:#fff2a1}.creature-detail.secret{--rarity:#ff626d}
+.creature-detail .detail-close{position:absolute;right:9px;top:9px;padding:7px 10px;background:#202a33;color:#fff;border:1px solid #48545e}
+.creature-detail .detail-art{height:185px;display:grid;place-items:center;margin:15px 0;background:radial-gradient(ellipse,color-mix(in srgb,var(--rarity) 23%,transparent),transparent 70%)}
+.creature-detail .detail-art .creature-art{height:100%;max-width:205px;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--rarity) 55%,transparent))}
+.creature-detail h2{font-size:22px;margin:8px 0;color:#f2f5ef}
+.creature-detail .detail-rarity{display:inline-block;padding:6px 12px;border:1px solid var(--rarity);color:var(--rarity);font-size:10px;font-weight:950;letter-spacing:2px;text-transform:uppercase}
+.creature-detail .detail-odds{margin:18px 0 10px;padding:16px;border:1px solid color-mix(in srgb,var(--rarity) 55%,#34404a);background:#080e14;border-radius:8px}
+.creature-detail .detail-odds strong{display:block;color:var(--rarity);font-size:clamp(28px,8vw,40px);font-variant-numeric:tabular-nums;letter-spacing:1px}
+.creature-detail .detail-odds span{display:block;color:#a8b4ad;font-size:9px;letter-spacing:1.5px;margin-top:5px}
+.creature-detail .detail-description{font-size:12px;line-height:1.7;color:#b8c3bd}
+@media(max-width:560px){.creature-card{min-height:200px}.creature-card .emoji{height:100px;min-height:100px}}
+
 </style>
 </head>
 
@@ -1286,16 +1325,53 @@ function buyOrEquipSkin(type,id){
 
 /* ===== BESTIAIRE ===== */
 
+function creatureDropChance(creature){
+ const pool=creatures.filter(item=>item.world===creature.world);
+ const rarityList=Object.keys(rarityOdds);
+ const luckFactor=1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0);
+ const weighted=rarityList.map((rarity,index)=>({rarity,weight:rarityOdds[rarity]*Math.pow(luckFactor,index)}));
+ const total=weighted.reduce((sum,item)=>sum+item.weight,0);
+ const rarityWeight=weighted.find(item=>item.rarity===creature.rarity)?.weight||0;
+ const sameRarityCount=pool.filter(item=>item.rarity===creature.rarity).length;
+ return sameRarityCount&&total?rarityWeight/total/sameRarityCount:0;
+}
+function showCreatureDetails(name){
+ const creature=creatures.find(item=>item.name===name);
+ if(!creature)return;
+ const chance=creatureDropChance(creature);
+ const denominator=chance>0?Math.round(1/chance):0;
+ const percent=chance>0?(chance*100).toLocaleString("fr-FR",{maximumFractionDigits:6})+" %":"—";
+ let modal=document.getElementById("creatureDetailModal");
+ if(!modal){modal=document.createElement("div");modal.id="creatureDetailModal";modal.hidden=true;modal.setAttribute("role","presentation");document.body.appendChild(modal);}
+ modal.innerHTML=`<section class="creature-detail ${rarityClass(creature.rarity)}" role="dialog" aria-modal="true" aria-labelledby="creatureDetailTitle">
+  <button class="detail-close" type="button" aria-label="Fermer" onclick="closeCreatureDetails()">✕</button>
+  <div class="detail-rarity">${creature.rarity}</div>
+  <div class="detail-art">${creatureArt(creature)}</div>
+  <h2 id="creatureDetailTitle">${creature.name}</h2>
+  <p class="detail-description">${creature.description}</p>
+  <div class="detail-odds"><strong>1/${denominator.toLocaleString("fr-FR")}</strong><span>CHANCE D'OBTENTION · ${percent}</span></div>
+  <p class="detail-description">En invoquant dans le ${worlds[creature.world].name}. Probabilité calculée avec tes bonus de chance actuels. Chaque créature de cette rareté a la même probabilité dans ce royaume.</p>
+ </section>`;
+ modal.hidden=false;
+ modal.onclick=event=>{if(event.target===modal)closeCreatureDetails();};
+ document.addEventListener("keydown",handleCreatureModalEscape);
+}
+function handleCreatureModalEscape(event){if(event.key==="Escape")closeCreatureDetails();}
+function closeCreatureDetails(){
+ const modal=document.getElementById("creatureDetailModal");
+ if(modal)modal.hidden=true;
+ document.removeEventListener("keydown",handleCreatureModalEscape);
+}
 function renderCollection(){
  let html="";
  for(const c of creatures){
   if(!data.owned[c.name])continue;
-  html+=`<div class="creature-card ${rarityClass(c.rarity)}">
-   <span class="count">×${data.owned[c.name]}</span>
+  html+=`<div class="creature-card ${rarityClass(c.rarity)}" role="button" tabindex="0" aria-label="Voir la carte ${c.name} et sa probabilité d'obtention" onclick="showCreatureDetails('${c.name}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showCreatureDetails('${c.name}')}">
+   <div class="card-topline"><span>GEN LEGENDS</span><span class="count">×${data.owned[c.name]}</span></div>
    <div class="emoji">${creatureArt(c)}</div>
    <strong>${c.name}</strong>
    <small>${c.rarity}</small>
-   <p class="hint">${c.description}</p>
+   <span class="card-tap">CLIQUE POUR LES DÉTAILS</span>
   </div>`;
  }
  document.getElementById("collection").innerHTML=html||'<p class="hint">Ton bestiaire est encore vide. Fais ta première invocation !</p>';
