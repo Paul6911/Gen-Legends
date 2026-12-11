@@ -686,6 +686,26 @@ img,svg,video{max-width:100%}
 .monster-fallback-3d b{position:absolute;z-index:2;right:31%;top:43%;width:11%;height:13%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,#bdfaff 20%,#122039 68%);box-shadow:0 0 8px #fff}
 .monster-fallback-3d span{position:absolute;right:4%;top:35%;width:32%;height:42%;border-radius:20% 80% 10% 80%;background:linear-gradient(135deg,#fff,var(--monster-color) 36%,#15182b 85%);transform:rotate(25deg);box-shadow:inset -6px -6px 9px #0009}
 
+
+/* ===== RENDU DE SECOURS : MONSTRES EN RELIEF SANS WEBGL ===== */
+.monster-fallback-3d{position:relative;display:block;width:94%;height:94%;min-height:110px;max-height:100%;margin:auto;isolation:isolate;filter:drop-shadow(0 10px 8px #000b);transform:rotateY(var(--monster-turn)) perspective(500px) rotateX(-3deg)}
+.monster-fallback-3d .mf-body{position:absolute;z-index:3;left:25%;top:24%;width:52%;height:65%;border-radius:46% 48% 42% 42%;background:radial-gradient(ellipse at 30% 20%,#fff 0%,color-mix(in srgb,var(--monster-color) 70%,white) 13%,var(--monster-color) 42%,color-mix(in srgb,var(--monster-color) 55%,#202039) 72%,#10101b 100%);box-shadow:inset -13px -15px 20px #0009,inset 8px 8px 13px #fff9,0 0 18px color-mix(in srgb,var(--monster-color) 65%,transparent);border:2px solid color-mix(in srgb,var(--monster-color) 50%,#fff)}
+.monster-fallback-3d .mf-belly{position:absolute;left:23%;bottom:4%;width:55%;height:48%;border-radius:50%;background:radial-gradient(ellipse at 35% 20%,#fff9,var(--monster-accent) 42%,color-mix(in srgb,var(--monster-accent) 25%,#252238));box-shadow:inset -5px -5px 8px #0007}
+.monster-fallback-3d .mf-eye{position:absolute;z-index:4;top:28%;width:17%;height:18%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,#bdfaff 18%,#17638a 48%,#080d1a 72%);border:2px solid #fff9;box-shadow:0 0 9px #8df5ff}
+.monster-fallback-3d .mf-eye-left{left:21%}.monster-fallback-3d .mf-eye-right{right:21%}
+.monster-fallback-3d .mf-mouth{position:absolute;z-index:4;left:39%;top:53%;width:23%;height:9%;border-bottom:4px solid #28101a;border-radius:50%}
+.monster-fallback-3d .mf-gem{position:absolute;z-index:4;left:43%;top:8%;width:16%;height:17%;transform:rotate(45deg);border-radius:4px;background:linear-gradient(135deg,#fff,var(--monster-accent) 40%,#3a285e);box-shadow:0 0 10px var(--monster-accent),inset -3px -3px 4px #0008}
+.monster-fallback-3d .mf-wing{position:absolute;z-index:1;top:32%;width:42%;height:47%;background:linear-gradient(145deg,#fff,var(--monster-accent) 24%,var(--monster-color) 55%,#16182c 90%);border:2px solid #ffffff99;box-shadow:inset -8px -8px 10px #0008,0 0 12px color-mix(in srgb,var(--monster-color) 55%,transparent)}
+.monster-fallback-3d .mf-wing-left{left:0;clip-path:polygon(100% 20%,55% 0,0 12%,20% 48%,0 86%,75% 100%);transform:rotate(-12deg)}
+.monster-fallback-3d .mf-wing-right{right:0;clip-path:polygon(0 20%,45% 0,100% 12%,80% 48%,100% 86%,25% 100%);transform:rotate(12deg)}
+.monster-fallback-3d .mf-horn{position:absolute;z-index:2;top:4%;width:15%;height:30%;background:linear-gradient(100deg,#fff,var(--monster-accent) 35%,#29213d);clip-path:polygon(50% 0,100% 100%,0 80%);filter:drop-shadow(2px 3px 2px #000)}
+.monster-fallback-3d .mf-horn-left{left:28%;transform:rotate(-18deg)}.monster-fallback-3d .mf-horn-right{right:28%;transform:rotate(18deg)}
+.monster-fallback-3d .mf-tail{position:absolute;z-index:2;right:2%;bottom:0;width:38%;height:24%;border-radius:0 80% 80% 80%;background:linear-gradient(145deg,#fff,var(--monster-color) 35%,#17172a 90%);transform:rotate(-24deg);box-shadow:inset -6px -5px 8px #0009}
+.monster-fallback-3d .mf-claw{position:absolute;z-index:4;bottom:2%;width:18%;height:20%;background:linear-gradient(130deg,#fff,var(--monster-accent) 45%,#202038);clip-path:polygon(50% 0,100% 100%,0 75%)}
+.monster-fallback-3d .mf-claw-left{left:26%;transform:rotate(-20deg)}.monster-fallback-3d .mf-claw-right{right:26%;transform:rotate(20deg)}
+.tc-artbox .monster-fallback-3d{width:98%;height:98%;min-height:105px}
+.detail-card-preview .tc-artbox .monster-fallback-3d{height:180px}
+
 </style>
 </head>
 
@@ -1278,13 +1298,16 @@ function loadMonster3DEngine(){
   .then(THREE3D=>{window.THREE=THREE3D;monster3DLoading=false;setupMonster3D();})
   .catch(error=>{monster3DLoading=false;showMonster3DFallback();});
 }
+function renderMonsterFallback(el){
+ const seed=Number(el.dataset.monsterSeed)||1;
+ const colors=["#54d6ee","#a978ff","#ff9f45","#ff6db6","#75dc8b","#f6d86c","#ff6b54","#7c9cff"];
+ const color=colors[seed%colors.length],accent=colors[(seed>>>3)%colors.length];
+ const eyes=seed%3===0?3:2;
+ el.innerHTML='<div class="monster-fallback-3d" style="--monster-color:'+color+';--monster-accent:'+accent+';--monster-turn:'+((seed%17)-8)+'deg"><div class="mf-wing mf-wing-left"></div><div class="mf-wing mf-wing-right"></div><div class="mf-horn mf-horn-left"></div><div class="mf-horn mf-horn-right"></div><div class="mf-body"><div class="mf-belly"></div><div class="mf-eye mf-eye-left"></div><div class="mf-eye mf-eye-right"></div><div class="mf-mouth"></div><div class="mf-gem"></div></div><div class="mf-tail"></div><div class="mf-claw mf-claw-left"></div><div class="mf-claw mf-claw-right"></div></div>';
+ el.dataset.rendered="fallback";
+}
 function showMonster3DFallback(){
- document.querySelectorAll(".creature-3d").forEach(el=>{
-  const seed=Number(el.dataset.monsterSeed)||1;
-  const colors=["#54d6ee","#a978ff","#ff9f45","#ff6db6","#75dc8b","#f6d86c"];
-  const color=colors[seed%colors.length];
-  el.innerHTML='<div class="monster-fallback-3d" style="--monster-color:'+color+'"><i></i><b></b><span></span></div>';
- });
+ document.querySelectorAll(".creature-3d").forEach(renderMonsterFallback);
 }
 function setupMonster3D(){
  if(monster3DReady)return;monster3DReady=true;
@@ -1362,7 +1385,7 @@ function setupMonster3D(){
   group.rotation.x=-.06;
   scene.updateMatrixWorld(true);renderer.render(scene,camera);
   el._monsterRenderer=renderer;el._monsterScene=scene;el._monsterCamera=camera;
-  }catch(error){el.innerHTML='<span class="monster-loading">🐲</span>';el.dataset.rendered="fallback";}
+  }catch(error){renderMonsterFallback(el);}
  }
  const scan=()=>document.querySelectorAll(".creature-3d:not([data-rendered='1'])").forEach(el=>buildMonster(el));
  if("IntersectionObserver" in window){
