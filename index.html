@@ -677,6 +677,15 @@ img,svg,video{max-width:100%}
 .result-card .creature-3d{width:100%;height:145px}
 .fighter .creature-3d,.team-slot .creature-3d{height:100px;width:100%}
 
+
+/* Repli visuel en volume si WebGL ou le CDN est indisponible */
+.monster-fallback-3d{position:relative;width:76%;height:88%;min-height:84px;display:block;filter:drop-shadow(0 12px 8px #0009);transform:rotateY(-12deg)}
+.monster-fallback-3d:before{content:"";position:absolute;width:72%;height:70%;left:14%;top:19%;border-radius:48% 48% 42% 42%;background:radial-gradient(ellipse at 32% 24%,#fff 0%,color-mix(in srgb,var(--monster-color) 75%,white) 12%,var(--monster-color) 48%,color-mix(in srgb,var(--monster-color) 30%,#10152c) 82%,#090d18 100%);box-shadow:inset -13px -13px 20px #0008,inset 8px 8px 16px #fff8,0 0 24px color-mix(in srgb,var(--monster-color) 45%,transparent)}
+.monster-fallback-3d:after{content:"";position:absolute;left:8%;top:5%;width:32%;height:44%;border-radius:90% 10% 70% 20%;background:linear-gradient(145deg,#fff,var(--monster-color) 35%,#14162a);transform:rotate(-25deg);box-shadow:inset -5px -5px 8px #0008}
+.monster-fallback-3d i{position:absolute;z-index:2;left:31%;top:43%;width:11%;height:13%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,#bdfaff 20%,#122039 68%);box-shadow:0 0 8px #fff}
+.monster-fallback-3d b{position:absolute;z-index:2;right:31%;top:43%;width:11%;height:13%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,#bdfaff 20%,#122039 68%);box-shadow:0 0 8px #fff}
+.monster-fallback-3d span{position:absolute;right:4%;top:35%;width:32%;height:42%;border-radius:20% 80% 10% 80%;background:linear-gradient(135deg,#fff,var(--monster-color) 36%,#15182b 85%);transform:rotate(25deg);box-shadow:inset -6px -6px 9px #0009}
+
 </style>
 </head>
 
@@ -1265,11 +1274,17 @@ function loadMonster3DEngine(){
  if(window.THREE){setupMonster3D();return;}
  if(monster3DLoading)return;
  monster3DLoading=true;
- const script=document.createElement("script");
- script.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js";
- script.onload=()=>{monster3DLoading=false;if(window.THREE){setupMonster3D();}else{document.querySelectorAll(".creature-3d").forEach(el=>{el.innerHTML='<span class="monster-loading">🐉</span>';});}};
- script.onerror=()=>{monster3DLoading=false;document.querySelectorAll(".creature-3d").forEach(el=>{el.innerHTML='<span class="monster-loading">🐉</span>';});};
- document.head.appendChild(script);
+ import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js")
+  .then(THREE3D=>{window.THREE=THREE3D;monster3DLoading=false;setupMonster3D();})
+  .catch(error=>{monster3DLoading=false;showMonster3DFallback();});
+}
+function showMonster3DFallback(){
+ document.querySelectorAll(".creature-3d").forEach(el=>{
+  const seed=Number(el.dataset.monsterSeed)||1;
+  const colors=["#54d6ee","#a978ff","#ff9f45","#ff6db6","#75dc8b","#f6d86c"];
+  const color=colors[seed%colors.length];
+  el.innerHTML='<div class="monster-fallback-3d" style="--monster-color:'+color+'"><i></i><b></b><span></span></div>';
+ });
 }
 function setupMonster3D(){
  if(monster3DReady)return;monster3DReady=true;
