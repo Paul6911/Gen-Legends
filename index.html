@@ -620,6 +620,52 @@ img,svg,video{max-width:100%}
 .creature-detail .detail-description{font-size:12px;line-height:1.7;color:#b8c3bd}
 @media(max-width:560px){.creature-card{min-height:200px}.creature-card .emoji{height:100px;min-height:100px}}
 
+
+/* ===== CARTES MONSTRES COLLECTION : CADRE TCG ILLUSTRÉ ===== */
+#collection{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px;align-items:start}
+#collection .creature-card{
+ --rarity:#b8b8c8;display:block;position:relative;min-height:0;aspect-ratio:0.70;
+ padding:7px;border:2px solid var(--rarity);border-radius:13px;
+ background:linear-gradient(145deg,color-mix(in srgb,var(--rarity) 32%,#241b17),#17130f 42%,#080d12);
+ box-shadow:0 7px 18px #0009,inset 0 0 0 2px #f4d8a044,inset 0 0 22px color-mix(in srgb,var(--rarity) 16%,transparent);
+ cursor:pointer;text-align:left;overflow:hidden;
+}
+#collection .creature-card:before{inset:4px;border:1px solid #f5dfb477;border-radius:8px;z-index:0}
+#collection .creature-card:after{display:none}
+#collection .creature-card:hover{transform:translateY(-5px) rotate(-.4deg);box-shadow:0 14px 28px #000b,0 0 20px color-mix(in srgb,var(--rarity) 30%,transparent)}
+#collection .tc-frame{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;padding:5px;border:1px solid color-mix(in srgb,var(--rarity) 65%,#f2d6a0);border-radius:6px;background:linear-gradient(160deg,#d5b68a 0%,#8d684b 5%,#d0b18a 10%,#b28b60 100%);color:#24190f;box-shadow:inset 0 0 0 1px #fff8}
+#collection .tc-namebar{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 6px;min-height:25px;border:1px solid #684b2d;background:linear-gradient(#f4e3bf,#b98e5d);box-shadow:inset 0 1px #fff9}
+#collection .tc-namebar strong{font:900 clamp(9px,1.1vw,12px) Georgia,serif;color:#24180f;letter-spacing:.1px;line-height:1.15;overflow-wrap:anywhere;text-align:left;margin:0}
+#collection .tc-symbol{font-size:13px;flex-shrink:0}
+#collection .tc-stars{height:17px;text-align:right;padding:0 5px;color:#d34b16;text-shadow:0 1px #ffdc72,0 0 4px #f9a32d;font-size:12px;letter-spacing:1px;white-space:nowrap;overflow:hidden}
+#collection .tc-artbox{position:relative;height:48%;min-height:105px;max-height:180px;margin:0 5px 5px;display:grid;place-items:center;overflow:hidden;border:4px ridge color-mix(in srgb,var(--rarity) 58%,#b7a17c);background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--rarity) 55%,#42314c),#171b27 66%,#090d15);box-shadow:inset 0 0 20px #000b}
+#collection .tc-art-glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,color-mix(in srgb,var(--rarity) 32%,transparent),transparent 65%)}
+#collection .tc-artbox .creature-art{position:relative;z-index:1;width:100%;height:100%;max-width:100%;filter:drop-shadow(0 5px 5px #000d) drop-shadow(0 0 8px color-mix(in srgb,var(--rarity) 45%,transparent));transform:scale(1.13)}
+#collection .tc-art-caption{position:absolute;right:4px;bottom:3px;z-index:2;color:#fff9;font:700 7px Georgia,serif;letter-spacing:1px;text-shadow:0 1px 3px #000}
+#collection .tc-type-line{display:flex;justify-content:space-between;gap:4px;padding:3px 5px;border-top:1px solid #745638;border-bottom:1px solid #745638;color:#291c12;font:900 8px Georgia,serif}
+#collection .tc-type-line span{font-size:7px}
+#collection .tc-description{flex:1;min-height:28px;margin:4px 3px;padding:4px;background:#f0dfc2;color:#2c2118;font:10px/1.25 Georgia,serif;text-align:left;overflow:hidden}
+#collection .tc-stats{display:flex;justify-content:flex-end;gap:15px;padding:4px 6px;border-top:2px solid #6f4d2c;color:#24180f;font:900 10px Georgia,serif}
+#collection .tc-stats b{font-size:12px}
+#collection .tc-footer{display:flex;justify-content:space-between;padding:3px 4px 0;border-top:1px solid #8a6746;color:#4b3521;font:700 6px Georgia,serif;letter-spacing:.7px}
+#collection .creature-card.common{--rarity:#c5c8ce}#collection .creature-card.uncommon{--rarity:#78c878}#collection .creature-card.rare{--rarity:#65cafa}#collection .creature-card.epic{--rarity:#b58aff}#collection .creature-card.legendary{--rarity:#ffd36d}#collection .creature-card.mythic{--rarity:#ff79c7}#collection .creature-card.divine{--rarity:#fff0a0}#collection .creature-card.secret{--rarity:#ff646b}
+#collection .creature-card .card-tap{display:block;position:relative;z-index:2;margin:5px 1px 0;padding:4px 0 0;text-align:center;color:#e3e9ee;font-size:7px;letter-spacing:.8px;font-weight:900}
+.creature-detail{width:min(100%,470px);padding:20px}
+.detail-card-preview{width:min(100%,260px);margin:10px auto 16px}
+.detail-card-preview .tc-frame{aspect-ratio:.70;display:flex;flex-direction:column;padding:6px;border:2px solid var(--rarity);border-radius:12px;background:linear-gradient(145deg,#d6b98e,#8c6546 45%,#c6a477);color:#24190f;box-shadow:0 10px 28px #0009,0 0 24px color-mix(in srgb,var(--rarity) 35%,transparent)}
+.detail-card-preview .tc-namebar{display:flex;justify-content:space-between;align-items:center;padding:5px 7px;background:linear-gradient(#f4e3bf,#b98e5d);border:1px solid #684b2d}
+.detail-card-preview .tc-namebar strong{font:900 13px Georgia,serif;color:#24180f;margin:0}
+.detail-card-preview .tc-stars{text-align:right;height:20px;color:#d34b16;text-shadow:0 1px #ffdc72;font-size:14px;letter-spacing:1px;overflow:hidden}
+.detail-card-preview .tc-artbox{position:relative;height:185px;display:grid;place-items:center;overflow:hidden;margin:0 5px 6px;border:4px ridge var(--rarity);background:radial-gradient(ellipse,#4a3655,#101622 70%)}
+.detail-card-preview .tc-art-glow{position:absolute;inset:0;background:radial-gradient(circle,color-mix(in srgb,var(--rarity) 35%,transparent),transparent 68%)}
+.detail-card-preview .tc-artbox .creature-art{position:relative;width:100%;height:100%;max-width:100%;filter:drop-shadow(0 5px 6px #000)}
+.detail-card-preview .tc-art-caption{position:absolute;right:5px;bottom:4px;color:#fff9;font-size:7px}
+.detail-card-preview .tc-type-line,.detail-card-preview .tc-stats,.detail-card-preview .tc-footer{display:flex;justify-content:space-between;padding:4px 6px;color:#24190f;font:900 9px Georgia,serif;border-block:1px solid #795b3b}
+.detail-card-preview .tc-description{min-height:45px;margin:5px 2px;padding:5px;background:#f0dfc2;color:#2c2118;font:11px/1.3 Georgia,serif}
+.detail-card-preview .tc-stats b{font-size:12px}
+.detail-card-preview .tc-footer{font-size:7px;letter-spacing:.7px}
+@media(max-width:480px){#collection{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#collection .creature-card{padding:5px}#collection .tc-artbox{min-height:90px}#collection .tc-description{font-size:9px}}
+
 </style>
 </head>
 
@@ -1347,10 +1393,8 @@ function showCreatureDetails(name){
  if(!modal){modal=document.createElement("div");modal.id="creatureDetailModal";modal.hidden=true;modal.setAttribute("role","presentation");document.body.appendChild(modal);}
  modal.innerHTML=`<section class="creature-detail ${rarityClass(creature.rarity)}" role="dialog" aria-modal="true" aria-labelledby="creatureDetailTitle">
   <button class="detail-close" type="button" aria-label="Fermer" onclick="closeCreatureDetails()">✕</button>
-  <div class="detail-rarity">${creature.rarity}</div>
-  <div class="detail-art">${creatureArt(creature)}</div>
+  <div class="detail-card-preview">${tradingCardMarkup(creature,data.owned[creature.name]||0)}</div>
   <h2 id="creatureDetailTitle">${creature.name}</h2>
-  <p class="detail-description">${creature.description}</p>
   <div class="detail-odds"><strong>1/${denominator.toLocaleString("fr-FR")}</strong><span>CHANCE D'OBTENTION · ${percent}</span></div>
   <p class="detail-description">En invoquant dans le ${worlds[creature.world].name}. Probabilité calculée avec tes bonus de chance actuels. Chaque créature de cette rareté a la même probabilité dans ce royaume.</p>
  </section>`;
@@ -1364,16 +1408,28 @@ function closeCreatureDetails(){
  if(modal)modal.hidden=true;
  document.removeEventListener("keydown",handleCreatureModalEscape);
 }
+function tradingCardMarkup(c,count=0){
+ const rarity=(c.rarity||"Common").toLowerCase();
+ const stars={common:1,uncommon:2,rare:3,epic:4,legendary:5,mythic:6,divine:7,secret:8}[rarity]||1;
+ const stats=rarityStats[c.rarity]||rarityStats.Common;
+ const world=worlds[c.world]||worlds[0];
+ return `<div class="tc-frame">
+  <div class="tc-namebar"><strong>${c.name}</strong><span class="tc-symbol">${world.emoji}</span></div>
+  <div class="tc-stars" aria-label="${stars} étoiles">${"★".repeat(stars)}</div>
+  <div class="tc-artbox"><div class="tc-art-glow"></div>${creatureArt(c)}<span class="tc-art-caption">${world.name.toUpperCase()}</span></div>
+  <div class="tc-type-line"><b>MONSTRE · ${c.rarity.toUpperCase()}</b><span>${count>0?"×"+count:"GEN LEGENDS"}</span></div>
+  <p class="tc-description">${c.description}</p>
+  <div class="tc-stats"><span>ATK <b>${stats.attack}</b></span><span>DEF <b>${stats.defense}</b></span></div>
+  <div class="tc-footer"><span>GEN LEGENDS</span><span>CARTE À COLLECTIONNER</span></div>
+ </div>`;
+}
 function renderCollection(){
  let html="";
  for(const c of creatures){
   if(!data.owned[c.name])continue;
   html+=`<div class="creature-card ${rarityClass(c.rarity)}" role="button" tabindex="0" aria-label="Voir la carte ${c.name} et sa probabilité d'obtention" onclick="showCreatureDetails('${c.name}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showCreatureDetails('${c.name}')}">
-   <div class="card-topline"><span>GEN LEGENDS</span><span class="count">×${data.owned[c.name]}</span></div>
-   <div class="emoji">${creatureArt(c)}</div>
-   <strong>${c.name}</strong>
-   <small>${c.rarity}</small>
-   <span class="card-tap">CLIQUE POUR LES DÉTAILS</span>
+   ${tradingCardMarkup(c,data.owned[c.name])}
+   <span class="card-tap">TOUCHER POUR VOIR LA PROBABILITÉ</span>
   </div>`;
  }
  document.getElementById("collection").innerHTML=html||'<p class="hint">Ton bestiaire est encore vide. Fais ta première invocation !</p>';
