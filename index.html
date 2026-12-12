@@ -763,6 +763,13 @@ img,svg,video{max-width:100%}
   filter:drop-shadow(0 8px 7px #000d) drop-shadow(0 0 12px color-mix(in srgb,var(--rarity) 45%,transparent));
   transform:scale(1.12);
 }
+#collection .tc-reference-art,.detail-card-preview .tc-reference-art{
+  position:absolute;inset:0;z-index:1;overflow:hidden;border-radius:4px;background:#101a2b;
+}
+#collection .tc-reference-art img,.detail-card-preview .tc-reference-art img{
+  display:block;width:100%;height:100%;object-fit:cover;object-position:50% 39%;
+  transform:scale(1.18);filter:saturate(1.08) contrast(1.04);
+}
 #collection .tc-art-caption{z-index:2;color:#fff;font:800 7px Georgia,serif;text-shadow:0 1px 4px #000;letter-spacing:1px}
 #collection .tc-type-line,.detail-card-preview .tc-type-line{
   display:flex;justify-content:space-between;gap:5px;padding:4px 6px;
@@ -1642,6 +1649,19 @@ function closeCreatureDetails(){
  if(modal)modal.hidden=true;
  document.removeEventListener("keydown",handleCreatureModalEscape);
 }
+function tradingCardArt(c){
+ const rarity=(c.rarity||"Common").toLowerCase();
+ let seed=0;for(let i=0;i<(c.name||"").length;i++)seed=(seed*31+c.name.charCodeAt(i))>>>0;
+ const artwork={
+  common:seed%2===0?"assets/cartes/image.jpg":"assets/cartes/image%20(1).jpg",
+  uncommon:"assets/cartes/carte-de-monstre-style-3.jpg",
+  rare:"assets/cartes/carte-de-monstre-style-4.jpg",
+  epic:"assets/cartes/carte-de-monstre-style-5.jpg",
+  legendary:"assets/cartes/carte-de-monstre-style-6.jpg"
+ }[rarity];
+ if(!artwork)return creatureArt(c);
+ return '<div class="tc-reference-art"><img src="'+artwork+'" alt="Illustration de créature '+c.name+'" loading="lazy"></div>';
+}
 function tradingCardMarkup(c,count=0){
  const rarity=(c.rarity||"Common").toLowerCase();
  const stars={common:1,uncommon:2,rare:3,epic:4,legendary:5,mythic:6,divine:7,secret:8}[rarity]||1;
@@ -1650,7 +1670,7 @@ function tradingCardMarkup(c,count=0){
  return `<div class="tc-frame tc-${rarity}">
   <div class="tc-namebar"><strong>${c.name}</strong><span class="tc-symbol">${world.emoji}</span></div>
   <div class="tc-stars" aria-label="${stars} étoiles">${"★".repeat(stars)}</div>
-  <div class="tc-artbox"><div class="tc-art-glow"></div>${creatureArt(c)}<span class="tc-art-caption">${world.name.toUpperCase()}</span></div>
+  <div class="tc-artbox"><div class="tc-art-glow"></div>${tradingCardArt(c)}<span class="tc-art-caption">${world.name.toUpperCase()}</span></div>
   <div class="tc-type-line"><b>MONSTRE · ${c.rarity.toUpperCase()}</b><span>${count>0?"×"+count:"GEN LEGENDS"}</span></div>
   <p class="tc-description">${c.description}</p>
   <div class="tc-stats"><span>ATK <b>${stats.attack}</b></span><span>DEF <b>${stats.defense}</b></span></div>
