@@ -818,6 +818,19 @@ img,svg,video{max-width:100%}
  #collection .tc-description{font-size:9px}
 }
 
+/* Cartes fournies : afficher le fichier original en entier, sans cadre ajouté par le jeu. */
+#collection .creature-card{
+  padding:0!important;aspect-ratio:0.68!important;min-height:0!important;
+  height:auto!important;overflow:hidden!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+#collection .creature-card:before,#collection .creature-card:after{display:none!important;content:none!important}
+#collection .creature-card:hover{transform:translateY(-3px)!important;box-shadow:none!important}
+#collection .tc-full-card{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:transparent}
+#collection .tc-full-card img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;filter:none;transform:none}
+#collection .card-tap{display:none!important}
+.detail-card-preview .tc-full-card{width:100%;height:100%;margin:0;padding:0;overflow:hidden}
+.detail-card-preview .tc-full-card img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;border:0;border-radius:0;box-shadow:none;filter:none;transform:none}
 </style>
 </head>
 
@@ -1663,24 +1676,12 @@ function tradingCardArt(c){
   divine:["assets/cartes/pok%C3%A9mon-style-trading-card-vertical-5.jpg"]
  };
  const choices=variants[rarity];
- if(!choices)return creatureArt(c);
- const artwork=choices[seed%choices.length];
- return '<div class="tc-reference-art"><img src="'+artwork+'" alt="Illustration de créature '+c.name+'" loading="lazy"></div>';
+ if(!choices)return "assets/cartes/image.jpg";
+ return choices[seed%choices.length];
 }
 function tradingCardMarkup(c,count=0){
- const rarity=(c.rarity||"Common").toLowerCase();
- const stars={common:1,uncommon:2,rare:3,epic:4,legendary:5,mythic:6,divine:7,secret:8}[rarity]||1;
- const stats=rarityStats[c.rarity]||rarityStats.Common;
- const world=worlds[c.world]||worlds[0];
- return `<div class="tc-frame tc-${rarity}">
-  <div class="tc-namebar"><strong>${c.name}</strong><span class="tc-symbol">${world.emoji}</span></div>
-  <div class="tc-stars" aria-label="${stars} étoiles">${"★".repeat(stars)}</div>
-  <div class="tc-artbox"><div class="tc-art-glow"></div>${tradingCardArt(c)}<span class="tc-art-caption">${world.name.toUpperCase()}</span></div>
-  <div class="tc-type-line"><b>MONSTRE · ${c.rarity.toUpperCase()}</b><span>${count>0?"×"+count:"GEN LEGENDS"}</span></div>
-  <p class="tc-description">${c.description}</p>
-  <div class="tc-stats"><span>ATK <b>${stats.attack}</b></span><span>DEF <b>${stats.defense}</b></span></div>
-  <div class="tc-footer"><span>GEN LEGENDS</span><span>CARTE À COLLECTIONNER</span></div>
- </div>`;
+ const src=tradingCardArt(c);
+ return '<div class="tc-full-card"><img src="'+src+'" alt="Carte complète de '+c.name+'" loading="lazy"></div>';
 }
 function renderCollection(){
  let html="";
