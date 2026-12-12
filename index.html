@@ -706,6 +706,111 @@ img,svg,video{max-width:100%}
 .tc-artbox .monster-fallback-3d{width:98%;height:98%;min-height:105px}
 .detail-card-preview .tc-artbox .monster-fallback-3d{height:180px}
 
+
+/* ===== CARTES GEN LEGENDS — STYLE PREMIUM INSPIRE DES REFERENCES ===== */
+#collection{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:18px}
+#collection .creature-card{
+  aspect-ratio:auto;min-height:0;padding:7px;overflow:visible;
+  border:1px solid color-mix(in srgb,var(--rarity) 75%,#fff);
+  border-radius:15px;
+  background:linear-gradient(145deg,#182232,#080d16);
+  box-shadow:0 10px 26px #0008,0 0 16px color-mix(in srgb,var(--rarity) 18%,transparent);
+}
+#collection .creature-card:before{inset:3px;border:1px solid color-mix(in srgb,var(--rarity) 55%,transparent);border-radius:11px}
+#collection .creature-card:after{display:none}
+#collection .tc-frame,.detail-card-preview .tc-frame{
+  --tc-light:#f2f4f7;--tc-mid:#aeb8c5;--tc-dark:#596574;--tc-ink:#17202c;
+  position:relative;z-index:1;width:100%;height:auto;min-height:0;aspect-ratio:.70;
+  display:flex;flex-direction:column;gap:4px;padding:7px;
+  border:3px ridge var(--rarity);border-radius:12px;
+  color:var(--tc-ink);
+  background:linear-gradient(145deg,var(--tc-light),var(--tc-mid) 48%,var(--tc-dark));
+  box-shadow:inset 0 0 0 2px #ffffffa8,inset 0 0 24px color-mix(in srgb,var(--rarity) 24%,transparent),0 8px 18px #0008;
+}
+#collection .tc-frame:before,.detail-card-preview .tc-frame:before{
+  content:"";position:absolute;inset:4px;border:1px solid #ffffff9c;border-radius:7px;pointer-events:none;
+}
+#collection .tc-namebar,.detail-card-preview .tc-namebar{
+  position:relative;z-index:1;min-height:30px;padding:5px 7px;
+  border:1px solid color-mix(in srgb,var(--rarity) 70%,#303b4b);
+  border-radius:6px;background:linear-gradient(180deg,#ffffffed,#dce3e9d9);
+  box-shadow:inset 0 1px #fff;
+}
+#collection .tc-namebar strong,.detail-card-preview .tc-namebar strong{
+  color:#121923;font:900 clamp(11px,1.15vw,15px) Georgia,serif;letter-spacing:.1px;
+}
+#collection .tc-symbol{font-size:17px}
+#collection .tc-stars,.detail-card-preview .tc-stars{
+  height:17px;text-align:right;padding:0 5px;color:var(--rarity);
+  text-shadow:0 1px 2px #1119,0 0 7px var(--rarity);font-size:13px;
+}
+#collection .tc-artbox,.detail-card-preview .tc-artbox{
+  position:relative;flex:1 1 48%;height:auto;min-height:145px;max-height:none;
+  margin:0 2px 3px;display:grid;place-items:center;overflow:hidden;
+  border:4px ridge color-mix(in srgb,var(--rarity) 75%,#dce5ef);
+  border-radius:8px;
+  background:
+    radial-gradient(ellipse at 50% 32%,color-mix(in srgb,var(--rarity) 42%,#eaf6ff),transparent 58%),
+    linear-gradient(160deg,color-mix(in srgb,var(--rarity) 48%,#24364d),#101a2b 75%);
+  box-shadow:inset 0 0 24px #0009,0 2px 6px #0005;
+}
+#collection .tc-art-glow,.detail-card-preview .tc-art-glow{
+  position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 58%,color-mix(in srgb,var(--rarity) 42%,transparent),transparent 68%);
+}
+#collection .tc-artbox .creature-art,.detail-card-preview .tc-artbox .creature-art{
+  position:relative;z-index:1;width:100%;height:100%;max-width:100%;
+  filter:drop-shadow(0 8px 7px #000d) drop-shadow(0 0 12px color-mix(in srgb,var(--rarity) 45%,transparent));
+  transform:scale(1.12);
+}
+#collection .tc-art-caption{z-index:2;color:#fff;font:800 7px Georgia,serif;text-shadow:0 1px 4px #000;letter-spacing:1px}
+#collection .tc-type-line,.detail-card-preview .tc-type-line{
+  display:flex;justify-content:space-between;gap:5px;padding:4px 6px;
+  border-block:1px solid color-mix(in srgb,var(--rarity) 65%,#4a5664);
+  background:linear-gradient(90deg,#ffffffd9,#e0e5e9d9);color:#18202a;
+  font:900 8px Georgia,serif;
+}
+#collection .tc-description,.detail-card-preview .tc-description{
+  flex:1;min-height:34px;margin:2px;padding:6px;
+  border:1px solid #9aa5b2;border-radius:5px;
+  background:linear-gradient(#f9fbfc,#e1e7ec);color:#202936;
+  font:10px/1.3 Georgia,serif;text-align:left;overflow:hidden;
+}
+#collection .tc-stats,.detail-card-preview .tc-stats{
+  display:flex;justify-content:space-around;gap:8px;padding:5px 6px;
+  border:1px solid color-mix(in srgb,var(--rarity) 65%,#5a6572);
+  border-radius:5px;background:linear-gradient(90deg,#fff,#d5dce3);
+  color:#17202a;font:900 10px Georgia,serif;
+}
+#collection .tc-stats b{font-size:12px}
+#collection .tc-footer,.detail-card-preview .tc-footer{
+  display:flex;justify-content:space-between;padding:4px 4px 0;
+  border-top:1px solid #ffffffa0;color:#25303b;font:800 7px Georgia,serif;letter-spacing:.6px;
+}
+#collection .creature-card.common,.creature-detail.common{--rarity:#aeb8c4}
+#collection .creature-card.uncommon,.creature-detail.uncommon{--rarity:#55c878}
+#collection .creature-card.rare,.creature-detail.rare{--rarity:#45aeea}
+#collection .creature-card.epic,.creature-detail.epic{--rarity:#a879f5}
+#collection .creature-card.legendary,.creature-detail.legendary{--rarity:#e9b63f}
+#collection .creature-card.mythic,.creature-detail.mythic{--rarity:#ed65b5}
+#collection .creature-card.divine,.creature-detail.divine{--rarity:#f4df85}
+#collection .creature-card.secret,.creature-detail.secret{--rarity:#f05b62}
+#collection .creature-card.uncommon .tc-frame,.creature-detail.uncommon .tc-frame{--tc-light:#e4f8e6;--tc-mid:#9bd5a2;--tc-dark:#39794b;--tc-ink:#102b19}
+#collection .creature-card.rare .tc-frame,.creature-detail.rare .tc-frame{--tc-light:#e5f5ff;--tc-mid:#8bc9ef;--tc-dark:#27618e;--tc-ink:#10283c}
+#collection .creature-card.epic .tc-frame,.creature-detail.epic .tc-frame{--tc-light:#f1e7ff;--tc-mid:#bd9ce9;--tc-dark:#63418e;--tc-ink:#24153b}
+#collection .creature-card.legendary .tc-frame,.creature-detail.legendary .tc-frame{--tc-light:#fff3c9;--tc-mid:#e6bd63;--tc-dark:#91621d;--tc-ink:#382408}
+#collection .creature-card.mythic .tc-frame,.creature-detail.mythic .tc-frame{--tc-light:#ffe7f5;--tc-mid:#e89bc8;--tc-dark:#984c81;--tc-ink:#39132d}
+#collection .creature-card.divine .tc-frame,.creature-detail.divine .tc-frame{--tc-light:#fffde8;--tc-mid:#e9d995;--tc-dark:#a48b43;--tc-ink:#342b0c}
+#collection .creature-card.secret .tc-frame,.creature-detail.secret .tc-frame{--tc-light:#ffe5e6;--tc-mid:#d77d83;--tc-dark:#6d202d;--tc-ink:#310d13}
+#collection .creature-card .card-tap{margin:6px 1px 0;padding:3px 0 0;color:#b8c5d5;font-size:8px}
+@media(max-width:600px){
+ #collection{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #collection .creature-card{padding:5px}
+ #collection .tc-frame{padding:5px}
+ #collection .tc-artbox{min-height:120px}
+ #collection .tc-description{font-size:9px}
+}
+
 </style>
 </head>
 
@@ -1542,7 +1647,7 @@ function tradingCardMarkup(c,count=0){
  const stars={common:1,uncommon:2,rare:3,epic:4,legendary:5,mythic:6,divine:7,secret:8}[rarity]||1;
  const stats=rarityStats[c.rarity]||rarityStats.Common;
  const world=worlds[c.world]||worlds[0];
- return `<div class="tc-frame">
+ return `<div class="tc-frame tc-${rarity}">
   <div class="tc-namebar"><strong>${c.name}</strong><span class="tc-symbol">${world.emoji}</span></div>
   <div class="tc-stars" aria-label="${stars} étoiles">${"★".repeat(stars)}</div>
   <div class="tc-artbox"><div class="tc-art-glow"></div>${creatureArt(c)}<span class="tc-art-caption">${world.name.toUpperCase()}</span></div>
