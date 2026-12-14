@@ -232,6 +232,11 @@ select option{background:#292345;color:white}
 .team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .team-slot{background:#ffffff09;border:1px solid #a78bfa55;border-radius:12px;padding:10px;text-align:center}
 .team-slot .emoji{font-size:30px}
+.team-slot .team-preview-card{height:118px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:7px auto}
+.team-slot .team-preview-card .tc-full-card{height:112px;width:75px;flex:0 0 auto;overflow:hidden;border-radius:6px;border:1px solid #71849b;background:#101827;box-shadow:0 4px 12px #0008}
+.team-slot .team-preview-card .tc-full-card img{display:block;width:100%;height:100%;object-fit:contain}
+@media(max-width:560px){.team-slot .team-preview-card{height:100px}.team-slot .team-preview-card .tc-full-card{height:94px;width:63px}}
+
 .team-slot select{width:100%;font-size:11px;margin-top:8px}
 
 footer{text-align:center;color:#77718f;font-size:11px;padding:20px}
@@ -2414,8 +2419,11 @@ function renderTeamSelectors(){
 
 function updateTeamPreview(i){
  let name=document.getElementById("team"+i).value;
- let c=creatures.find(x=>x.name===name);
- document.getElementById("teamPreview"+i).innerHTML=c?creatureArt(c):"❔";
+ const c=uniqueCardCatalog.find(x=>x.name===name)||creatures.find(x=>x.name===name);
+ const preview=document.getElementById("teamPreview"+i);
+ if(!preview)return;
+ preview.classList.toggle("team-preview-card",!!c);
+ preview.innerHTML=c?tradingCardMarkup(c):"❔";
 }
 
 function saveTeam(){
