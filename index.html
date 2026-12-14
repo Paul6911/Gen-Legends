@@ -2659,7 +2659,6 @@ async function openAllFreeBoosters(){
  activeBoosterReveal={phase:'bulk-opening'};
  bulkBoosterResults=[];
  bulkBoosterOffset=0;
- const button=document.getElementById('openAllBoostersBtn');
  const message=document.getElementById('message');
  const stage=document.querySelector('.booster-stage');
  const pack=document.querySelector('.booster-pack');
@@ -2681,6 +2680,7 @@ async function openAllFreeBoosters(){
      bulkBoosterResults.push({card,duplicate});
     });
    }
+   try{localStorage.setItem('genLegends',JSON.stringify(data));}catch(storageError){console.warn('Sauvegarde locale temporairement indisponible',storageError);}
    renderBoosterStatus();
    if(message)message.textContent='Ouverture en cours : '+opened+' / '+totalBoosters+' boosters…';
    await new Promise(resolve=>setTimeout(resolve,0));
