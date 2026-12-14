@@ -952,6 +952,13 @@ img,svg,video{max-width:100%}
 .booster-card-front>small{display:block;margin-top:5px}
 @media(max-width:600px){#collection{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gl-card{padding:7px;gap:5px}.gl-card-art{min-height:95px}.gl-card-name strong{font-size:10px}.gl-card-power b{font-size:14px}.gl-card-stats b{font-size:10px}}
 
+
+/* Cadre GEN LEGENDS : on conserve intégralement le visuel original des cartes. */
+#collection .creature-card{padding:5px!important;border:2px solid var(--rarity,#8793a1)!important;border-radius:12px!important;background:linear-gradient(145deg,#17202b,#090e15)!important;box-shadow:0 0 10px color-mix(in srgb,var(--rarity,#8793a1) 24%,transparent)!important;overflow:hidden!important}
+#collection .creature-card:before{display:block!important;content:""!important;inset:4px!important;border:1px solid color-mix(in srgb,var(--rarity,#8793a1) 55%,transparent)!important;border-radius:8px!important;pointer-events:none}
+#collection .creature-card:after{display:block!important;color:var(--rarity,#8793a1)!important}
+#collection .tc-full-card{position:relative;z-index:1;width:100%;height:100%;margin:0;padding:0;overflow:hidden;border-radius:7px}
+#collection .tc-full-card img{display:block;width:100%;height:auto;object-fit:contain;border:0;border-radius:7px;box-shadow:none;filter:none;transform:none}
 </style>
 </head>
 
@@ -1815,17 +1822,7 @@ function tradingCardArt(c){
  return choices[seed%choices.length];
 }
 function tradingCardMarkup(c,count=0){
- const rarity=rarityClass(c.rarity),stats=rarityStats[c.rarity]||rarityStats.Common;
- const family=["OMBRE","GIVRE","FLAMME","CÉLESTE"][c.world]||"INCONNU";
- const power=stats.attack*stats.speed+stats.hp;
- return '<article class="gl-card '+rarity+'">'+
-  '<div class="gl-card-head"><span class="gl-card-mark">GEN / LEGENDS</span><span class="gl-card-rarity">'+String(c.rarity||"Common").toUpperCase()+'</span></div>'+
-  '<div class="gl-card-art">'+creatureArt(c)+'<span class="gl-card-world">'+family+'</span></div>'+
-  '<div class="gl-card-name"><strong>'+escapeSocialText(c.name)+'</strong><span>✦ '+String(c.rarity||"Common").toUpperCase()+'</span></div>'+
-  '<div class="gl-card-power"><small>PUISSANCE</small><b>'+power.toLocaleString("fr-FR")+'</b></div>'+
-  '<div class="gl-card-stats"><span><small>ATQ</small><b>'+stats.attack+'</b></span><span><small>DÉF</small><b>'+stats.defense+'</b></span><span><small>VIT</small><b>'+stats.speed+'</b></span></div>'+
-  '<p class="gl-card-desc">'+escapeSocialText(c.description||"Une créature mystérieuse du monde GEN LEGENDS.")+'</p>'+
-  '<div class="gl-card-foot"><span>GEN LEGENDS</span><span>'+(count>1?"×"+count:"COLLECTION")+'</span></div></article>';
+ return '<div class="tc-full-card"><img src="'+tradingCardArt(c)+'" alt="Carte '+escapeSocialText(c.name)+'" loading="lazy"></div>';
 }
 const uniqueCardCatalog=[];
 const cardByImage=new Map();
