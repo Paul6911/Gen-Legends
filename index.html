@@ -831,6 +831,22 @@ img,svg,video{max-width:100%}
 #collection .card-tap{display:none!important}
 .detail-card-preview .tc-full-card{width:100%;height:100%;margin:0;padding:0;overflow:hidden}
 .detail-card-preview .tc-full-card img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;border:0;border-radius:0;box-shadow:none;filter:none;transform:none}
+/* Boosters de cartes : les fichiers originaux restent entiers et sans cadre ajouté. */
+.booster-stage{display:grid;place-items:center;padding:22px 0 28px}
+.booster-pack{width:170px;height:230px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;background:radial-gradient(circle at 30% 20%,#fff8 0 2%,transparent 23%),linear-gradient(145deg,#8b5cf6,#253c78 48%,#101629);border:2px solid #d9c8ff;box-shadow:0 12px 35px #0008,inset 0 0 25px #fff3;transform:rotate(-4deg);position:relative;overflow:hidden}
+.booster-pack:before{content:'';position:absolute;inset:9px;border:1px solid #ffffff88;border-radius:10px}
+.booster-pack span{font-size:13px;letter-spacing:5px;font-weight:900}.booster-pack b{font-size:22px;letter-spacing:2px;text-shadow:0 3px 12px #000}.booster-pack i{font-style:normal;font-size:30px;color:#ffe9a8}.booster-pack small{font-size:10px;letter-spacing:3px;font-weight:900}
+.booster-count{display:flex;justify-content:center;align-items:center;gap:16px;margin:6px auto 16px;padding:12px 18px;max-width:320px;border:1px solid #6c5a9c;border-radius:12px;background:#17152a}
+.booster-count span{font-size:10px;letter-spacing:1.5px;color:#c9c1df;font-weight:800}.booster-count strong{font-size:24px;color:#fff}
+#openBoosterBtn{min-width:230px;padding:15px 24px;font-weight:900;letter-spacing:1.5px}#openBoosterBtn:disabled{opacity:.45;cursor:not-allowed}
+.booster-results{margin-top:24px}.booster-result-title{font-size:16px;letter-spacing:2px;margin:0 0 16px}
+.booster-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;align-items:start}
+.booster-result-card{min-width:0;text-align:center}.booster-result-card img{display:block;width:100%;height:auto;object-fit:contain;border:0;border-radius:0;box-shadow:none;filter:none}
+.booster-result-card small{display:block;margin-top:6px;font-size:9px;letter-spacing:.5px;color:#c7d4cb}
+#collection .creature-card{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+#collection .creature-card:before,#collection .creature-card:after{display:none!important;content:none!important}
+#collection .tc-full-card,#collection .tc-full-card img{display:block;width:100%;height:auto;object-fit:contain;border:0;border-radius:0;box-shadow:none;filter:none;transform:none}
+
 </style>
 </head>
 
@@ -896,27 +912,22 @@ img,svg,video{max-width:100%}
 </section>
 
 <section class="page" id="summonPage">
- <div class="panel" style="text-align:center">
-  <h2>LE PORTAIL</h2>
-  <p class="hint">Une légende attend d'être découverte...</p>
-  <div class="portal-wrap"><div class="portal" id="portal"><div class="core"><span></span></div></div></div>
-  <div class="row" style="justify-content:center">
-   <span class="badge world-badge" id="worldBadge"><span class="badge-mark"></span> ROYAUME DES OMBRES</span>
-   <span class="badge potion-badge" id="potionBadge">POTION INACTIVE</span>
-  </div>
-  <button id="summonBtn" onclick="summon()">INVOQUER</button>
-  <button class="secondary" id="autoBtn" onclick="toggleAuto()">AUTO : OFF</button>
-  <div class="timer" id="timer">Portail prêt !</div>
-  <div class="cooldown"><div class="cooldown-fill" id="cooldownFill"></div></div>
-  <div class="message" id="message">Le portail attend ton invocation.</div>
-  <div class="result" id="result"><div class="roll-display" id="rollDisplay"><div class="roll-kicker">EN ATTENTE DU TIRAGE</div><div class="roll-letters" id="rollLetters">— — — — — —</div><div class="roll-status" id="rollStatus">LE PORTAIL EST STABLE</div></div><div id="resultReveal"></div></div>
+ <div class="panel booster-panel" style="text-align:center">
+  <h2>BOOSTERS DE CARTES</h2>
+  <p class="hint">Un booster gratuit toutes les 5 minutes. Tes boosters s'accumulent même quand tu ne joues pas.</p>
+  <div class="booster-stage"><div class="booster-pack" aria-hidden="true"><span>GEN</span><b>LEGENDS</b><i>✦ ✧ ✦</i><small>5 CARTES</small></div></div>
+  <div class="booster-count"><span>BOOSTERS DISPONIBLES</span><strong id="freeBoosterCount">0</strong></div>
+  <div class="timer" id="timer">Prochain booster gratuit dans 05:00</div>
+  <button id="openBoosterBtn" onclick="openFreeBooster()" disabled>OUVRIR UN BOOSTER</button>
+  <div class="message" id="message">Chaque booster contient 5 cartes différentes.</div>
+  <div id="resultReveal" class="booster-results"></div>
  </div>
 </section>
 
 <section class="page" id="bestiaryPage">
  <div class="panel">
   <h2>BESTIAIRE</h2>
-  <p class="hint">Des milliers de créatures générées automatiquement. Chaque tirage peut révéler une nouvelle découverte.</p>
+  <p class="hint">Une collection de cartes originales : une seule carte par illustration. Les doublons sont convertis en fragments.</p>
   <div class="row" style="margin:12px 0"><span class="badge" id="dexCount">0 créature découverte</span><span class="badge">8 niveaux de rareté</span></div>
   <div class="collection" id="collection"></div>
  </div>
@@ -1216,6 +1227,11 @@ async function downloadCloudSave(){
  try{
   localStorage.setItem("genLegends_backup_before_cloud",JSON.stringify(data));
   data={...data,...row.save_data};
+  data.freeBoosterCount=Math.max(0,Math.floor(Number(data.freeBoosterCount)||0));
+  data.nextFreeBoosterAt=Number(data.nextFreeBoosterAt)||(Date.now()+300000);
+  data.owned=data.owned&&typeof data.owned==="object"?data.owned:{};
+  migrateOwnedCards();
+  accrueFreeBoosters();
   data.owned=data.owned&&typeof data.owned==="object"?data.owned:{};
   data.friends=Array.isArray(data.friends)?data.friends:[];
   data.battleTeam=Array.isArray(data.battleTeam)?data.battleTeam:[];
@@ -1352,6 +1368,8 @@ data.potion=Number(data.potion)||0;
 data.world=Number(data.world)||0;
 if(data.world<0||data.world>=worlds.length)data.world=0;
 data.totalDuplicates=Number(data.totalDuplicates)||0;
+data.freeBoosterCount=Math.max(0,Math.floor(Number(data.freeBoosterCount)||0));
+data.nextFreeBoosterAt=Number(data.nextFreeBoosterAt)||(Date.now()+300000);
 data.daily=data.daily||{date:"",rolls:0,discoveries:0,rare:0};
 data.battleTeam=Array.isArray(data.battleTeam)?data.battleTeam:[];
 data.bossWins=Array.isArray(data.bossWins)?data.bossWins:[false,false,false,false];
@@ -1555,8 +1573,7 @@ function update(){
  document.getElementById("homeCreatures").textContent=Object.keys(data.owned).filter(n=>data.owned[n]>0).length;
  document.getElementById("homeRolls").textContent=data.rolls;
  document.getElementById("homeWorld").textContent=worlds[data.world].emoji+" "+worlds[data.world].name;
- document.getElementById("worldBadge").textContent=worlds[data.world].emoji+" "+worlds[data.world].name;
- document.getElementById("potionBadge").textContent=data.potion>0?"🧪 Potion : "+data.potion+" tirages":"Potion inactive";
+ renderBoosterStatus();
  document.getElementById("shopFragments").textContent=data.fragments+" fragments";
  document.getElementById("speedStatus").textContent=data.speedUpgrade?"Amélioration possédée":"Non possédé";
  document.getElementById("fragmentStatus").textContent=data.fragmentBoost?"Amélioration possédée":"Non possédé";
@@ -1628,7 +1645,7 @@ function buyOrEquipSkin(type,id){
 /* ===== BESTIAIRE ===== */
 
 function creatureDropChance(creature){
- const pool=creatures.filter(item=>item.world===creature.world);
+ const pool=uniqueCardCatalog;
  const rarityList=Object.keys(rarityOdds);
  const luckFactor=1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0);
  const weighted=rarityList.map((rarity,index)=>({rarity,weight:rarityOdds[rarity]*Math.pow(luckFactor,index)}));
@@ -1675,24 +1692,24 @@ function tradingCardArt(c){
   secret:["assets/cartes/pok%C3%A9mon-style-trading-card-vertical-4.jpg"],
   divine:["assets/cartes/pok%C3%A9mon-style-trading-card-vertical-5.jpg"]
  };
- const choices=variants[rarity];
- if(!choices)return "assets/cartes/image.jpg";
+ const choices=variants[rarity];if(!choices)return "assets/cartes/image.jpg";
  return choices[seed%choices.length];
 }
-function tradingCardMarkup(c,count=0){
- const src=tradingCardArt(c);
- return '<div class="tc-full-card"><img src="'+src+'" alt="Carte complète de '+c.name+'" loading="lazy"></div>';
+function tradingCardMarkup(c,count=0){return '<div class="tc-full-card"><img src="'+tradingCardArt(c)+'" alt="Carte originale" loading="lazy"></div>';}
+const uniqueCardCatalog=[];
+const cardByImage=new Map();
+for(const creature of creatures){const image=tradingCardArt(creature);if(!cardByImage.has(image)){cardByImage.set(image,creature);uniqueCardCatalog.push(creature);}}
+function migrateOwnedCards(){
+ const migratedOwned={};
+ for(const creature of creatures){const count=Number(data.owned[creature.name])||0;if(!count)continue;const canonical=cardByImage.get(tradingCardArt(creature));if(canonical)migratedOwned[canonical.name]=(migratedOwned[canonical.name]||0)+count;}
+ data.owned=migratedOwned;
+ data.battleTeam=(data.battleTeam||[]).map(name=>{const old=creatures.find(item=>item.name===name);return old?(cardByImage.get(tradingCardArt(old))||old).name:name;});
 }
+migrateOwnedCards();
 function renderCollection(){
  let html="";
- for(const c of creatures){
-  if(!data.owned[c.name])continue;
-  html+=`<div class="creature-card ${rarityClass(c.rarity)}" role="button" tabindex="0" aria-label="Voir la carte ${c.name} et sa probabilité d'obtention" onclick="showCreatureDetails('${c.name}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showCreatureDetails('${c.name}')}">
-   ${tradingCardMarkup(c,data.owned[c.name])}
-   <span class="card-tap">TOUCHER POUR VOIR LA PROBABILITÉ</span>
-  </div>`;
- }
- document.getElementById("collection").innerHTML=html||'<p class="hint">Ton bestiaire est encore vide. Fais ta première invocation !</p>';
+ uniqueCardCatalog.forEach(c=>{if(!data.owned[c.name])return;html+='<div class="creature-card '+rarityClass(c.rarity)+'">'+tradingCardMarkup(c,data.owned[c.name])+'</div>';});
+ document.getElementById("collection").innerHTML=html||'<p class="hint">Ton bestiaire est encore vide. Ouvre ton premier booster !</p>';
 }
 
 /* ===== ROYAUMES ===== */
@@ -1914,190 +1931,28 @@ function addXP(amount){
 
 /* ===== INVOCATIONS ===== */
 
-function chooseCreature(){
- const pool=creatures.filter(c=>c.world===data.world);
- const rarities=Object.keys(rarityOdds);
- const luckFactor=1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0);
- const weighted=rarities.map((rarity,index)=>({rarity,weight:rarityOdds[rarity]*Math.pow(luckFactor,index)}));
- const total=weighted.reduce((sum,item)=>sum+item.weight,0);
- let roll=Math.random()*total, rarity="Common";
- for(const item of weighted){roll-=item.weight;if(roll<0){rarity=item.rarity;break;}}
- const candidates=pool.filter(c=>c.rarity===rarity);
- return candidates[Math.floor(Math.random()*candidates.length)]||pool[Math.floor(Math.random()*pool.length)];
+function accrueFreeBoosters(){
+ const now=Date.now(),interval=300000;if(!Number.isFinite(data.nextFreeBoosterAt)||data.nextFreeBoosterAt<=0)data.nextFreeBoosterAt=now+interval;if(now<data.nextFreeBoosterAt)return false;
+ const gained=Math.floor((now-data.nextFreeBoosterAt)/interval)+1;data.freeBoosterCount+=gained;data.nextFreeBoosterAt+=gained*interval;
+ try{localStorage.setItem('genLegends',JSON.stringify(data));scheduleCloudSave();}catch(error){console.warn('Sauvegarde des boosters indisponible',error);}return true;
 }
-
-function summon(){
- if(busy)return;
-
- busy=true;
- document.getElementById("summonBtn").disabled=true;
- document.getElementById("portal").classList.add("busy");
- document.getElementById("cooldownFill").style.width="0%";
- document.getElementById("timer").textContent="Préparation du tirage…";
- // Les emplacements des lettres restent permanents entre tous les tirages.
- const reveal=document.getElementById("resultReveal");
- if(reveal)reveal.innerHTML="";
-
- let chosen=chooseCreature();
- let duplicate=!!data.owned[chosen.name];
-
- data.rolls++;
- data.owned[chosen.name]=(data.owned[chosen.name]||0)+1;
-
- if(duplicate){
-  data.fragments+=Math.round(chosen.fragments*(data.fragmentBoost?1.5:1));
-  data.totalDuplicates++;
- }
-
- if(!duplicate)data.daily.discoveries++;
- data.daily.rolls++;
-
- if(["Rare","Epic","Legendary","Mythic","Divine","Secret"].includes(chosen.rarity)){
-  data.daily.rare++;
- }
-
- if(data.potion>0)data.potion--;
- if(data.luckCharges>0)data.luckCharges--;
-
- addXP(10);
-
- document.getElementById("message").textContent="Le tirage est en cours…";
- const letters=document.getElementById("rollLetters");
- const status=document.getElementById("rollStatus");
- const targetName=chosen.name.toUpperCase();
- const glyphs="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
- const characterNodes=Array.from(targetName).map(character=>{
-  const span=document.createElement("span");
-  span.className=character===" "||character==="-"?"roll-char separator":"roll-char rolling";
-  span.textContent=character===" "?" ":character==="-"?"-":glyphs[Math.floor(Math.random()*glyphs.length)];
-  letters.appendChild(span);
-  return {span,character,separator:character===" "||character==="-"};
- });
- letters.replaceChildren(...characterNodes.map(item=>item.span));
- status.textContent="DÉCRYPTAGE DU NOM…";
- if(window.rollGlyphInterval)clearInterval(window.rollGlyphInterval);
- window.rollGlyphInterval=setInterval(()=>{
-  characterNodes.forEach(item=>{
-   if(!item.separator&&item.span.classList.contains("rolling")){
-    item.span.textContent=glyphs[Math.floor(Math.random()*glyphs.length)];
-   }
-  });
- },65);
- // Sauvegarder sans lancer le rafraîchissement complet de l'interface au milieu du tirage.
- try{localStorage.setItem("genLegends",JSON.stringify(data));scheduleCloudSave();scheduleOnlineProfileSync();}catch(error){console.warn("Sauvegarde temporairement indisponible",error);}
- startCooldown(progress=>{
-  const settled=Math.min(characterNodes.length,Math.floor(progress*(characterNodes.length+1)));
-  characterNodes.forEach((item,index)=>{
-   if(item.separator){item.span.textContent=item.character===" "?" ":item.character;return;}
-   if(index<settled){
-    item.span.textContent=item.character;
-    item.span.classList.remove("rolling");
-    item.span.classList.add("locked");
-   }
-  });
- },()=>{
-  try{
-   clearInterval(window.rollGlyphInterval);
-   characterNodes.forEach(item=>{
-    item.span.textContent=item.character===" "?" ":item.character;
-    item.span.classList.remove("rolling");
-    item.span.classList.add("locked");
-   });
-   status.textContent="RARETÉ IDENTIFIÉE";
-   document.getElementById("resultReveal").innerHTML=`
-    <div class="result-card ${rarityClass(chosen.rarity)}">
-     <div class="result-rarity-label">TIRAGE CONFIRMÉ</div>
-     <div class="emoji">${creatureArt(chosen)}</div>
-     <h3>${chosen.name}</h3>
-     <p class="rarity-reveal">${chosen.rarity}</p>
-     <small>${duplicate?"DOUBLON · +"+Math.round(chosen.fragments*(data.fragmentBoost?1.5:1))+" FRAGMENTS":"NOUVELLE DÉCOUVERTE"}</small>
-     <p class="hint">${chosen.description}</p>
-    </div>`;
-   document.getElementById("message").textContent=duplicate?"Créature déjà découverte. Fragments récupérés.":"Nouvelle créature ajoutée au bestiaire.";
-   // Mettre à jour les compteurs sans interrompre l'invocation en cours.
-   try{update();}catch(renderError){console.warn("Rafraîchissement de l'interface incomplet",renderError);}
-  }finally{
-   // L'automatique ne dépend plus du succès du rendu du résultat.
-   if(autoRunning&&!autoTimeout)autoTimeout=setTimeout(()=>{autoTimeout=null;if(autoRunning&&!busy)summon();},350);
-  }
- });
+function renderBoosterStatus(){
+ const count=document.getElementById('freeBoosterCount'),timer=document.getElementById('timer'),button=document.getElementById('openBoosterBtn');if(!count||!timer||!button)return;
+ count.textContent=data.freeBoosterCount;button.disabled=data.freeBoosterCount<=0;button.textContent=data.freeBoosterCount>0?'OUVRIR UN BOOSTER ('+data.freeBoosterCount+')':'AUCUN BOOSTER DISPONIBLE';
+ if(data.freeBoosterCount>0){timer.textContent='Tes boosters gratuits sont prêts !';return;}const remaining=Math.max(0,data.nextFreeBoosterAt-Date.now());
+ timer.textContent='Prochain booster gratuit dans '+String(Math.floor(remaining/60000)).padStart(2,'0')+':'+String(Math.floor((remaining%60000)/1000)).padStart(2,'0');
 }
-
-function startCooldown(onProgress,onComplete){
- const duration=data.speedUpgrade?3000:5000;
- const startedAt=Date.now();
- let lastMessage=0;
- if(cooldownInterval!==null){clearInterval(cooldownInterval);cooldownInterval=null;}
- const fill=document.getElementById("cooldownFill");
- const timer=document.getElementById("timer");
- const button=document.getElementById("summonBtn");
- const portal=document.getElementById("portal");
- fill.style.transition="none";
- fill.style.width="0%";
- // Force le navigateur à appliquer le retour à zéro avant l'animation.
- void fill.offsetWidth;
- fill.style.transition="width .1s linear";
- portal.classList.add("busy");
-
- const finish=(failed=false)=>{
-  if(cooldownInterval!==null){clearInterval(cooldownInterval);cooldownInterval=null;}
-  fill.style.width=failed?"0%":"100%";
-  timer.textContent=failed?"Tirage interrompu — réessaie":"Tirage terminé — portail prêt !";
-  portal.classList.remove("busy");
-  // Libérer le verrou en dernier, après le rendu du résultat.
-  busy=false;
-  button.disabled=false;
-  if(autoRunning&&!autoTimeout){
-   autoTimeout=setTimeout(()=>{
-    autoTimeout=null;
-    if(autoRunning&&!busy)summon();
-   },500);
-  }
- };
-
- cooldownInterval=setInterval(()=>{
-  const elapsed=Date.now()-startedAt;
-  const progress=Math.min(1,elapsed/duration);
-  const remaining=Math.max(0,duration-elapsed);
-  fill.style.width=(progress*100)+"%";
-  timer.textContent=remaining>0?"Prochaine invocation dans "+Math.ceil(remaining/1000)+" s":"Révélation…";
-
-  try{
-   if(typeof onProgress==="function")onProgress(progress);
-  }catch(error){
-   console.error("Erreur dans l'animation des lettres",error);
-  }
-
-  const currentMessage=Math.floor(elapsed/1000);
-  if(currentMessage>lastMessage&&remaining>0){
-   lastMessage=currentMessage;
-   document.getElementById("message").textContent=messages[Math.floor(Math.random()*messages.length)];
-  }
-
-  if(progress>=1){
-   if(cooldownInterval!==null){clearInterval(cooldownInterval);cooldownInterval=null;}
-   try{
-    if(typeof onComplete==="function")onComplete();
-   }catch(error){
-    console.error("Erreur lors de la révélation de la créature",error);
-   }finally{
-    finish(false);
-   }
-  }
- },50);
+function drawFiveUniqueCards(){
+ const pool=uniqueCardCatalog.slice(),selected=[];const luckFactor=1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0);
+ while(selected.length<5&&pool.length){const weighted=pool.map(card=>({card,weight:(rarityOdds[card.rarity]||1)*Math.pow(luckFactor,Object.keys(rarityOdds).indexOf(card.rarity))}));const total=weighted.reduce((sum,item)=>sum+item.weight,0);let roll=Math.random()*total,chosen=weighted[weighted.length-1].card;for(const item of weighted){roll-=item.weight;if(roll<=0){chosen=item.card;break;}}selected.push(chosen);pool.splice(pool.indexOf(chosen),1);}return selected;
 }
-function toggleAuto(){
- autoRunning=!autoRunning;
- document.getElementById("autoBtn").textContent=autoRunning?"⏸ AUTO : ON":"▶ AUTO : OFF";
- if(autoRunning){
-  document.getElementById("message").textContent="Invocation automatique activée !";
-  if(!busy&&!autoTimeout)summon();
- }else{
-  if(autoTimeout){clearTimeout(autoTimeout);autoTimeout=null;}
-  document.getElementById("message").textContent="Invocation automatique arrêtée.";
- }
+function openFreeBooster(){
+ accrueFreeBoosters();if(data.freeBoosterCount<=0){renderBoosterStatus();return;}data.freeBoosterCount--;const cards=drawFiveUniqueCards(),results=[];
+ cards.forEach(card=>{const duplicate=!!data.owned[card.name];data.owned[card.name]=(data.owned[card.name]||0)+1;if(duplicate){const reward=Math.round(card.fragments*(data.fragmentBoost?1.5:1));data.fragments+=reward;data.totalDuplicates++;results.push({card,duplicate,reward});}else{data.daily.discoveries++;results.push({card,duplicate:false,reward:0});}if(['Rare','Epic','Legendary','Mythic','Divine','Secret'].includes(card.rarity))data.daily.rare++;});
+ data.rolls+=5;data.daily.rolls+=5;if(data.potion>0)data.potion=Math.max(0,data.potion-5);if(data.luckCharges>0)data.luckCharges=Math.max(0,data.luckCharges-5);addXP(50);
+ document.getElementById('resultReveal').innerHTML='<h3 class="booster-result-title">TON BOOSTER CONTIENT 5 CARTES</h3><div class="booster-card-grid">'+results.map(({card,duplicate,reward})=>'<div class="booster-result-card"><img src="'+tradingCardArt(card)+'" alt="Carte originale" loading="lazy"><small>'+(duplicate?'DOUBLON · +'+reward+' FRAGMENTS':'NOUVELLE CARTE')+'</small></div>').join('')+'</div>';
+ document.getElementById('message').textContent='Booster ouvert : 5 cartes ajoutées à ta collection !';save();renderBoosterStatus();
 }
-
 /* ===== BOUTIQUE ===== */
 
 function buyPotion(){
@@ -2124,7 +1979,7 @@ function buyItem(item){
 /* ===== SYSTEME DE COMBAT ===== */
 
 function getOwnedCreatures(){
- return creatures.filter(c=>(data.owned[c.name]||0)>0);
+ return uniqueCardCatalog.filter(c=>(data.owned[c.name]||0)>0);
 }
 
 function getStats(c){
@@ -2141,7 +1996,7 @@ function getStats(c){
 function renderTeamSelectors(){
  let owned=getOwnedCreatures();
  let options='<option value="">-- Choisir --</option>'+
-  owned.map(c=>`<option value="${c.name}">${c.emoji} ${c.name} (${c.rarity})</option>`).join("");
+  owned.map(c=>`<option value="${c.name}">Carte ${uniqueCardCatalog.indexOf(c)+1} · ${c.rarity}</option>`).join("");
 
  for(let i=0;i<3;i++){
   let el=document.getElementById("team"+i);
@@ -2388,10 +2243,13 @@ function winBattle(){
 /* ===== INITIALISATION ===== */
 
 resetDaily();
+accrueFreeBoosters();
 document.getElementById("pseudoInput").value=data.pseudo;
 
 update();
 renderTeamSelectors();
+renderBoosterStatus();
+setInterval(()=>{const gained=accrueFreeBoosters();renderBoosterStatus();if(gained)update();},1000);
 loadSharedProfile();
 renderMyPublicProfile();
 
