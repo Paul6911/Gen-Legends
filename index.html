@@ -2199,6 +2199,19 @@ async function redeemGiftCode(){
  const code=input.value.trim().toUpperCase();
  if(!code){status.textContent="Entre un code.";return;}
 
+ // Code spécial : offre 20 boosters gratuits (une seule utilisation par sauvegarde).
+ if(code==="GEN20BOOSTERS"){
+  if(data.redeemedCodes.includes(code)){status.textContent="Tu as déjà utilisé ce code sur cette sauvegarde.";return;}
+  data.freeBoosterCount+=20;
+  data.redeemedCodes.push(code);
+  save();
+  renderBoosterStatus();
+  status.textContent="Code activé ! 20 boosters gratuits ont été ajoutés à ton compte.";
+  input.value="";
+  if(onlineUser)await publishOnlineProfile(true);
+  return;
+ }
+
  // Code spécial : gemmes, XP et niveau au maximum.
  if(code==="GENMAX2026"){
   if(data.redeemedCodes.includes(code)){status.textContent="Tu as déjà utilisé ce code sur cette sauvegarde.";return;}
