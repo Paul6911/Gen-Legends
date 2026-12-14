@@ -2067,6 +2067,29 @@ async function redeemGiftCode(){
  const status=document.getElementById("codeStatus");
  const code=input.value.trim().toUpperCase();
  if(!code){status.textContent="Entre un code.";return;}
+
+ // Codes spéciaux de gestion de collection (une utilisation par sauvegarde).
+ const collectionCodes=["GENALLCARDS2026","GENRESETCARDS2026"];
+ if(collectionCodes.includes(code)){
+  if(data.redeemedCodes.includes(code)){status.textContent="Tu as déjà utilisé ce code sur cette sauvegarde.";return;}
+  if(code==="GENALLCARDS2026"){
+   uniqueCardCatalog.forEach(card=>{data.owned[card.name]=Math.max(1,Number(data.owned[card.name])||0);});
+   data.redeemedCodes.push(code);
+   save();
+   status.textContent="Collection complète débloquée ! Tu possèdes maintenant toutes les cartes du jeu.";
+  }else{
+   if(!window.confirm("Attention : ce code va retirer toutes les cartes de ton bestiaire et vider ton équipe. Cette action est définitive pour cette sauvegarde. Continuer ?"))return;
+   data.owned={};
+   data.battleTeam=[];
+   data.redeemedCodes.push(code);
+   save();
+   status.textContent="Collection réinitialisée : toutes tes cartes ont été retirées.";
+  }
+  input.value="";
+  if(onlineUser)await syncOnlineProfile();
+  return;
+ }
+
  const luckCodes={GENLUCKX5:5,GENLUCKDIV30:1/30};
  if(Object.prototype.hasOwnProperty.call(luckCodes,code)){
   if(data.redeemedLuckCodes.includes(code)){status.textContent="Tu as déjà utilisé ce code sur cette sauvegarde.";return;}
