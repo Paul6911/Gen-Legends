@@ -2246,7 +2246,7 @@ async function redeemGiftCode(){
   return;
  }
 
- const luckCodes={GENLUCKX5:5,GENLUCKDIV30:1/30};
+ const luckCodes={GENLUCKX5:5,GENLUCKX50:50,GENLUCKDIV30:1/30};
  if(Object.prototype.hasOwnProperty.call(luckCodes,code)){
   if(data.redeemedLuckCodes.includes(code)){status.textContent="Tu as déjà utilisé ce code sur cette sauvegarde.";return;}
   data.luckCodeMultiplier*=luckCodes[code];
