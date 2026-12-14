@@ -1130,6 +1130,15 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 .battle-log{margin-top:8px;min-height:66px;max-height:150px;overflow:auto;background:transparent;border:0;padding:5px 2px;color:#aebfd5;font-size:11px;line-height:1.9}
 @keyframes battlePulse{50%{opacity:.35}}@keyframes battleFloat{50%{transform:translateY(-7px)}}
 @media(max-width:520px){.battle-stage{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:5px;padding:16px 0 12px}.battle-unit{padding:12px 6px 10px}.battle-art{height:100px}.battle-vs{font-size:14px}.battle-unit h3{font-size:12px}.battle-hp-meta{font-size:8px}.battle-statline{font-size:8px}.battle-controls{gap:6px}.battle-action{min-height:70px}.battle-action b{font-size:8px}.battle-lineup{gap:5px}.battle-member{padding:7px 3px}.battle-member strong{font-size:8px}}
+
+/* Afficher les vraies cartes dans l'interface de combat */
+.battle-art{height:clamp(150px,27vw,230px);padding:4px;overflow:visible}
+.battle-art .tc-full-card{height:100%;width:auto;max-width:100%;aspect-ratio:2/3;margin:0 auto;border-radius:9px;overflow:hidden;box-shadow:0 10px 24px #0009;border:1px solid #71849b;background:#101827}
+.battle-art .tc-full-card img{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+.battle-member-art{height:65px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.battle-member-art .tc-full-card{height:60px;width:40px;flex:0 0 auto;overflow:hidden;border-radius:4px;border:1px solid #526782;background:#101827;box-shadow:0 3px 8px #0007}
+.battle-member-art .tc-full-card img{display:block;width:100%;height:100%;object-fit:contain}
+@media(max-width:520px){.battle-art{height:clamp(125px,35vw,165px);padding:2px}.battle-member-art{height:58px}.battle-member-art .tc-full-card{height:53px;width:35px}}
 </style>
 </head>
 
@@ -2483,8 +2492,8 @@ function renderBattle(){
 
  document.getElementById("battleWorld").textContent=worlds[battle.world].name;
  document.getElementById("battleTurn").textContent=battle.finished?"Combat terminé":"À toi de jouer";
- const playerArt=creatures.find(c=>c.name===p.name);
- document.getElementById("playerEmoji").innerHTML=playerArt?creatureArt(playerArt):p.emoji;
+ const playerArt=uniqueCardCatalog.find(c=>c.name===p.name)||creatures.find(c=>c.name===p.name);
+ document.getElementById("playerEmoji").innerHTML=playerArt?tradingCardMarkup(playerArt):p.emoji;
  document.getElementById("playerFighter").textContent=p.name;
  document.getElementById("playerRarity").textContent=String(p.rarity||"").toUpperCase();
  document.getElementById("playerHPText").textContent=Math.max(0,p.hp)+" / "+p.maxHp;
@@ -2501,8 +2510,8 @@ function renderBattle(){
  document.getElementById("battleLog").innerHTML=battle.log.slice(-6).map(x=>"• "+x).join("<br>");
  const lineup=document.getElementById("battleLineup");
  if(lineup)lineup.innerHTML=battle.team.map((member,index)=>{
-  const card=creatures.find(c=>c.name===member.name);
-  const art=card?creatureArt(card):member.emoji;
+  const card=uniqueCardCatalog.find(c=>c.name===member.name)||creatures.find(c=>c.name===member.name);
+  const art=card?tradingCardMarkup(card):member.emoji;
   const active=index===battle.active;
   return '<button type="button" class="battle-member '+(active?'active':'')+'" '+(member.hp<=0||active||battle.finished?'disabled':'')+' onclick="chooseBattleFighter('+index+')"><span class="battle-member-art">'+art+'</span><strong>'+member.name+'</strong><small>'+Math.max(0,member.hp)+' / '+member.maxHp+' PV</small></button>';
  }).join("");
