@@ -214,6 +214,7 @@ select option{background:#292345;color:white}
 .divine{--rarity:#fff2a1}
 .uncommon{--rarity:#77d68a}
 .secret{--rarity:#ff626d}
+.monarque{--rarity:#ff263d;color:#fff0f2;border-color:#ff263d;box-shadow:0 0 18px #ff173c88,0 0 42px #050308}
 
 .battle-arena{
  background:radial-gradient(ellipse,#39245f,#15112e 70%);
@@ -939,7 +940,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 .booster-card-front img{width:100%;height:84%;object-fit:contain;display:block}
 .booster-card-front small{font-size:9px;color:#e2eadc;letter-spacing:1px}
 .booster-card-front strong{font-size:10px;letter-spacing:2px;color:var(--rarity,#b8b8c8)}
-.booster-flip-card.common{--rarity:#b8b8c8}.booster-flip-card.uncommon{--rarity:#77d68a}.booster-flip-card.rare{--rarity:#63c8ff}.booster-flip-card.epic{--rarity:#bd83ff}.booster-flip-card.legendary{--rarity:#ffd166}.booster-flip-card.mythic{--rarity:#ff75c8}.booster-flip-card.divine{--rarity:#fff2a1}.booster-flip-card.secret{--rarity:#ff626d}
+.booster-flip-card.common{--rarity:#b8b8c8}.booster-flip-card.uncommon{--rarity:#77d68a}.booster-flip-card.rare{--rarity:#63c8ff}.booster-flip-card.epic{--rarity:#bd83ff}.booster-flip-card.legendary{--rarity:#ffd166}.booster-flip-card.mythic{--rarity:#ff75c8}.booster-flip-card.divine{--rarity:#fff2a1}.booster-flip-card.secret{--rarity:#ff626d}.booster-flip-card.monarque{--rarity:#ff263d}
 .booster-stack-mini{height:8px;display:flex;justify-content:center;gap:4px;margin:14px auto}
 .booster-stack-mini span{display:block;width:24px;height:5px;border-radius:2px;background:#6c8a73;border:1px solid #b5d3a0}
 .divine-pull:before,.divine-pull:after{content:"";position:absolute;inset:-22px;border-radius:18px;pointer-events:none;opacity:0}
@@ -954,6 +955,23 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 @media(max-width:560px){.booster-reveal-wrap{height:330px;width:min(78vw,240px)}.booster-deck{height:225px;width:min(58vw,170px)}}
 @media(prefers-reduced-motion:reduce){.booster-pack,.booster-flip-card,.divine-pull:before,.divine-pull:after{animation:none!important;transition:none!important}}
 
+
+
+/* Rareté MONARQUE : aura rouge/noire et révélation spectaculaire */
+.monarque-pull{position:relative;isolation:isolate;filter:drop-shadow(0 0 12px #ff173caa)}
+.monarque-pull:before,.monarque-pull:after{content:"";position:absolute;inset:-22px;border-radius:20px;pointer-events:none;z-index:-1}
+.monarque-pull:before{background:radial-gradient(ellipse at center,#ff183c88 0%,#8d001f66 32%,#050308dd 62%,transparent 78%);filter:blur(14px);animation:monarqueAura 1.15s ease-in-out infinite alternate}
+.monarque-pull:after{border:2px solid #ff304e;box-shadow:0 0 16px #ff173c,0 0 38px #a00024,0 0 72px #080308, inset 0 0 22px #ff173c66;animation:monarqueRing 1.5s ease-in-out infinite}
+.monarque-pull .booster-card-front,.monarque-pull.booster-result-card{border:2px solid #ff263d;box-shadow:0 0 22px #ff173c,0 0 48px #080308,0 0 76px #b0002c99}
+.monarque-pull.monarque-burst{animation:monarqueReveal 1.35s cubic-bezier(.16,.78,.22,1) both}
+.monarque-pull.monarque-burst:before{animation:monarqueAuraBurst 1.5s ease-out both,monarqueAura 1.15s 1.5s ease-in-out infinite alternate}
+.monarque-pull.monarque-burst:after{animation:monarqueRingBurst 1.35s ease-out both,monarqueRing 1.5s 1.35s ease-in-out infinite}
+@keyframes monarqueReveal{0%{transform:rotateY(0deg) rotateZ(-24deg) scale(.5)}42%{transform:rotateY(540deg) rotateZ(18deg) scale(1.13)}72%{transform:rotateY(700deg) rotateZ(-7deg) scale(1.04)}100%{transform:rotateY(720deg) rotateZ(0) scale(1)}}
+@keyframes monarqueAura{from{opacity:.55;transform:scale(.94)}to{opacity:1;transform:scale(1.12)}}
+@keyframes monarqueRing{0%,100%{opacity:.65}50%{opacity:1;transform:scale(1.06)}}
+@keyframes monarqueAuraBurst{0%{opacity:0;transform:scale(.15)}35%{opacity:1;transform:scale(1.25)}100%{opacity:.7;transform:scale(1.5)}}
+@keyframes monarqueRingBurst{0%{opacity:0;transform:scale(.35) rotate(-18deg)}45%{opacity:1;transform:scale(1.12) rotate(8deg)}100%{opacity:.9;transform:scale(1.2) rotate(0)}}
+@media(prefers-reduced-motion:reduce){.monarque-pull,.monarque-pull:before,.monarque-pull:after{animation:none!important}}
 
 /* Cartes cliquables pour consulter leur taux d'obtention */
 .creature-card[role="button"],.booster-card-front[role="button"]{cursor:pointer}
@@ -1510,11 +1528,13 @@ const creatures=[
 {name:"Solaria, Dieu Solaire",emoji:"☀️",rarity:"Divine",world:3,fragments:180,cardImage:"assets/cartes/Image ChatGPT 14 déc. 2026, 11_58_59.jpg",description:"Une divinité céleste qui soigne ses alliés et déchaîne le Soleil éternel."},
 {name:"Électro-Renard",emoji:"⚡",rarity:"Rare",world:1,fragments:12,cardImage:"assets/cartes/Image ChatGPT 14 déc. 2026, 11_59_01.jpg",description:"Un renard évolué qui maîtrise les éclairs et les tempêtes foudroyantes."},
 {name:"Pousse-Mousse",emoji:"🌿",rarity:"Common",world:0,fragments:5,cardImage:"assets/cartes/Image ChatGPT 14 déc. 2026, 11_59_03.jpg",description:"Une petite créature de flore qui grandit au cœur des forêts."},
-{name:"Léviathan des Abysses",emoji:"🌊",rarity:"Epic",world:0,fragments:22,cardImage:"assets/cartes/Image ChatGPT 14 déc. 2026, 11_59_07.jpg",description:"Une créature mythique des profondeurs qui commande les marées obscures."}
+{name:"Léviathan des Abysses",emoji:"🌊",rarity:"Epic",world:0,fragments:22,cardImage:"assets/cartes/Image ChatGPT 14 déc. 2026, 11_59_07.jpg",description:"Une créature mythique des profondeurs qui commande les marées obscures."},
+{name:"Noxarion",emoji:"🐉",rarity:"Monarque",world:3,fragments:1000,cardImage:"assets/cartes/noxarion-monarque.webp",description:"Le Dragon des Éclats Obscurs, maître des éclats cosmiques noirs et rouges."},
+{name:"Astrélys",emoji:"🐉",rarity:"Monarque",world:3,fragments:1000,cardImage:"assets/cartes/astrelys-monarque.webp",description:"Le Dragon du Royaume Écarlate, gardien des étoiles roses et rouges."}
 ];
 
 // Catalogue procédural : 2 560 créatures générées à partir de familles, noms et variantes.
-const rarityOdds={Common:650000,Uncommon:250000,Rare:80000,Epic:18000,Legendary:1800,Mythic:180,Divine:18,Secret:1};
+const rarityOdds={Common:650000,Uncommon:250000,Rare:80000,Epic:18000,Legendary:1800,Mythic:180,Divine:18,Secret:1,Monarque:0.18};
 const generatedPrefixes=["Umbra","Noct","Frost","Cryo","Pyro","Magma","Astra","Aether","Void","Luma","Thorn","Storm","Dread","Luna","Solar","Venom","Obsi","Rune","Vexa","Drako"];
 const generatedSuffixes=["lyn","gorn","thar","mora","dris","vex","zor","nix","rath","lith","myr","drax","sera","wyn","khan","tros","phage","rion","zeth","moth"];
 const familyData=[
@@ -1523,7 +1543,7 @@ const familyData=[
  {family:"Flamme",emoji:["🦂","🦎","🦁","🐲"],description:"Une bête forgée dans les entrailles du volcan."},
  {family:"Céleste",emoji:["🦅","🦄","🪽","🐉"],description:"Un être mystérieux venu des confins stellaires."}
 ];
-const rarityFragments={Common:5,Uncommon:7,Rare:12,Epic:22,Legendary:45,Mythic:90,Divine:180,Secret:350};
+const rarityFragments={Common:5,Uncommon:7,Rare:12,Epic:22,Legendary:45,Mythic:90,Divine:180,Secret:350,Monarque:1000};
 const generatedCreatures=[];
 for(let w=0;w<4;w++){
  for(const [ri,rarity] of Object.keys(rarityOdds).entries()){
@@ -1553,7 +1573,8 @@ Epic:{hp:155,attack:24,defense:13,speed:12},
 Legendary:{hp:185,attack:30,defense:16,speed:14},
 Mythic:{hp:220,attack:36,defense:19,speed:16},
 Divine:{hp:260,attack:43,defense:23,speed:18},
-Secret:{hp:300,attack:50,defense:27,speed:20}
+Secret:{hp:300,attack:50,defense:27,speed:20},
+Monarque:{hp:380,attack:65,defense:34,speed:24}
 };
 
 const worldOdds=[{Common:1},{Common:1},{Common:1},{Common:1}];
@@ -1679,7 +1700,7 @@ function setupMonster3D(){
   common:[0x9caec2,0x35485e,0xe5f2ff],uncommon:[0x54d68b,0x176c50,0xc7ffe0],
   rare:[0x25c8ff,0x14518e,0xc9f7ff],epic:[0xa56bff,0x4c237e,0xf0d8ff],
   legendary:[0xffa52f,0x9d3e12,0xffef9c],mythic:[0xff52bb,0x84205c,0xffd5f1],
-  divine:[0xffe36b,0x92712a,0xffffff],secret:[0xff435f,0x74152e,0xffd1dc]
+  divine:[0xffe36b,0x92712a,0xffffff],secret:[0xff435f,0x74152e,0xffd1dc],monarque:[0xff263d,0x08070b,0xffd7df]
  };
  const material=(color,metalness=.18,roughness=.3)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
  const sphere=new THREE.SphereGeometry(1,32,24);
@@ -1878,7 +1899,7 @@ function creatureDropChance(creature){
  const pool=uniqueCardCatalog;
  const rarityList=Object.keys(rarityOdds);
  const luckFactor=(1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0))*data.luckCodeMultiplier;
- const weighted=rarityList.map((rarity,index)=>({rarity,weight:rarityOdds[rarity]*Math.pow(luckFactor,index)}));
+ const weighted=rarityList.map((rarity,index)=>({rarity,weight:rarityOdds[rarity]*Math.pow(luckFactor,Math.min(index,rarityList.indexOf('Divine')))}));
  const total=weighted.reduce((sum,item)=>sum+item.weight,0);
  const rarityWeight=weighted.find(item=>item.rarity===creature.rarity)?.weight||0;
  const sameRarityCount=pool.filter(item=>item.rarity===creature.rarity).length;
@@ -1921,7 +1942,8 @@ function tradingCardArt(c){
   legendary:["assets/cartes/carte-de-monstre-style-6.jpg"],
   mythic:["assets/cartes/carte-de-monstre-style-7.jpg"],
   secret:["assets/cartes/pok%C3%A9mon-style-trading-card-vertical-4.jpg"],
-  divine:["assets/cartes/pok%C3%A9mon-style-trading-card-vertical-5.jpg"]
+  divine:["assets/cartes/pok%C3%A9mon-style-trading-card-vertical-5.jpg"],
+  monarque:["assets/cartes/noxarion-monarque.webp","assets/cartes/astrelys-monarque.webp"]
  };
  const choices=variants[rarity];if(!choices)return "assets/cartes/image.jpg";
  return choices[seed%choices.length];
@@ -1938,7 +1960,7 @@ function migrateOwnedCards(){
 }
 migrateOwnedCards();
 function cardSalePrice(card){
- const prices={common:1,uncommon:2,rare:5,epic:10,legendary:25,mythic:50,divine:100,secret:500};
+ const prices={common:1,uncommon:2,rare:5,epic:10,legendary:25,mythic:50,divine:100,secret:500,monarque:1000};
  return prices[String(card.rarity||"common").toLowerCase()]||0;
 }
 function updateSaleSummary(){
@@ -2272,19 +2294,19 @@ function renderBoosterStatus(){
 }
 function drawFiveUniqueCards(){
  const pool=uniqueCardCatalog.slice(),selected=[];const luckFactor=(1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0))*data.luckCodeMultiplier;
- while(selected.length<5&&pool.length){const weighted=pool.map(card=>({card,weight:(rarityOdds[card.rarity]||1)*Math.pow(luckFactor,Object.keys(rarityOdds).indexOf(card.rarity))}));const total=weighted.reduce((sum,item)=>sum+item.weight,0);let roll=Math.random()*total,chosen=weighted[weighted.length-1].card;for(const item of weighted){roll-=item.weight;if(roll<=0){chosen=item.card;break;}}selected.push(chosen);pool.splice(pool.indexOf(chosen),1);}return selected;
+ while(selected.length<5&&pool.length){const rarityList=Object.keys(rarityOdds);const weighted=pool.map(card=>({card,weight:(rarityOdds[card.rarity]||1)*Math.pow(luckFactor,Math.min(rarityList.indexOf(card.rarity),rarityList.indexOf('Divine')))}));const total=weighted.reduce((sum,item)=>sum+item.weight,0);let roll=Math.random()*total,chosen=weighted[weighted.length-1].card;for(const item of weighted){roll-=item.weight;if(roll<=0){chosen=item.card;break;}}selected.push(chosen);pool.splice(pool.indexOf(chosen),1);}return selected;
 }
 let activeBoosterReveal=null;
 function boosterRarityRank(card){
  const rarity=String(card.rarity||'Common').toLowerCase();
- return ({common:0,uncommon:1,rare:2,epic:3,legendary:4,mythic:5,secret:6,divine:7})[rarity]??0;
+ return ({common:0,uncommon:1,rare:2,epic:3,legendary:4,mythic:5,secret:6,divine:7,monarque:8})[rarity]??0;
 }
 function openFreeBooster(){
  if(activeBoosterReveal)return;
  accrueFreeBoosters();if(data.freeBoosterCount<=0){renderBoosterStatus();return;}
  data.freeBoosterCount--;
  const cards=drawFiveUniqueCards(),results=[];
- cards.forEach(card=>{const duplicate=!!data.owned[card.name];data.owned[card.name]=(data.owned[card.name]||0)+1;if(duplicate)data.totalDuplicates++;else data.daily.discoveries++;results.push({card,duplicate,reward:0});if(['Rare','Epic','Legendary','Mythic','Divine','Secret'].includes(card.rarity))data.daily.rare++;});
+ cards.forEach(card=>{const duplicate=!!data.owned[card.name];data.owned[card.name]=(data.owned[card.name]||0)+1;if(duplicate)data.totalDuplicates++;else data.daily.discoveries++;results.push({card,duplicate,reward:0});if(['Rare','Epic','Legendary','Mythic','Divine','Secret','Monarque'].includes(card.rarity))data.daily.rare++;});
  results.sort((a,b)=>boosterRarityRank(a.card)-boosterRarityRank(b.card));
  data.rolls+=5;data.daily.rolls+=5;if(data.potion>0)data.potion=Math.max(0,data.potion-5);if(data.luckCharges>0)data.luckCharges=Math.max(0,data.luckCharges-5);addXP(50);
  activeBoosterReveal={results,index:0,phase:'opening'};
@@ -2310,8 +2332,8 @@ function revealAllBoosterCards(){
  if(!activeBoosterReveal||activeBoosterReveal.phase!=='revealing')return;
  const results=activeBoosterReveal.results;
  const html=results.map((result,index)=>{
-  const card=result.card,rarity=rarityClass(card.rarity),isDivine=String(card.rarity).toLowerCase()==='divine';
-  return '<div class="booster-result-card '+rarity+(isDivine?' divine-pull':'')+'"><img src="'+tradingCardArt(card)+'" alt="Carte '+(index+1)+' : '+card.name+'" loading="eager"><strong>'+card.name+'</strong><small>'+String(card.rarity||'').toUpperCase()+'</small><small>'+(result.duplicate?'CARTE EN DOUBLE':'NOUVELLE CARTE')+'</small></div>';
+  const card=result.card,rarity=rarityClass(card.rarity),isDivine=String(card.rarity).toLowerCase()==='divine',isMonarque=String(card.rarity).toLowerCase()==='monarque';
+  return '<div class="booster-result-card '+rarity+(isDivine?' divine-pull':'')+(isMonarque?' monarque-pull monarque-burst':'')+'"><img src="'+tradingCardArt(card)+'" alt="Carte '+(index+1)+' : '+card.name+'" loading="eager"><strong>'+card.name+'</strong><small>'+String(card.rarity||'').toUpperCase()+'</small><small>'+(result.duplicate?'CARTE EN DOUBLE':'NOUVELLE CARTE')+'</small></div>';
  }).join('');
  document.getElementById('resultReveal').innerHTML='<h3 class="booster-result-title">TES 5 CARTES</h3><div class="booster-card-grid">'+html+'</div><p class="hint booster-instruction">Toutes tes cartes ont été révélées ! Elles sont maintenant dans ton bestiaire.</p>';
  activeBoosterReveal.phase='complete';activeBoosterReveal=null;renderBoosterStatus();
@@ -2320,9 +2342,9 @@ function revealNextBoosterCard(){
  if(!activeBoosterReveal||activeBoosterReveal.phase!=='revealing')return;
  const result=activeBoosterReveal.results[activeBoosterReveal.index];if(!result)return;
  const {card,duplicate}=result,reveal=document.getElementById('resultReveal');
- const rarity=rarityClass(card.rarity),isDivine=String(card.rarity).toLowerCase()==='divine';
+ const rarity=rarityClass(card.rarity),isDivine=String(card.rarity).toLowerCase()==='divine',isMonarque=String(card.rarity).toLowerCase()==='monarque';
  const remaining=activeBoosterReveal.results.length-activeBoosterReveal.index-1;
- const cardHtml='<div class="booster-reveal-wrap '+(isDivine?'divine-pull':'')+'"><div class="booster-flip-card '+rarity+'"><div class="booster-card-back booster-card-back-face"><span>GEN</span><b>LEGENDS</b><i>✦</i></div><div class="booster-card-front" role="button" tabindex="0" aria-label="Voir les détails de '+card.name+'" onclick="event.stopPropagation();showCreatureDetails(\''+card.name+'\')"><img src="'+tradingCardArt(card)+'" alt="Carte révélée" loading="eager"><small>'+(duplicate?'CARTE EN DOUBLE':'NOUVELLE CARTE')+'</small><strong>'+String(card.rarity||'').toUpperCase()+'</strong></div></div></div>';
+ const cardHtml='<div class="booster-reveal-wrap '+(isDivine?'divine-pull':'')+(isMonarque?' monarque-pull monarque-burst':'')+'"><div class="booster-flip-card '+rarity+'"><div class="booster-card-back booster-card-back-face"><span>GEN</span><b>LEGENDS</b><i>✦</i></div><div class="booster-card-front" role="button" tabindex="0" aria-label="Voir les détails de '+card.name+'" onclick="event.stopPropagation();showCreatureDetails(\''+card.name+'\')"><img src="'+tradingCardArt(card)+'" alt="Carte révélée" loading="eager"><small>'+(duplicate?'CARTE EN DOUBLE':'NOUVELLE CARTE')+'</small><strong>'+String(card.rarity||'').toUpperCase()+'</strong></div></div></div>';
  reveal.innerHTML='<h3 class="booster-result-title">CARTE '+(activeBoosterReveal.index+1)+' / 5</h3>'+cardHtml+'<p class="hint booster-instruction">'+(remaining?'Clique pour découvrir la suivante.':'Toutes tes cartes ont été révélées !')+'</p>'+(remaining?'<button onclick="event.stopPropagation();revealAllBoosterCards()">OUVRIR LES CARTES RESTANTES</button>':'');
  const flipCard=reveal.querySelector('.booster-flip-card');requestAnimationFrame(()=>flipCard.classList.add('is-flipped'));
  if(isDivine){const wrap=reveal.querySelector('.booster-reveal-wrap');wrap.classList.add('divine-burst');window.setTimeout(()=>wrap.classList.remove('divine-burst'),1800);}
@@ -2639,9 +2661,9 @@ function renderBulkBoosterPage(){
  const page=bulkBoosterResults.slice(bulkBoosterOffset,bulkBoosterOffset+BULK_CARD_PAGE);
  const cardsHtml=page.map((result,index)=>{
   const card=result.card,rarity=rarityClass(card.rarity);
-  const isDivine=String(card.rarity).toLowerCase()==='divine';
+  const isDivine=String(card.rarity).toLowerCase()==='divine',isMonarque=String(card.rarity).toLowerCase()==='monarque';
   const number=bulkBoosterOffset+index+1;
-  return '<div class="booster-result-card '+rarity+(isDivine?' divine-pull':'')+'"><img src="'+tradingCardArt(card)+'" alt="Carte '+number+' : '+card.name+'" loading="lazy" decoding="async"><strong>'+card.name+'</strong><small>'+String(card.rarity||'').toUpperCase()+'</small><small>'+(result.duplicate?'CARTE EN DOUBLE':'NOUVELLE CARTE')+'</small></div>';
+  return '<div class="booster-result-card '+rarity+(isDivine?' divine-pull':'')+(isMonarque?' monarque-pull monarque-burst':'')+'"><img src="'+tradingCardArt(card)+'" alt="Carte '+number+' : '+card.name+'" loading="lazy" decoding="async"><strong>'+card.name+'</strong><small>'+String(card.rarity||'').toUpperCase()+'</small><small>'+(result.duplicate?'CARTE EN DOUBLE':'NOUVELLE CARTE')+'</small></div>';
  }).join('');
  const shown=Math.min(bulkBoosterOffset+page.length,bulkBoosterResults.length);
  const more=shown<bulkBoosterResults.length;
@@ -2676,7 +2698,7 @@ async function openAllFreeBoosters(){
      const duplicate=!!data.owned[card.name];
      data.owned[card.name]=(data.owned[card.name]||0)+1;
      if(duplicate)data.totalDuplicates++;else data.daily.discoveries++;
-     if(['Rare','Epic','Legendary','Mythic','Divine','Secret'].includes(card.rarity))data.daily.rare++;
+     if(['Rare','Epic','Legendary','Mythic','Divine','Secret','Monarque'].includes(card.rarity))data.daily.rare++;
      bulkBoosterResults.push({card,duplicate});
     });
    }
