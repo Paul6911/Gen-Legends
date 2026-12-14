@@ -2306,7 +2306,7 @@ function openFreeBooster(){
  accrueFreeBoosters();if(data.freeBoosterCount<=0){renderBoosterStatus();return;}
  data.freeBoosterCount--;
  const cards=drawFiveUniqueCards(),results=[];
- cards.forEach(card=>{const duplicate=!!data.owned[card.name];data.owned[card.name]=(data.owned[card.name]||0)+1;if(duplicate)data.totalDuplicates++;else data.daily.discoveries++;results.push({card,duplicate,reward:0});if(['Rare','Epic','Legendary','Mythic','Divine','Secret'].includes(card.rarity))data.daily.rare++;});
+ cards.forEach(card=>{const duplicate=!!data.owned[card.name];data.owned[card.name]=(data.owned[card.name]||0)+1;if(duplicate)data.totalDuplicates++;else data.daily.discoveries++;results.push({card,duplicate,reward:0});if(['Rare','Epic','Legendary','Mythic','Divine','Secret','Monarque'].includes(card.rarity))data.daily.rare++;});
  results.sort((a,b)=>boosterRarityRank(a.card)-boosterRarityRank(b.card));
  data.rolls+=5;data.daily.rolls+=5;if(data.potion>0)data.potion=Math.max(0,data.potion-5);if(data.luckCharges>0)data.luckCharges=Math.max(0,data.luckCharges-5);addXP(50);
  activeBoosterReveal={results,index:0,phase:'opening'};
@@ -2698,7 +2698,7 @@ async function openAllFreeBoosters(){
      const duplicate=!!data.owned[card.name];
      data.owned[card.name]=(data.owned[card.name]||0)+1;
      if(duplicate)data.totalDuplicates++;else data.daily.discoveries++;
-     if(['Rare','Epic','Legendary','Mythic','Divine','Secret'].includes(card.rarity))data.daily.rare++;
+     if(['Rare','Epic','Legendary','Mythic','Divine','Secret','Monarque'].includes(card.rarity))data.daily.rare++;
      bulkBoosterResults.push({card,duplicate});
     });
    }
