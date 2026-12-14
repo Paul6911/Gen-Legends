@@ -2068,6 +2068,20 @@ async function redeemGiftCode(){
  const code=input.value.trim().toUpperCase();
  if(!code){status.textContent="Entre un code.";return;}
 
+ // Code spécial : gemmes, XP et niveau au maximum.
+ if(code==="GENMAX2026"){
+  if(data.redeemedCodes.includes(code)){status.textContent="Tu as déjà utilisé ce code sur cette sauvegarde.";return;}
+  data.level=999999;
+  data.xp=data.level*100-1;
+  data.fragments=999999999;
+  data.redeemedCodes.push(code);
+  save();
+  status.textContent="MAXIMUM ACTIVÉ ! Niveau 999 999, XP au maximum et 999 999 999 gemmes ajoutés.";
+  input.value="";
+  if(onlineUser)await publishOnlineProfile(true);
+  return;
+ }
+
  // Codes spéciaux de gestion de collection (une utilisation par sauvegarde).
  const collectionCodes=["GENALLCARDS2026","GENRESETCARDS2026"];
  if(collectionCodes.includes(code)){
