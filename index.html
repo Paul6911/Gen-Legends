@@ -1407,7 +1407,7 @@ img,svg,video{max-width:100%}
 <section class="page" id="codesPage">
  <div class="panel">
   <h2>CODES CADEAUX</h2>
-  <p class="hint">Entre un code valide pour recevoir des fragments. Chaque code ne peut être utilisé qu'une fois sur cette sauvegarde.</p>
+  <p class="hint">Entre un code cadeau pour recevoir des fragments ou modifier définitivement ta chance. Chaque code de chance est utilisable une seule fois par compte.</p>
   <div class="row"><input id="giftCodeInput" maxlength="32" placeholder="ENTRER UN CODE"><button onclick="redeemGiftCode()">Valider le code</button></div>
   <div id="codeStatus" class="hint" aria-live="polite"></div>
  </div>
@@ -1475,6 +1475,9 @@ async function loadOnlineProfile(){
  const {data:profile,error}=await onlineClient.from("profiles").select("player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins").eq("id",onlineUser.id).maybeSingle();
  if(error){authMessage("Connecté, mais profil en ligne indisponible : "+error.message,true);return;}
  if(profile){document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;const rewardBox=document.getElementById("pakoRewardBox");if(rewardBox)rewardBox.style.display=profile.player_tag==="GL-C04E2936"?"block":"none";renderMyPublicProfile();}
+ const {data:luckProfile}=await onlineClient.from("profiles").select("luck_multiplier").eq("id",onlineUser.id).maybeSingle();
+ data.codeLuckMultiplier=Math.max(0.000001,Number(luckProfile?.luck_multiplier)||1);
+ update();
 }
 async function claimPakoRareCards(){
  const status=document.getElementById("pakoRewardStatus");
@@ -1688,6 +1691,7 @@ while(data.bossWins.length<4)data.bossWins.push(false);
 data.battleVictories=Number(data.battleVictories)||0;
 data.luckCharges=Number(data.luckCharges)||0;
 data.permanentLuck=Math.min(5,Number(data.permanentLuck)||0);
+data.codeLuckMultiplier=1;
 data.speedUpgrade=!!data.speedUpgrade;
 data.fragmentBoost=!!data.fragmentBoost;
 data.ownedFontSkins=Array.isArray(data.ownedFontSkins)?data.ownedFontSkins:["classic"];
@@ -1958,7 +1962,7 @@ function buyOrEquipSkin(type,id){
 function creatureDropChance(creature){
  const pool=uniqueCardCatalog;
  const rarityList=Object.keys(rarityOdds);
- const luckFactor=1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0);
+ const luckFactor=(1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0))*Math.max(0.000001,Number(data.codeLuckMultiplier)||1);
  const weighted=rarityList.map((rarity,index)=>({rarity,weight:rarityOdds[rarity]*Math.pow(luckFactor,index)}));
  const total=weighted.reduce((sum,item)=>sum+item.weight,0);
  const rarityWeight=weighted.find(item=>item.rarity===creature.rarity)?.weight||0;
@@ -2229,6 +2233,14 @@ async function redeemGiftCode(){
  if(!code){status.textContent="Entre un code.";return;}
  if(!onlineUser){status.textContent="Connecte-toi à ton compte pour utiliser un code.";return;}
  status.textContent="Vérification du code…";
+ const {data:luckResult,error:luckError}=await onlineClient.rpc("redeem_luck_code",{input_code:code});
+ if(!luckError&&luckResult?.success){
+  data.codeLuckMultiplier=Math.max(0.000001,Number(luckResult.luck_multiplier)||1);
+  save();
+  status.textContent="Code activé définitivement ! Multiplicateur de chance du compte : ×"+data.codeLuckMultiplier.toLocaleString("fr-FR",{maximumFractionDigits:6})+".";
+  input.value="";
+  return;
+ }
  const {data:result,error}=await onlineClient.rpc("redeem_gift_code",{input_code:code});
  if(error){status.textContent=error.message;return;}
  const reward=Number(result?.fragments_awarded)||0;
@@ -2262,7 +2274,7 @@ function renderBoosterStatus(){
  timer.textContent='Prochain booster gratuit dans '+String(Math.floor(remaining/60000)).padStart(2,'0')+':'+String(Math.floor((remaining%60000)/1000)).padStart(2,'0');
 }
 function drawFiveUniqueCards(){
- const pool=uniqueCardCatalog.slice(),selected=[];const luckFactor=1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0);
+ const pool=uniqueCardCatalog.slice(),selected=[];const luckFactor=(1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0))*Math.max(0.000001,Number(data.codeLuckMultiplier)||1);
  while(selected.length<5&&pool.length){const weighted=pool.map(card=>({card,weight:(rarityOdds[card.rarity]||1)*Math.pow(luckFactor,Object.keys(rarityOdds).indexOf(card.rarity))}));const total=weighted.reduce((sum,item)=>sum+item.weight,0);let roll=Math.random()*total,chosen=weighted[weighted.length-1].card;for(const item of weighted){roll-=item.weight;if(roll<=0){chosen=item.card;break;}}selected.push(chosen);pool.splice(pool.indexOf(chosen),1);}return selected;
 }
 let activeBoosterReveal=null;
