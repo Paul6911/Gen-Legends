@@ -1989,10 +1989,14 @@ function sellSelectedCards(){
 }
 function renderCollection(){
  let html="";
- uniqueCardCatalog.forEach(c=>{
-  const owned=Number(data.owned[c.name])||0;if(!owned)return;
+ const rarityOrder={Monarque:0,Secret:1,Divine:2,Mythic:3,Legendary:4,Epic:5,Rare:6,Uncommon:7,Common:8};
+ const ownedCards=uniqueCardCatalog
+  .filter(c=>(Number(data.owned[c.name])||0)>0)
+  .sort((a,b)=>(rarityOrder[a.rarity]??99)-(rarityOrder[b.rarity]??99));
+ ownedCards.forEach(c=>{
+  const owned=Number(data.owned[c.name])||0;
   const price=cardSalePrice(c);
-  html+='<div class="creature-card '+rarityClass(c.rarity)+'"><div class="collection-card-art" role="button" tabindex="0" aria-label="Voir les détails de '+c.name+'" onclick="showCreatureDetails(\''+c.name+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();showCreatureDetails(\''+c.name+'\');}">'+tradingCardMarkup(c,owned)+'<span class="count">×'+owned+'</span></div><div class="sale-controls"><span>'+price+' gemme'+(price>1?"s":"")+' / carte</span><label>À vendre <input type="number" min="0" max="'+owned+'" value="0" step="1" data-sale-qty="'+c.name+'" onchange="updateSaleSummary()" oninput="updateSaleSummary()"></label></div></div>';
+  html+='<div class="creature-card '+rarityClass(c.rarity)+'"><div class="collection-card-art" role="button" tabindex="0" aria-label="Voir les détails de '+c.name+'" onclick="showCreatureDetails(\\''+c.name+'\\')" onkeydown="if(event.key===\\'Enter\\'||event.key===\\' \\'){event.preventDefault();showCreatureDetails(\\''+c.name+'\\');}">'+tradingCardMarkup(c,owned)+'<span class="count">×'+owned+'</span></div><div class="sale-controls"><span>'+price+' gemme'+(price>1?"s":"")+' / carte</span><label>À vendre <input type="number" min="0" max="'+owned+'" value="0" step="1" data-sale-qty="'+c.name+'" onchange="updateSaleSummary()" oninput="updateSaleSummary()"></label></div></div>';
  });
  document.getElementById("collection").innerHTML=html||'<p class="hint">Ton bestiaire est encore vide. Ouvre ton premier booster !</p>';
  updateSaleSummary();
