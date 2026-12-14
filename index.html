@@ -847,6 +847,49 @@ img,svg,video{max-width:100%}
 #collection .creature-card:before,#collection .creature-card:after{display:none!important;content:none!important}
 #collection .tc-full-card,#collection .tc-full-card img{display:block;width:100%;height:auto;object-fit:contain;border:0;border-radius:0;box-shadow:none;filter:none;transform:none}
 
+
+/* Ouverture interactive et révélation séquentielle des boosters */
+.booster-pack{cursor:pointer;transition:transform .35s ease,filter .35s ease;user-select:none}
+.booster-pack:focus-visible{outline:3px solid #fff2a1;outline-offset:7px}
+.booster-pack-hint{font-style:normal;font-size:8px;letter-spacing:1.6px;color:#fffbdc;opacity:.85}
+.booster-stage.booster-opening .booster-pack,.booster-pack.is-opening{animation:boosterTear .95s ease-in-out both}
+@keyframes boosterTear{0%{transform:rotate(-4deg) scale(1);filter:brightness(1)}35%{transform:rotate(5deg) scale(1.12);filter:brightness(1.8)}65%{transform:rotate(-8deg) scale(.92);filter:brightness(2.2)}100%{transform:rotate(0) scale(.15);opacity:0;filter:brightness(2.5)}}
+.booster-opening-caption{padding:30px 12px;color:#e5efce;font-size:11px;font-weight:900;letter-spacing:3px;animation:boosterCaption .8s ease-in-out infinite alternate}
+@keyframes boosterCaption{to{opacity:.35;transform:translateY(-4px)}}
+.booster-results{min-height:180px}
+.booster-result-title{font-size:12px;letter-spacing:2px;color:#dce7d3}
+.booster-instruction{margin:8px auto 16px}
+.booster-deck{position:relative;width:min(48vw,190px);height:260px;margin:28px auto 36px;cursor:pointer;perspective:900px;outline:none}
+.booster-deck:focus-visible{outline:2px solid #e8f4c8;outline-offset:12px}
+.booster-card-back{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border:2px solid #d6e7bf;border-radius:12px;color:#f5f8e9;background:radial-gradient(circle at 50% 45%,#344b40,#111b1c 72%);box-shadow:0 12px 30px #000b,inset 0 0 24px #d5efba33;transform:translate(calc(var(--stack-index)*3px),calc(var(--stack-index)*-4px)) rotate(calc(var(--stack-index)*1.5deg));transition:transform .25s}
+.booster-card-back:before{content:"";position:absolute;inset:8px;border:1px solid #d5efba88;border-radius:7px}
+.booster-card-back span{font-size:12px;letter-spacing:5px;font-weight:900}
+.booster-card-back b{font-size:23px;letter-spacing:2px}
+.booster-card-back i{font-style:normal;font-size:32px;color:#fff0a1}
+.booster-reveal-wrap{width:min(72vw,280px);height:390px;margin:18px auto 14px;perspective:1100px;position:relative}
+.booster-flip-card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.75,.2,1)}
+.booster-flip-card.is-flipped{transform:rotateY(180deg)}
+.booster-card-back-face,.booster-card-front{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;overflow:hidden}
+.booster-card-back-face{transform:rotateY(0);cursor:default}
+.booster-card-front{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px;background:#0b1118;border:2px solid var(--rarity,#b8b8c8);box-shadow:0 0 24px color-mix(in srgb,var(--rarity,#b8b8c8) 38%,transparent)}
+.booster-card-front img{width:100%;height:84%;object-fit:contain;display:block}
+.booster-card-front small{font-size:9px;color:#e2eadc;letter-spacing:1px}
+.booster-card-front strong{font-size:10px;letter-spacing:2px;color:var(--rarity,#b8b8c8)}
+.booster-flip-card.common{--rarity:#b8b8c8}.booster-flip-card.uncommon{--rarity:#77d68a}.booster-flip-card.rare{--rarity:#63c8ff}.booster-flip-card.epic{--rarity:#bd83ff}.booster-flip-card.legendary{--rarity:#ffd166}.booster-flip-card.mythic{--rarity:#ff75c8}.booster-flip-card.divine{--rarity:#fff2a1}.booster-flip-card.secret{--rarity:#ff626d}
+.booster-stack-mini{height:8px;display:flex;justify-content:center;gap:4px;margin:14px auto}
+.booster-stack-mini span{display:block;width:24px;height:5px;border-radius:2px;background:#6c8a73;border:1px solid #b5d3a0}
+.divine-pull:before,.divine-pull:after{content:"";position:absolute;inset:-22px;border-radius:18px;pointer-events:none;opacity:0}
+.divine-pull:before{background:radial-gradient(ellipse,#fff9bd66 0%,#ffe98c33 35%,transparent 72%);filter:blur(12px);z-index:-1}
+.divine-pull:after{border:2px solid #fff1a8;box-shadow:0 0 22px #fff0a1,0 0 55px #facc15,0 0 100px #fff2a1;animation:divineAura 2s ease-in-out infinite}
+.divine-pull .booster-card-front{box-shadow:0 0 20px #fff2a1,0 0 48px #facc15aa,0 0 90px #fff0a166}
+.divine-pull.divine-burst:before{animation:divineBurst 1.5s ease-out}
+.divine-pull.divine-burst:after{animation:divineBurstRing 1.5s ease-out}
+@keyframes divineAura{50%{transform:scale(1.06);opacity:1}0%,100%{opacity:.55}}
+@keyframes divineBurst{0%{opacity:0;transform:scale(.3)}35%{opacity:1;transform:scale(1.15)}100%{opacity:.5;transform:scale(1.3)}}
+@keyframes divineBurstRing{0%{opacity:0;transform:scale(.5)}35%{opacity:1;transform:scale(1.05)}100%{opacity:.75;transform:scale(1.12)}}
+@media(max-width:560px){.booster-reveal-wrap{height:330px;width:min(78vw,240px)}.booster-deck{height:225px;width:min(58vw,170px)}}
+@media(prefers-reduced-motion:reduce){.booster-pack,.booster-flip-card,.divine-pull:before,.divine-pull:after{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 
@@ -915,10 +958,9 @@ img,svg,video{max-width:100%}
  <div class="panel booster-panel" style="text-align:center">
   <h2>BOOSTERS DE CARTES</h2>
   <p class="hint">Un booster gratuit toutes les 5 minutes. Tes boosters s'accumulent même quand tu ne joues pas.</p>
-  <div class="booster-stage"><div class="booster-pack" aria-hidden="true"><span>GEN</span><b>LEGENDS</b><i>✦ ✧ ✦</i><small>5 CARTES</small></div></div>
+  <div class="booster-stage"><div class="booster-pack" role="button" tabindex="0" aria-label="Ouvrir le booster" onclick="openFreeBooster()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFreeBooster();}"><span>GEN</span><b>LEGENDS</b><i>✦ ✧ ✦</i><small>5 CARTES</small><em class="booster-pack-hint">CLIQUER POUR OUVRIR</em></div></div>
   <div class="booster-count"><span>BOOSTERS DISPONIBLES</span><strong id="freeBoosterCount">0</strong></div>
   <div class="timer" id="timer">Prochain booster gratuit dans 05:00</div>
-  <button id="openBoosterBtn" onclick="openFreeBooster()" disabled>OUVRIR UN BOOSTER</button>
   <div class="message" id="message">Chaque booster contient 5 cartes différentes.</div>
   <div id="resultReveal" class="booster-results"></div>
  </div>
@@ -1937,21 +1979,74 @@ function accrueFreeBoosters(){
  try{localStorage.setItem('genLegends',JSON.stringify(data));scheduleCloudSave();}catch(error){console.warn('Sauvegarde des boosters indisponible',error);}return true;
 }
 function renderBoosterStatus(){
- const count=document.getElementById('freeBoosterCount'),timer=document.getElementById('timer'),button=document.getElementById('openBoosterBtn');if(!count||!timer||!button)return;
- count.textContent=data.freeBoosterCount;button.disabled=data.freeBoosterCount<=0;button.textContent=data.freeBoosterCount>0?'OUVRIR UN BOOSTER ('+data.freeBoosterCount+')':'AUCUN BOOSTER DISPONIBLE';
- if(data.freeBoosterCount>0){timer.textContent='Tes boosters gratuits sont prêts !';return;}const remaining=Math.max(0,data.nextFreeBoosterAt-Date.now());
+ const count=document.getElementById('freeBoosterCount'),timer=document.getElementById('timer');if(!count||!timer)return;
+ count.textContent=data.freeBoosterCount;
+ if(data.freeBoosterCount>0){timer.textContent='Tes boosters gratuits sont prêts ! Clique sur le booster pour l’ouvrir.';return;}
+ const remaining=Math.max(0,data.nextFreeBoosterAt-Date.now());
  timer.textContent='Prochain booster gratuit dans '+String(Math.floor(remaining/60000)).padStart(2,'0')+':'+String(Math.floor((remaining%60000)/1000)).padStart(2,'0');
 }
 function drawFiveUniqueCards(){
  const pool=uniqueCardCatalog.slice(),selected=[];const luckFactor=1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0);
  while(selected.length<5&&pool.length){const weighted=pool.map(card=>({card,weight:(rarityOdds[card.rarity]||1)*Math.pow(luckFactor,Object.keys(rarityOdds).indexOf(card.rarity))}));const total=weighted.reduce((sum,item)=>sum+item.weight,0);let roll=Math.random()*total,chosen=weighted[weighted.length-1].card;for(const item of weighted){roll-=item.weight;if(roll<=0){chosen=item.card;break;}}selected.push(chosen);pool.splice(pool.indexOf(chosen),1);}return selected;
 }
+let activeBoosterReveal=null;
+function boosterRarityRank(card){
+ const rarity=String(card.rarity||'Common').toLowerCase();
+ return ({common:0,uncommon:1,rare:2,epic:3,legendary:4,mythic:5,secret:6,divine:7})[rarity]??0;
+}
 function openFreeBooster(){
- accrueFreeBoosters();if(data.freeBoosterCount<=0){renderBoosterStatus();return;}data.freeBoosterCount--;const cards=drawFiveUniqueCards(),results=[];
+ if(activeBoosterReveal)return;
+ accrueFreeBoosters();if(data.freeBoosterCount<=0){renderBoosterStatus();return;}
+ data.freeBoosterCount--;
+ const cards=drawFiveUniqueCards(),results=[];
  cards.forEach(card=>{const duplicate=!!data.owned[card.name];data.owned[card.name]=(data.owned[card.name]||0)+1;if(duplicate){const reward=Math.round(card.fragments*(data.fragmentBoost?1.5:1));data.fragments+=reward;data.totalDuplicates++;results.push({card,duplicate,reward});}else{data.daily.discoveries++;results.push({card,duplicate:false,reward:0});}if(['Rare','Epic','Legendary','Mythic','Divine','Secret'].includes(card.rarity))data.daily.rare++;});
+ results.sort((a,b)=>boosterRarityRank(a.card)-boosterRarityRank(b.card));
  data.rolls+=5;data.daily.rolls+=5;if(data.potion>0)data.potion=Math.max(0,data.potion-5);if(data.luckCharges>0)data.luckCharges=Math.max(0,data.luckCharges-5);addXP(50);
- document.getElementById('resultReveal').innerHTML='<h3 class="booster-result-title">TON BOOSTER CONTIENT 5 CARTES</h3><div class="booster-card-grid">'+results.map(({card,duplicate,reward})=>'<div class="booster-result-card"><img src="'+tradingCardArt(card)+'" alt="Carte originale" loading="lazy"><small>'+(duplicate?'DOUBLON · +'+reward+' FRAGMENTS':'NOUVELLE CARTE')+'</small></div>').join('')+'</div>';
- document.getElementById('message').textContent='Booster ouvert : 5 cartes ajoutées à ta collection !';save();renderBoosterStatus();
+ activeBoosterReveal={results,index:0,phase:'opening'};
+ const stage=document.querySelector('.booster-stage'),pack=document.querySelector('.booster-pack'),reveal=document.getElementById('resultReveal');
+ stage.classList.add('booster-opening');pack.classList.add('is-opening');
+ reveal.innerHTML='<div class="booster-opening-caption">LE BOOSTER S’OUVRE…</div>';
+ document.getElementById('message').textContent='Prépare-toi à découvrir tes 5 cartes !';
+ save();renderBoosterStatus();
+ window.setTimeout(()=>{
+  if(!activeBoosterReveal)return;
+  activeBoosterReveal.phase='revealing';
+  stage.classList.remove('booster-opening');pack.classList.remove('is-opening');
+  renderBoosterCardStack();
+ },950);
+}
+function renderBoosterCardStack(){
+ const reveal=document.getElementById('resultReveal');
+ const remaining=activeBoosterReveal.results.length-activeBoosterReveal.index;
+ reveal.innerHTML='<h3 class="booster-result-title">TES CARTES SONT PRÊTES</h3><p class="hint booster-instruction">Clique sur la carte du dessus pour la retourner et découvrir ton tirage.</p><div class="booster-deck" role="button" tabindex="0" aria-label="Retourner la prochaine carte" onclick="revealNextBoosterCard()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();revealNextBoosterCard();}">'+Array.from({length:remaining},(_,i)=>'<div class="booster-card-back" style="--stack-index:'+i+'"><span>GEN</span><b>LEGENDS</b><i>✦</i></div>').join('')+'</div>';
+}
+function revealNextBoosterCard(){
+ if(!activeBoosterReveal||activeBoosterReveal.phase!=='revealing')return;
+ const result=activeBoosterReveal.results[activeBoosterReveal.index];
+ if(!result)return;
+ const {card,duplicate,reward}=result;
+ const reveal=document.getElementById('resultReveal');
+ const rarity=rarityClass(card.rarity);
+ const isDivine=String(card.rarity).toLowerCase()==='divine';
+ const remaining=activeBoosterReveal.results.length-activeBoosterReveal.index-1;
+ const cardHtml='<div class="booster-reveal-wrap '+(isDivine?'divine-pull':'')+'"><div class="booster-flip-card '+rarity+'"><div class="booster-card-back booster-card-back-face"><span>GEN</span><b>LEGENDS</b><i>✦</i></div><div class="booster-card-front"><img src="'+tradingCardArt(card)+'" alt="Carte révélée" loading="eager"><small>'+(duplicate?'DOUBLON · +'+reward+' FRAGMENTS':'NOUVELLE CARTE')+'</small><strong>'+String(card.rarity||'').toUpperCase()+'</strong></div></div></div>';
+ reveal.innerHTML='<h3 class="booster-result-title">CARTE '+(activeBoosterReveal.index+1)+' / 5</h3>'+cardHtml+'<p class="hint booster-instruction">'+(remaining?'Clique à nouveau pour découvrir la carte suivante.':'Clique une dernière fois pour terminer la découverte.')+'</p><div class="booster-stack-mini">'+Array.from({length:remaining},(_,i)=>'<span style="--stack-index:'+i+'"></span>').join('')+'</div>';
+ const flipCard=reveal.querySelector('.booster-flip-card');
+ requestAnimationFrame(()=>flipCard.classList.add('is-flipped'));
+ if(isDivine){
+  const wrap=reveal.querySelector('.booster-reveal-wrap');
+  wrap.classList.add('divine-burst');
+  window.setTimeout(()=>wrap.classList.remove('divine-burst'),1800);
+ }
+ activeBoosterReveal.index++;
+ if(activeBoosterReveal.index>=activeBoosterReveal.results.length){
+  activeBoosterReveal.phase='complete';
+  reveal.querySelector('.booster-instruction').textContent='Toutes tes cartes ont été révélées !';
+  activeBoosterReveal=null;
+ }else{
+  activeBoosterReveal.phase='revealing';
+  reveal.onclick=()=>{reveal.onclick=null;revealNextBoosterCard();};
+ }
 }
 /* ===== BOUTIQUE ===== */
 
