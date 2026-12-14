@@ -1069,6 +1069,16 @@ img,svg,video{max-width:100%}
  #collection .gl-card-info span{font-size:7px!important;padding:3px 4px!important}
 }
 
+
+/* Ajustement du cadrage : dézoom pour garder les créatures entières */
+#collection .gl-card-art{overflow:hidden!important}
+#collection .gl-card-art img{
+ top:-23%!important;
+ height:150%!important;
+ width:100%!important;
+ object-fit:fill!important;
+ object-position:center center!important;
+}
 </style>
 </head>
 
