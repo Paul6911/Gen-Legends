@@ -1080,6 +1080,15 @@ img,svg,video{max-width:100%}
  object-fit:fill!important;
  object-position:center center!important;
 }
+
+/* Recadrage des anciennes cartes : garder uniquement la fenêtre de la créature. */
+#collection .gl-card-art{aspect-ratio:1.34!important;flex:0 0 auto!important;min-height:0!important;width:100%!important}
+#collection .gl-card-art img{position:absolute!important;max-width:none!important;object-fit:fill!important;transform:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important}
+#collection .gl-card-art.gl-source-classic img{left:-5.7%!important;top:-23.2%!important;width:111.4%!important;height:204.5%!important}
+#collection .gl-card-art.gl-source-monster img{left:-6.8%!important;top:-33.5%!important;width:113.6%!important;height:246%!important}
+#collection .gl-card-art.gl-source-pokemon img{left:-6%!important;top:-25%!important;width:112%!important;height:215%!important}
+@media(max-width:600px){#collection .gl-card-art{aspect-ratio:1.28!important}}
+
 </style>
 </head>
 
@@ -1958,7 +1967,9 @@ function tradingCardArt(c){
 function tradingCardMarkup(c,count=0){
  const name=escapeSocialText(c.name);
  const rarity=escapeSocialText(c.rarity);
- return '<div class="gl-card-head"><span class="gl-card-brand">GEN <b>LEGENDS</b></span><span class="gl-card-mark">✦</span></div><div class="gl-card-art"><img class="'+(c.customImage?"gl-card-custom-img":"") +'" src="'+tradingCardArt(c)+'" alt="Illustration originale de '+name+'" loading="lazy"></div><div class="gl-card-info"><strong>'+name+'</strong><span>'+rarity+'</span></div>'+(count>1?'<b class="gl-card-count">×'+count+'</b>':'');
+ const art=tradingCardArt(c);
+ const sourceClass=art.includes("carte-de-monstre-style-")?"gl-source-monster":art.includes("pok%C3%A9mon-style")?"gl-source-pokemon":"gl-source-classic";
+ return '<div class="gl-card-head"><span class="gl-card-brand">GEN <b>LEGENDS</b></span><span class="gl-card-mark">✦</span></div><div class="gl-card-art '+sourceClass+'"><img class="'+(c.customImage?"gl-card-custom-img":"") +'" src="'+art+'" alt="Illustration originale de '+name+'" loading="lazy"></div><div class="gl-card-info"><strong>'+name+'</strong><span>'+rarity+'</span></div>'+(count>1?'<b class="gl-card-count">×'+count+'</b>':'');
 }
 const uniqueCardCatalog=[];
 const cardByImage=new Map();
