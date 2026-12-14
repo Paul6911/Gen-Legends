@@ -922,181 +922,6 @@ img,svg,video{max-width:100%}
 /* Cartes cliquables pour consulter leur taux d'obtention */
 .creature-card[role="button"],.booster-card-front[role="button"]{cursor:pointer}
 .creature-card[role="button"]:focus-visible,.booster-card-front[role="button"]:focus-visible{outline:2px solid #fff0a1;outline-offset:4px}
-
-/* ===== IDENTITÉ VISUELLE ORIGINALE DES CARTES GEN LEGENDS ===== */
-#collection .creature-card{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;min-height:0!important}
-#collection .creature-card:before,#collection .creature-card:after{display:none!important}
-.gl-card{--gl-accent:#aeb8c4;position:relative;isolation:isolate;display:flex;flex-direction:column;gap:7px;width:100%;aspect-ratio:.69;padding:10px;border:1px solid color-mix(in srgb,var(--gl-accent) 75%,#fff);border-radius:16px;overflow:hidden;color:#f4f6fb;background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--gl-accent) 19%,transparent),transparent 55%),linear-gradient(155deg,#1b2634,#0a1019 72%);box-shadow:inset 0 0 25px color-mix(in srgb,var(--gl-accent) 12%,transparent),0 10px 24px #0008;transition:transform .2s,box-shadow .2s}
-.gl-card:before{content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--gl-accent) 36%,transparent);border-radius:11px;pointer-events:none;z-index:-1}
-.gl-card:after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#fff1,transparent 35%,transparent 72%,color-mix(in srgb,var(--gl-accent) 12%,transparent));pointer-events:none;z-index:3}
-#collection .creature-card:hover .gl-card{transform:translateY(-5px);box-shadow:0 15px 32px #000b,0 0 22px color-mix(in srgb,var(--gl-accent) 30%,transparent)}
-.gl-card-head,.gl-card-name,.gl-card-foot{display:flex;justify-content:space-between;align-items:center;gap:5px}
-.gl-card-mark,.gl-card-rarity{font-size:7px;font-weight:950;letter-spacing:1.3px;color:var(--gl-accent)}
-.gl-card-rarity{padding:4px 6px;border:1px solid color-mix(in srgb,var(--gl-accent) 55%,transparent);border-radius:5px}
-.gl-card-art{position:relative;flex:1;min-height:115px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:radial-gradient(ellipse at 50% 55%,color-mix(in srgb,var(--gl-accent) 28%,#182333),#0b111c 70%);border:1px solid color-mix(in srgb,var(--gl-accent) 42%,#344154)}
-.gl-card-art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#080d16aa);pointer-events:none}
-.gl-card-art .creature-3d{width:100%;height:100%;min-height:110px}
-#collection .gl-card-art img.gl-card-custom-img{object-fit:contain;object-position:center;transform:none;background:#080d16}
-.gl-card-world{position:absolute;z-index:2;left:7px;bottom:6px;padding:3px 6px;border-radius:4px;background:#080d16c9;color:#eaf1fa;font-size:7px;font-weight:900;letter-spacing:1.2px}
-.gl-card-name{align-items:flex-start}.gl-card-name strong{font:900 12px Cinzel,Georgia,serif;letter-spacing:.4px;overflow-wrap:anywhere}.gl-card-name span{flex:none;color:var(--gl-accent);font-size:7px;font-weight:950;letter-spacing:.7px}
-.gl-card-power{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--gl-accent) 18%,#101824),#111a27);border-left:3px solid var(--gl-accent)}
-.gl-card-power small,.gl-card-stats small{font-size:7px;font-weight:900;letter-spacing:1px;color:#aab8c8}.gl-card-power b{font:900 17px Cinzel,Georgia,serif;color:#fff}
-.gl-card-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.gl-card-stats span{display:flex;flex-direction:column;align-items:center;padding:5px 2px;border:1px solid #ffffff16;border-radius:6px;background:#ffffff08}.gl-card-stats b{font-size:12px;color:#f5f7fb}
-.gl-card-desc{min-height:28px;margin:0;color:#aab6c5;font-size:8px;line-height:1.35;overflow:hidden}
-.gl-card-foot{margin-top:auto;padding-top:5px;border-top:1px solid #ffffff20;color:#718197;font-size:7px;font-weight:900;letter-spacing:1.2px}
-.gl-card.uncommon{--gl-accent:#68d88b}.gl-card.rare{--gl-accent:#55caff}.gl-card.epic{--gl-accent:#b58aff}.gl-card.legendary{--gl-accent:#ffd36d}.gl-card.mythic{--gl-accent:#ff78cb}.gl-card.divine{--gl-accent:#fff0a0}.gl-card.secret{--gl-accent:#ff6475}
-.gl-card.mythic{box-shadow:inset 0 0 28px #ec489922,0 0 18px #ec489922}.gl-card.divine{box-shadow:inset 0 0 30px #facc1522,0 0 20px #facc1533}.gl-card.secret{box-shadow:inset 0 0 35px #dc262633,0 0 24px #dc262644}
-.detail-card-preview .gl-card{width:min(100%,300px);margin:auto}
-.booster-card-front .gl-card{width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
-.booster-card-front .gl-card-art{min-height:75px}
-.booster-card-front .gl-card-desc,.booster-card-front .gl-card-foot{display:none}
-.booster-card-front>small{display:block;margin-top:5px}
-@media(max-width:600px){#collection{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gl-card{padding:7px;gap:5px}.gl-card-art{min-height:95px}.gl-card-name strong{font-size:10px}.gl-card-power b{font-size:14px}.gl-card-stats b{font-size:10px}}
-
-
-/* Cadre GEN LEGENDS : on conserve intégralement le visuel original des cartes. */
-#collection .creature-card{padding:5px!important;border:2px solid var(--rarity,#8793a1)!important;border-radius:12px!important;background:linear-gradient(145deg,#17202b,#090e15)!important;box-shadow:0 0 10px color-mix(in srgb,var(--rarity,#8793a1) 24%,transparent)!important;overflow:hidden!important}
-#collection .creature-card:before{display:block!important;content:""!important;inset:4px!important;border:1px solid color-mix(in srgb,var(--rarity,#8793a1) 55%,transparent)!important;border-radius:8px!important;pointer-events:none}
-#collection .creature-card:after{display:block!important;color:var(--rarity,#8793a1)!important}
-#collection .tc-full-card{position:relative;z-index:1;width:100%;height:100%;margin:0;padding:0;overflow:hidden;border-radius:7px}
-#collection .tc-full-card img{display:block;width:100%;height:auto;object-fit:contain;border:0;border-radius:7px;box-shadow:none;filter:none;transform:none}
-
-/* ===== CARTES GEN LEGENDS : illustrations conservées, interface originale ===== */
-#collection{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important;gap:16px!important;align-items:stretch}
-#collection .creature-card{
- position:relative!important;display:flex!important;flex-direction:column!important;gap:0!important;
- aspect-ratio:3/4!important;min-height:0!important;height:auto!important;padding:7px!important;
- overflow:hidden!important;text-align:left!important;border:2px solid var(--rarity)!important;
- border-radius:15px!important;background:linear-gradient(155deg,#1b2635,#0b111b 72%)!important;
- box-shadow:0 8px 22px #0008,inset 0 0 22px color-mix(in srgb,var(--rarity) 13%,transparent)!important;
-}
-#collection .creature-card:before{content:""!important;display:block!important;position:absolute!important;inset:4px!important;border:1px solid color-mix(in srgb,var(--rarity) 48%,transparent)!important;border-radius:10px!important;pointer-events:none!important;z-index:2}
-#collection .creature-card:after{display:none!important;content:none!important}
-#collection .creature-card:hover{transform:translateY(-4px)!important;box-shadow:0 12px 28px #000b,0 0 20px color-mix(in srgb,var(--rarity) 30%,transparent)!important}
-#collection .gl-card-art{position:relative;flex:1;min-height:0;width:100%;overflow:hidden;border-radius:9px;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--rarity) 28%,#1a2636),#0b111b 75%);box-shadow:inset 0 0 22px #0008}
-#collection .gl-card-art img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center 43%;transform:scale(1.18);border:0;border-radius:0;box-shadow:none;filter:none}
-#collection .gl-card-info{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 5px 5px;min-height:48px}
-#collection .gl-card-info strong{display:block;min-width:0;margin:0!important;color:#f0f4fa!important;font:800 12px Manrope,Arial,sans-serif!important;letter-spacing:.2px;overflow-wrap:anywhere}
-#collection .gl-card-info span{flex-shrink:0;color:var(--rarity);font-size:9px;font-weight:900;letter-spacing:1px;text-transform:uppercase;padding:4px 6px;border:1px solid color-mix(in srgb,var(--rarity) 55%,transparent);border-radius:6px;background:#080e18}
-#collection .gl-card-count{position:absolute;z-index:4;top:13px;right:13px;padding:5px 8px;border-radius:7px;background:#080e18dd;border:1px solid #ffffff35;color:#fff;font-size:11px}
-@media(max-width:600px){#collection{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}#collection .creature-card{padding:5px!important}#collection .gl-card-info{padding:8px 3px 3px;min-height:43px}#collection .gl-card-info strong{font-size:10px!important}#collection .gl-card-info span{font-size:8px;padding:3px 4px}}
-
-
-/* ===== CORRECTION CARTES : ne montrer que la zone illustration des anciens fichiers ===== */
-#collection .creature-card{aspect-ratio:3/4!important}
-#collection .gl-card-art{
- flex:1 1 auto!important;min-height:0!important;width:100%!important;aspect-ratio:1.38!important;
- position:relative!important;overflow:hidden!important;border-radius:9px!important;
- background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--rarity) 24%,#1a2636),#080e18 78%)!important;
- box-shadow:inset 0 0 24px #0009!important;
-}
-#collection .gl-card-art img{
- position:absolute!important;left:0!important;top:-50%!important;width:100%!important;height:220%!important;
- max-width:none!important;object-fit:fill!important;object-position:center!important;
- transform:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important;
-}
-#collection .gl-card-info{flex:0 0 auto!important;min-height:46px!important}
-#collection .gl-card-info strong{font-size:12px!important}
-#collection .gl-card-count{top:12px!important;right:12px!important}
-.detail-card-preview{
- width:min(100%,360px)!important;margin:12px auto 18px!important;padding:8px!important;
- border:2px solid var(--rarity,#8da0b8)!important;border-radius:17px!important;
- background:linear-gradient(155deg,#1b2635,#0b111b 72%)!important;
- box-shadow:0 12px 32px #0009,0 0 24px color-mix(in srgb,var(--rarity,#8da0b8) 25%,transparent)!important;
-}
-.detail-card-preview .gl-card-art{
- width:100%!important;aspect-ratio:1.35!important;height:auto!important;min-height:0!important;
- position:relative!important;overflow:hidden!important;border-radius:10px!important;
- background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--rarity,#8da0b8) 24%,#1a2636),#080e18 78%)!important;
-}
-.detail-card-preview .gl-card-art img{
- position:absolute!important;left:0!important;top:-50%!important;width:100%!important;height:220%!important;
- object-fit:fill!important;object-position:center!important;transform:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important;
-}
-.detail-card-preview .gl-card-info{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:12px 5px 5px!important}
-.detail-card-preview .gl-card-info strong{color:#f0f4fa!important;font:800 17px Manrope,Arial,sans-serif!important}
-.detail-card-preview .gl-card-info span{color:var(--rarity,#8da0b8)!important;font-size:11px!important;font-weight:900!important;letter-spacing:1px!important;text-transform:uppercase!important}
-.detail-card-preview .gl-card-count{display:none!important}
-
-
-/* ===== GEN LEGENDS — CARTES DE COLLECTION ORIGINALES ===== */
-#collection{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important;gap:18px!important;align-items:stretch!important}
-#collection .creature-card{
- --rarity:#aab6c8;display:flex!important;flex-direction:column!important;position:relative!important;
- aspect-ratio:0.70!important;min-height:0!important;height:auto!important;padding:9px!important;
- overflow:hidden!important;border:1px solid color-mix(in srgb,var(--rarity) 78%,#fff)!important;
- border-radius:15px!important;
- background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--rarity) 22%,#182333),transparent 62%),linear-gradient(155deg,#172231,#080d15 72%)!important;
- box-shadow:0 10px 24px #0009,inset 0 0 0 1px #ffffff18,inset 0 0 26px color-mix(in srgb,var(--rarity) 12%,transparent)!important;
- cursor:pointer;text-align:left!important;transition:transform .2s,box-shadow .2s!important;
-}
-#collection .creature-card:before{content:""!important;display:block!important;position:absolute!important;inset:5px!important;border:1px solid color-mix(in srgb,var(--rarity) 35%,transparent)!important;border-radius:10px!important;pointer-events:none;z-index:4}
-#collection .creature-card:after{display:none!important}
-#collection .creature-card:hover{transform:translateY(-5px)!important;box-shadow:0 15px 30px #000b,0 0 22px color-mix(in srgb,var(--rarity) 30%,transparent)!important}
-#collection .gl-card-head{height:27px;flex:0 0 27px;display:flex;align-items:center;justify-content:space-between;padding:0 5px 7px;position:relative;z-index:2}
-#collection .gl-card-brand{font:900 9px Manrope,Arial,sans-serif;letter-spacing:2px;color:#dce5ef}
-#collection .gl-card-brand b{color:var(--rarity)}
-#collection .gl-card-mark{color:var(--rarity);font-size:16px;text-shadow:0 0 12px var(--rarity)}
-#collection .gl-card-art{
- display:block!important;position:relative!important;flex:1 1 auto!important;min-height:0!important;width:100%!important;
- aspect-ratio:auto!important;overflow:hidden!important;border-radius:8px!important;
- border:1px solid color-mix(in srgb,var(--rarity) 60%,#526176)!important;
- background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--rarity) 25%,#26364a),#090f19 78%)!important;
- box-shadow:inset 0 0 22px #000a,0 0 12px color-mix(in srgb,var(--rarity) 12%,transparent)!important;
-}
-#collection .gl-card-art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#07101a08 55%,#07101a55);pointer-events:none}
-#collection .gl-card-art img{
- position:absolute!important;left:0!important;top:-35%!important;width:100%!important;height:180%!important;
- max-width:none!important;object-fit:fill!important;object-position:center!important;
- transform:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important;
-}
-#collection .gl-card-info{position:relative!important;z-index:2!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:5px!important;flex:0 0 auto!important;min-height:43px!important;padding:8px 3px 1px!important}
-#collection .gl-card-info strong{display:block;min-width:0;margin:0!important;color:#f4f7fb!important;font:900 12px Cinzel,Georgia,serif!important;letter-spacing:.35px;overflow-wrap:anywhere}
-#collection .gl-card-info span{flex-shrink:0;color:var(--rarity)!important;font-size:8px!important;font-weight:950!important;letter-spacing:1px;text-transform:uppercase;padding:4px 6px;border:1px solid color-mix(in srgb,var(--rarity) 55%,transparent);border-radius:5px;background:#080e18}
-#collection .gl-card-count{position:absolute!important;z-index:5!important;top:39px!important;right:13px!important;padding:5px 8px!important;border-radius:7px!important;background:#080e18eF!important;border:1px solid color-mix(in srgb,var(--rarity) 70%,transparent)!important;color:#fff!important;font-size:11px!important}
-#collection .creature-card.common{--rarity:#aab6c8}
-#collection .creature-card.uncommon{--rarity:#62d995}
-#collection .creature-card.rare{--rarity:#55caff}
-#collection .creature-card.epic{--rarity:#b58aff}
-#collection .creature-card.legendary{--rarity:#ffd36d}
-#collection .creature-card.mythic{--rarity:#ff78cb}
-#collection .creature-card.divine{--rarity:#fff0a0}
-#collection .creature-card.secret{--rarity:#ff6475}
-@media(max-width:600px){
- #collection{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
- #collection .creature-card{padding:7px!important}
- #collection .gl-card-info{min-height:39px!important;padding-top:7px!important}
- #collection .gl-card-info strong{font-size:10px!important}
- #collection .gl-card-info span{font-size:7px!important;padding:3px 4px!important}
-}
-
-
-/* Ajustement du cadrage : dézoom pour garder les créatures entières */
-#collection .gl-card-art{overflow:hidden!important}
-#collection .gl-card-art img{
- top:-23%!important;
- height:150%!important;
- width:100%!important;
- object-fit:fill!important;
- object-position:center center!important;
-}
-
-
-
-/* Correctif de sécurité : réafficher intégralement les illustrations pour qu'aucune créature ne disparaisse. */
-#collection .gl-card-art,
-.detail-card-preview .gl-card-art,
-.booster-card-front .gl-card-art{position:relative!important;overflow:hidden!important;background:#101827!important}
-#collection .gl-card-art img,
-.detail-card-preview .gl-card-art img,
-.booster-card-front .gl-card-art img{
- position:absolute!important;inset:0!important;left:0!important;top:0!important;
- width:100%!important;height:100%!important;max-width:100%!important;
- object-fit:contain!important;object-position:center center!important;
- transform:none!important;border:0!important;border-radius:0!important;
- box-shadow:none!important;filter:none!important;
-}
-
 </style>
 </head>
 
@@ -1324,7 +1149,6 @@ img,svg,video{max-width:100%}
   <div id="authSignedIn" style="display:none">
    <div class="badge" id="authIdentity">Connecté</div>
    <p class="hint" id="authPlayerTag"></p>
-   <div id="pakoRewardBox" class="panel" style="display:none;margin:12px 0;padding:14px;border-color:#c8f36a"><h3 style="margin-top:0">🎁 CADEAU PERSONNEL</h3><p class="hint">Récompense réservée au joueur Pako27 : toutes les cartes Mythic, Divine et Secret du catalogue.</p><button onclick="claimPakoRareCards()">RÉCUPÉRER MES CARTES RARES</button><div id="pakoRewardStatus" class="hint" aria-live="polite"></div></div>
    <div class="panel" style="margin:12px 0;padding:14px">
     <h3 style="margin-top:0">SAUVEGARDE CLOUD</h3>
     <p class="hint">La sauvegarde locale reste prioritaire tant que tu ne choisis pas de charger celle du cloud. Une copie de sécurité locale est créée avant tout chargement.</p>
@@ -1372,7 +1196,7 @@ img,svg,video{max-width:100%}
 <section class="page" id="codesPage">
  <div class="panel">
   <h2>CODES CADEAUX</h2>
-  <p class="hint">Entre un code cadeau pour recevoir des fragments ou modifier définitivement ta chance. Chaque code de chance est utilisable une seule fois par compte.</p>
+  <p class="hint">Entre un code valide pour recevoir des fragments. Chaque code ne peut être utilisé qu'une fois sur cette sauvegarde.</p>
   <div class="row"><input id="giftCodeInput" maxlength="32" placeholder="ENTRER UN CODE"><button onclick="redeemGiftCode()">Valider le code</button></div>
   <div id="codeStatus" class="hint" aria-live="polite"></div>
  </div>
@@ -1439,24 +1263,7 @@ async function loadOnlineProfile(){
  if(!onlineUser)return;
  const {data:profile,error}=await onlineClient.from("profiles").select("player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins").eq("id",onlineUser.id).maybeSingle();
  if(error){authMessage("Connecté, mais profil en ligne indisponible : "+error.message,true);return;}
- if(profile){document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;const rewardBox=document.getElementById("pakoRewardBox");if(rewardBox)rewardBox.style.display=profile.player_tag==="GL-C04E2936"?"block":"none";renderMyPublicProfile();}
- const {data:luckProfile}=await onlineClient.from("profiles").select("luck_multiplier").eq("id",onlineUser.id).maybeSingle();
- data.codeLuckMultiplier=Math.max(0.000001,Number(luckProfile?.luck_multiplier)||1);
- update();
-}
-async function claimPakoRareCards(){
- const status=document.getElementById("pakoRewardStatus");
- if(!onlineUser){if(status)status.textContent="Connecte-toi au compte Pako27 pour récupérer ce cadeau.";return;}
- if(status)status.textContent="Vérification du compte…";
- const {data:profile,error}=await onlineClient.from("profiles").select("player_tag").eq("id",onlineUser.id).maybeSingle();
- if(error||!profile||profile.player_tag!=="GL-C04E2936"){if(status)status.textContent="Ce cadeau est réservé au compte Pako27.";return;}
- if(data.pakoRareRewardClaimed){if(status)status.textContent="Ce cadeau a déjà été récupéré sur cette sauvegarde.";return;}
- const rareCards=uniqueCardCatalog.filter(card=>["Mythic","Divine","Secret"].includes(card.rarity));
- rareCards.forEach(card=>{data.owned[card.name]=(Number(data.owned[card.name])||0)+1;});
- data.pakoRareRewardClaimed=true;
- save();
- renderCollection();
- if(status)status.textContent=rareCards.length+" cartes Mythic, Divine et Secret ajoutées à ta collection ! Sauvegarde cloud en cours.";
+ if(profile){document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;renderMyPublicProfile();}
 }
 async function inspectCloudSave(){
  if(!onlineUser)return;
@@ -1588,18 +1395,6 @@ for(let w=0;w<4;w++){
 }
 creatures.push(...generatedCreatures);
 
-/* ===== CARTES PERSONNALISÉES ===== */
-creatures.push(
- {name:"Givralis",emoji:"❄️",rarity:"Legendary",world:1,fragments:45,customImage:"assets/cartes/carte-de-monstre-style-1.jpg",description:"Un gardien légendaire des glaces."},
- {name:"Florélys",emoji:"🌸",rarity:"Legendary",world:3,fragments:45,customImage:"assets/cartes/carte-de-monstre-style-2.jpg",description:"Une légende florale liée à la magie céleste."},
- {name:"Liane-Brasier",emoji:"🌿",rarity:"Uncommon",world:2,fragments:7,customImage:"assets/cartes/fantasy-collectible-trading-card-1.jpg",description:"Une liane vivante animée par les flammes."},
- {name:"Aigle de Magma",emoji:"🦅",rarity:"Uncommon",world:2,fragments:7,customImage:"assets/cartes/fantasy-collectible-trading-card-2.jpg",description:"Un aigle qui plane au-dessus des volcans."},
- {name:"Souverain Infernal",emoji:"🔥",rarity:"Divine",world:2,fragments:180,customImage:"assets/cartes/image%20(2).jpg",description:"Un souverain divin maître des flammes."},
- {name:"Liane-Givre",emoji:"❄️",rarity:"Uncommon",world:1,fragments:7,customImage:"assets/cartes/carte-%C3%A0-collecter-fantasy-1.jpg",active:false,description:"Une liane magique née dans les terres gelées."},
- {name:"Aigle de Cristal",emoji:"🦅",rarity:"Uncommon",world:1,fragments:7,customImage:"assets/cartes/fantasy-collectible-trading-card-2%20(1).jpg",description:"Un aigle aux ailes de cristal glacé."},
- {name:"Souverain Éternel",emoji:"👑",rarity:"Divine",world:1,fragments:180,customImage:"assets/cartes/fantasy-collectible-trading-card-3.jpg",description:"Un souverain divin des glaces éternelles."}
-);
-
 const worlds=[
 {name:"Royaume des Ombres",emoji:"🌑",level:1,boss:"Morvath",bossEmoji:"👹",hp:260,attack:18,defense:5},
 {name:"Royaume du Givre",emoji:"❄️",level:10,boss:"Glacior",bossEmoji:"🧊",hp:430,attack:27,defense:9},
@@ -1656,7 +1451,6 @@ while(data.bossWins.length<4)data.bossWins.push(false);
 data.battleVictories=Number(data.battleVictories)||0;
 data.luckCharges=Number(data.luckCharges)||0;
 data.permanentLuck=Math.min(5,Number(data.permanentLuck)||0);
-data.codeLuckMultiplier=1;
 data.speedUpgrade=!!data.speedUpgrade;
 data.fragmentBoost=!!data.fragmentBoost;
 data.ownedFontSkins=Array.isArray(data.ownedFontSkins)?data.ownedFontSkins:["classic"];
@@ -1927,7 +1721,7 @@ function buyOrEquipSkin(type,id){
 function creatureDropChance(creature){
  const pool=uniqueCardCatalog;
  const rarityList=Object.keys(rarityOdds);
- const luckFactor=(1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0))*Math.max(0.000001,Number(data.codeLuckMultiplier)||1);
+ const luckFactor=1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0);
  const weighted=rarityList.map((rarity,index)=>({rarity,weight:rarityOdds[rarity]*Math.pow(luckFactor,index)}));
  const total=weighted.reduce((sum,item)=>sum+item.weight,0);
  const rarityWeight=weighted.find(item=>item.rarity===creature.rarity)?.weight||0;
@@ -1960,7 +1754,6 @@ function closeCreatureDetails(){
  document.removeEventListener("keydown",handleCreatureModalEscape);
 }
 function tradingCardArt(c){
- if(c.customImage)return c.customImage;
  const rarity=(c.rarity||"Common").toLowerCase();
  let seed=0;for(let i=0;i<(c.name||"").length;i++)seed=(seed*31+c.name.charCodeAt(i))>>>0;
  const variants={
@@ -1976,20 +1769,13 @@ function tradingCardArt(c){
  const choices=variants[rarity];if(!choices)return "assets/cartes/image.jpg";
  return choices[seed%choices.length];
 }
-function tradingCardMarkup(c,count=0){
- const name=escapeSocialText(c.name);
- const rarity=escapeSocialText(c.rarity);
- const art=tradingCardArt(c);
- let decodedArt=art;try{decodedArt=decodeURIComponent(art).toLowerCase();}catch(e){decodedArt=String(art).toLowerCase();}
- const sourceClass=c.customImage?"gl-source-custom":decodedArt.includes("carte-de-monstre-style-")?"gl-source-monster":decodedArt.includes("pokémon-style")?"gl-source-pokemon":decodedArt.includes("fantasy-collectible")?"gl-source-fantasy":"gl-source-classic";
- return '<div class="gl-card-head"><span class="gl-card-brand">GEN <b>LEGENDS</b></span><span class="gl-card-mark">✦</span></div><div class="gl-card-art '+sourceClass+'"><img class="'+(c.customImage?"gl-card-custom-img":"") +'" src="'+art+'" alt="Illustration originale de '+name+'" loading="lazy"></div><div class="gl-card-info"><strong>'+name+'</strong><span>'+rarity+'</span></div>'+(count>1?'<b class="gl-card-count">×'+count+'</b>':'');
-}
+function tradingCardMarkup(c,count=0){return '<div class="tc-full-card"><img src="'+tradingCardArt(c)+'" alt="Carte originale" loading="lazy"></div>';}
 const uniqueCardCatalog=[];
 const cardByImage=new Map();
-for(const creature of creatures){if(creature.active===false)continue;const image=tradingCardArt(creature);if(!cardByImage.has(image)){cardByImage.set(image,creature);uniqueCardCatalog.push(creature);}}
+for(const creature of creatures){const image=tradingCardArt(creature);if(!cardByImage.has(image)){cardByImage.set(image,creature);uniqueCardCatalog.push(creature);}}
 function migrateOwnedCards(){
  const migratedOwned={};
- for(const creature of creatures){if(creature.active===false)continue;const count=Number(data.owned[creature.name])||0;if(!count)continue;const canonical=cardByImage.get(tradingCardArt(creature));if(canonical)migratedOwned[canonical.name]=(migratedOwned[canonical.name]||0)+count;}
+ for(const creature of creatures){const count=Number(data.owned[creature.name])||0;if(!count)continue;const canonical=cardByImage.get(tradingCardArt(creature));if(canonical)migratedOwned[canonical.name]=(migratedOwned[canonical.name]||0)+count;}
  data.owned=migratedOwned;
  data.battleTeam=(data.battleTeam||[]).map(name=>{const old=creatures.find(item=>item.name===name);return old?(cardByImage.get(tradingCardArt(old))||old).name:name;});
 }
@@ -2199,14 +1985,6 @@ async function redeemGiftCode(){
  if(!code){status.textContent="Entre un code.";return;}
  if(!onlineUser){status.textContent="Connecte-toi à ton compte pour utiliser un code.";return;}
  status.textContent="Vérification du code…";
- const {data:luckResult,error:luckError}=await onlineClient.rpc("redeem_luck_code",{input_code:code});
- if(!luckError&&luckResult?.success){
-  data.codeLuckMultiplier=Math.max(0.000001,Number(luckResult.luck_multiplier)||1);
-  save();
-  status.textContent="Code activé définitivement ! Multiplicateur de chance du compte : ×"+data.codeLuckMultiplier.toLocaleString("fr-FR",{maximumFractionDigits:6})+".";
-  input.value="";
-  return;
- }
  const {data:result,error}=await onlineClient.rpc("redeem_gift_code",{input_code:code});
  if(error){status.textContent=error.message;return;}
  const reward=Number(result?.fragments_awarded)||0;
@@ -2240,7 +2018,7 @@ function renderBoosterStatus(){
  timer.textContent='Prochain booster gratuit dans '+String(Math.floor(remaining/60000)).padStart(2,'0')+':'+String(Math.floor((remaining%60000)/1000)).padStart(2,'0');
 }
 function drawFiveUniqueCards(){
- const pool=uniqueCardCatalog.slice(),selected=[];const luckFactor=(1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0))*Math.max(0.000001,Number(data.codeLuckMultiplier)||1);
+ const pool=uniqueCardCatalog.slice(),selected=[];const luckFactor=1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0);
  while(selected.length<5&&pool.length){const weighted=pool.map(card=>({card,weight:(rarityOdds[card.rarity]||1)*Math.pow(luckFactor,Object.keys(rarityOdds).indexOf(card.rarity))}));const total=weighted.reduce((sum,item)=>sum+item.weight,0);let roll=Math.random()*total,chosen=weighted[weighted.length-1].card;for(const item of weighted){roll-=item.weight;if(roll<=0){chosen=item.card;break;}}selected.push(chosen);pool.splice(pool.indexOf(chosen),1);}return selected;
 }
 let activeBoosterReveal=null;
@@ -2283,8 +2061,7 @@ function revealNextBoosterCard(){
  const rarity=rarityClass(card.rarity);
  const isDivine=String(card.rarity).toLowerCase()==='divine';
  const remaining=activeBoosterReveal.results.length-activeBoosterReveal.index-1;
- const cardHtml='<div class="booster-reveal-wrap '+(isDivine?'divine-pull':'')+'"><div class="booster-flip-card '+rarity+'"><div class="booster-card-back booster-card-back-face"><span>GEN</span><b>LEGENDS</b><i>✦</i></div><div class="booster-card-front"><div class="creature-card '+rarity+'" role="button" tabindex="0" aria-label="Voir les chances d’obtention de '+card.name+'" onclick="event.stopPropagation();showCreatureDetails(\''+card.name+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();event.stopPropagation();showCreatureDetails(\''+card.name+'\');}">'+tradingCardMarkup(card,1)+'</div></div></div></div>';
-
+ const cardHtml='<div class="booster-reveal-wrap '+(isDivine?'divine-pull':'')+'"><div class="booster-flip-card '+rarity+'"><div class="booster-card-back booster-card-back-face"><span>GEN</span><b>LEGENDS</b><i>✦</i></div><div class="booster-card-front" role="button" tabindex="0" aria-label="Voir les chances d’obtention de '+card.name+'" onclick="event.stopPropagation();showCreatureDetails(\''+card.name+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();event.stopPropagation();showCreatureDetails(\''+card.name+'\');}"><img src="'+tradingCardArt(card)+'" alt="Carte révélée" loading="eager"><small>'+(duplicate?'DOUBLON · +'+reward+' FRAGMENTS':'NOUVELLE CARTE')+'</small><strong>'+String(card.rarity||'').toUpperCase()+'</strong></div></div></div>';
  reveal.innerHTML='<h3 class="booster-result-title">CARTE '+(activeBoosterReveal.index+1)+' / 5</h3>'+cardHtml+'<p class="hint booster-instruction">'+(remaining?'Clique à nouveau pour découvrir la carte suivante.':'Clique une dernière fois pour terminer la découverte.')+'</p><div class="booster-stack-mini">'+Array.from({length:remaining},(_,i)=>'<span style="--stack-index:'+i+'"></span>').join('')+'</div>';
  const flipCard=reveal.querySelector('.booster-flip-card');
  requestAnimationFrame(()=>flipCard.classList.add('is-flipped'));
