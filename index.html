@@ -962,7 +962,7 @@ img,svg,video{max-width:100%}
 <div class="main-shell">
 <header><div><h1>GEN LEGENDS</h1><div class="subtitle">COLLECTION · INVOCATION · COMBAT</div></div>
 <div class="stats">
- <div class="stat"><span>FRAGMENTS</span><b id="fragments">0</b></div>
+ <div class="stat"><span>GEMMES</span><b id="fragments">0</b></div>
  <div class="stat"><span>ROLLS</span><b id="rolls">0</b></div>
  <div class="stat"><span>DISCOVERED</span><b id="discovered">0/20</b></div>
 </div></header>
@@ -1095,32 +1095,27 @@ img,svg,video{max-width:100%}
    <button class="shop-tab active" data-shop-tab="upgrades" onclick="showShopTab('upgrades',this)">Améliorations</button>
    <button class="shop-tab" data-shop-tab="fonts" onclick="showShopTab('fonts',this)">Polices</button>
    <button class="shop-tab" data-shop-tab="portals" onclick="showShopTab('portals',this)">Portails</button>
-   <button class="shop-tab" data-shop-tab="wallet" onclick="showShopTab('wallet',this)">Fragments</button>
+   <button class="shop-tab" data-shop-tab="wallet" onclick="showShopTab('wallet',this)">Gemmes</button>
   </div>
   <div class="shop-tab-panel active" id="shopTab-upgrades">
    <div class="shop-section-title">AMÉLIORATIONS ET BONUS</div>
   <div class="mission">
    <b>Potion de chance</b>
    <p class="hint">Améliore tes chances pendant les 3 prochaines invocations.</p>
-   <div class="row"><span>Prix : 50 fragments</span><button onclick="buyPotion()">Acheter</button></div>
+   <div class="row"><span>Prix : 50 gemmes</span><button onclick="buyPotion()">Acheter</button></div>
   </div>
   <div class="mission">
    <b>Potion de chance supérieure</b><p class="hint">Augmente la chance pendant 10 tirages.</p>
-   <div class="row"><span>Prix : 150 fragments</span><button onclick="buyItem('luckPotion')">Acheter</button></div>
+   <div class="row"><span>Prix : 150 gemmes</span><button onclick="buyItem('luckPotion')">Acheter</button></div>
   </div>
   <div class="mission">
    <b>Accélérateur</b><p class="hint">Réduit le délai entre les invocations de 5 à 3 secondes.</p>
-   <div class="row"><span>Prix : 300 fragments</span><button onclick="buyItem('speed')">Acheter</button></div>
+   <div class="row"><span>Prix : 300 gemmes</span><button onclick="buyItem('speed')">Acheter</button></div>
    <small id="speedStatus" class="hint"></small>
   </div>
   <div class="mission">
-   <b>Aimant à fragments</b><p class="hint">Amélioration héritée : les doublons ne rapportent plus automatiquement de gemmes.</p>
-   <div class="row"><span>Prix : 500 fragments</span><button onclick="buyItem('fragmentBoost')">Acheter</button></div>
-   <small id="fragmentStatus" class="hint"></small>
-  </div>
-  <div class="mission">
    <b>Chance permanente</b><p class="hint">Améliore légèrement tes chances à chaque invocation. Cumulable jusqu'à 5 fois.</p>
-   <div class="row"><span>Prix : 400 fragments</span><button onclick="buyItem('permanentLuck')">Acheter</button></div>
+   <div class="row"><span>Prix : 400 gemmes</span><button onclick="buyItem('permanentLuck')">Acheter</button></div>
    <small id="luckStatus" class="hint"></small>
   </div>
   </div>
@@ -1212,7 +1207,7 @@ img,svg,video{max-width:100%}
 <section class="page" id="codesPage">
  <div class="panel">
   <h2>CODES CADEAUX</h2>
-  <p class="hint">Entre un code valide pour recevoir des fragments. Chaque code ne peut être utilisé qu'une fois sur cette sauvegarde.</p>
+  <p class="hint">Entre un code valide pour recevoir des gemmes. Chaque code ne peut être utilisé qu'une fois sur cette sauvegarde.</p>
   <div class="row"><input id="giftCodeInput" maxlength="32" placeholder="ENTRER UN CODE"><button onclick="redeemGiftCode()">Valider le code</button></div>
   <div id="codeStatus" class="hint" aria-live="polite"></div>
  </div>
@@ -1666,9 +1661,8 @@ function update(){
  document.getElementById("homeRolls").textContent=data.rolls;
  document.getElementById("homeWorld").textContent=worlds[data.world].emoji+" "+worlds[data.world].name;
  renderBoosterStatus();
- document.getElementById("shopFragments").textContent=data.fragments+" fragments";
+ document.getElementById("shopFragments").textContent=data.fragments+" gemmes";
  document.getElementById("speedStatus").textContent=data.speedUpgrade?"Amélioration possédée":"Non possédé";
- document.getElementById("fragmentStatus").textContent=data.fragmentBoost?"Amélioration possédée":"Non possédé";
  document.getElementById("luckStatus").textContent="Niveau "+data.permanentLuck+"/5 · Charges : "+data.luckCharges;
 
  applyCosmeticSkins();
@@ -2143,18 +2137,16 @@ function buyPotion(){
  buyItem("basicPotion");
 }
 function buyItem(item){
- const prices={basicPotion:50,luckPotion:150,speed:300,fragmentBoost:500,permanentLuck:400};
+ const prices={basicPotion:50,luckPotion:150,speed:300,permanentLuck:400};
  const price=prices[item];
  if(price===undefined)return;
- if(data.fragments<price){document.getElementById("message").textContent="Pas assez de fragments !";return;}
+ if(data.fragments<price){document.getElementById("message").textContent="Pas assez de gemmes !";return;}
  if(item==="speed"&&data.speedUpgrade){document.getElementById("message").textContent="Amélioration déjà possédée !";return;}
- if(item==="fragmentBoost"&&data.fragmentBoost){document.getElementById("message").textContent="Amélioration déjà possédée !";return;}
  if(item==="permanentLuck"&&data.permanentLuck>=5){document.getElementById("message").textContent="Chance permanente au maximum !";return;}
  data.fragments-=price;
  if(item==="basicPotion")data.potion+=3;
  if(item==="luckPotion")data.luckCharges+=10;
  if(item==="speed")data.speedUpgrade=true;
- if(item==="fragmentBoost")data.fragmentBoost=true;
  if(item==="permanentLuck")data.permanentLuck++;
  save();
  document.getElementById("message").textContent="✨ Achat effectué !";
