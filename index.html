@@ -1451,7 +1451,7 @@ creatures.push(
  {name:"Liane-Brasier",emoji:"🌿",rarity:"Uncommon",world:2,fragments:7,customImage:"assets/cartes/fantasy-collectible-trading-card-1.jpg",description:"Une liane vivante animée par les flammes."},
  {name:"Aigle de Magma",emoji:"🦅",rarity:"Uncommon",world:2,fragments:7,customImage:"assets/cartes/fantasy-collectible-trading-card-2.jpg",description:"Un aigle qui plane au-dessus des volcans."},
  {name:"Souverain Infernal",emoji:"🔥",rarity:"Divine",world:2,fragments:180,customImage:"assets/cartes/image%20(2).jpg",description:"Un souverain divin maître des flammes."},
- {name:"Liane-Givre",emoji:"❄️",rarity:"Uncommon",world:1,fragments:7,customImage:"assets/cartes/carte-%C3%A0-collecter-fantasy-1.jpg",description:"Une liane magique née dans les terres gelées."},
+ {name:"Liane-Givre",emoji:"❄️",rarity:"Uncommon",world:1,fragments:7,customImage:"assets/cartes/carte-%C3%A0-collecter-fantasy-1.jpg",active:false,description:"Une liane magique née dans les terres gelées."},
  {name:"Aigle de Cristal",emoji:"🦅",rarity:"Uncommon",world:1,fragments:7,customImage:"assets/cartes/fantasy-collectible-trading-card-2%20(1).jpg",description:"Un aigle aux ailes de cristal glacé."},
  {name:"Souverain Éternel",emoji:"👑",rarity:"Divine",world:1,fragments:180,customImage:"assets/cartes/fantasy-collectible-trading-card-3.jpg",description:"Un souverain divin des glaces éternelles."}
 );
@@ -1850,10 +1850,10 @@ function tradingCardMarkup(c,count=0){
 }
 const uniqueCardCatalog=[];
 const cardByImage=new Map();
-for(const creature of creatures){const image=tradingCardArt(creature);if(!cardByImage.has(image)){cardByImage.set(image,creature);uniqueCardCatalog.push(creature);}}
+for(const creature of creatures){if(creature.active===false)continue;const image=tradingCardArt(creature);if(!cardByImage.has(image)){cardByImage.set(image,creature);uniqueCardCatalog.push(creature);}}
 function migrateOwnedCards(){
  const migratedOwned={};
- for(const creature of creatures){const count=Number(data.owned[creature.name])||0;if(!count)continue;const canonical=cardByImage.get(tradingCardArt(creature));if(canonical)migratedOwned[canonical.name]=(migratedOwned[canonical.name]||0)+count;}
+ for(const creature of creatures){if(creature.active===false)continue;const count=Number(data.owned[creature.name])||0;if(!count)continue;const canonical=cardByImage.get(tradingCardArt(creature));if(canonical)migratedOwned[canonical.name]=(migratedOwned[canonical.name]||0)+count;}
  data.owned=migratedOwned;
  data.battleTeam=(data.battleTeam||[]).map(name=>{const old=creatures.find(item=>item.name===name);return old?(cardByImage.get(tradingCardArt(old))||old).name:name;});
 }
