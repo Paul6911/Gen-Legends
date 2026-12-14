@@ -880,6 +880,21 @@ img,svg,video{max-width:100%}
 .booster-count{display:flex;justify-content:center;align-items:center;gap:16px;margin:6px auto 16px;padding:12px 18px;max-width:320px;border:1px solid #6c5a9c;border-radius:12px;background:#17152a}
 .booster-count span{font-size:10px;letter-spacing:1.5px;color:#c9c1df;font-weight:800}.booster-count strong{font-size:24px;color:#fff}
 #openBoosterBtn{min-width:230px;padding:15px 24px;font-weight:900;letter-spacing:1.5px}#openBoosterBtn:disabled{opacity:.45;cursor:not-allowed}
+.sale-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px;margin:14px 0;background:#111e31;border:1px solid #344763;border-radius:12px}
+.sale-toolbar .hint{margin:5px 0 0}
+#collection .creature-card{min-height:0;aspect-ratio:auto;padding:8px!important;display:flex;flex-direction:column;gap:8px}
+.collection-card-art{position:relative;cursor:pointer}
+.collection-card-art .tc-full-card img{display:block;width:100%;height:auto}
+.collection-card-art .count{z-index:2;top:8px;right:8px}
+.sale-controls{display:flex;flex-direction:column;gap:7px;font-size:11px;color:#c5d2e3}
+.sale-controls>span{color:var(--lime);font-weight:800}
+.sale-controls label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sale-controls input{width:76px;padding:7px}
+.booster-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;align-items:start}
+.booster-result-card{padding:10px;background:#111e31;border:1px solid #344763;border-radius:12px;box-shadow:0 8px 20px #0004}
+.booster-result-card img{width:100%;height:auto;display:block}
+.booster-result-card strong,.booster-result-card small{display:block;text-align:center;margin-top:7px}
+.booster-result-card small{font-size:9px;color:#b9c9e2}
 .booster-results{margin-top:24px}.booster-result-title{font-size:16px;letter-spacing:2px;margin:0 0 16px}
 .booster-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;align-items:start}
 .booster-result-card{min-width:0;text-align:center}.booster-result-card img{display:block;width:100%;height:auto;object-fit:contain;border:0;border-radius:0;box-shadow:none;filter:none}
@@ -960,7 +975,7 @@ img,svg,video{max-width:100%}
 <div class="main-shell">
 <header><div><h1>GEN LEGENDS</h1><div class="subtitle">COLLECTION · INVOCATION · COMBAT</div></div>
 <div class="stats">
- <div class="stat"><span>FRAGMENTS</span><b id="fragments">0</b></div>
+ <div class="stat"><span>GEMMES</span><b id="fragments">0</b></div>
  <div class="stat"><span>ROLLS</span><b id="rolls">0</b></div>
  <div class="stat"><span>DISCOVERED</span><b id="discovered">0/20</b></div>
 </div></header>
@@ -1014,8 +1029,9 @@ img,svg,video{max-width:100%}
 <section class="page" id="bestiaryPage">
  <div class="panel">
   <h2>BESTIAIRE</h2>
-  <p class="hint">Une collection de cartes originales : une seule carte par illustration. Les doublons sont convertis en fragments.</p>
+  <p class="hint">Gère ta collection et vends les cartes dont tu n’as plus besoin pour gagner des gemmes. Les doublons restent dans ton bestiaire jusqu’à leur vente.</p>
   <div class="row" style="margin:12px 0"><span class="badge" id="dexCount">0 créature découverte</span><span class="badge">8 niveaux de rareté</span></div>
+  <div class="sale-toolbar"><div><b id="saleSummary">0 carte sélectionnée · 0 gemme</b><p class="hint">Choisis combien d’exemplaires vendre pour chaque carte.</p></div><button onclick="sellSelectedCards()">VENDRE LES CARTES SÉLECTIONNÉES</button></div>
   <div class="collection" id="collection"></div>
  </div>
 </section>
@@ -1092,32 +1108,27 @@ img,svg,video{max-width:100%}
    <button class="shop-tab active" data-shop-tab="upgrades" onclick="showShopTab('upgrades',this)">Améliorations</button>
    <button class="shop-tab" data-shop-tab="fonts" onclick="showShopTab('fonts',this)">Polices</button>
    <button class="shop-tab" data-shop-tab="portals" onclick="showShopTab('portals',this)">Portails</button>
-   <button class="shop-tab" data-shop-tab="wallet" onclick="showShopTab('wallet',this)">Fragments</button>
+   <button class="shop-tab" data-shop-tab="wallet" onclick="showShopTab('wallet',this)">Gemmes</button>
   </div>
   <div class="shop-tab-panel active" id="shopTab-upgrades">
    <div class="shop-section-title">AMÉLIORATIONS ET BONUS</div>
   <div class="mission">
    <b>Potion de chance</b>
    <p class="hint">Améliore tes chances pendant les 3 prochaines invocations.</p>
-   <div class="row"><span>Prix : 50 fragments</span><button onclick="buyPotion()">Acheter</button></div>
+   <div class="row"><span>Prix : 50 gemmes</span><button onclick="buyPotion()">Acheter</button></div>
   </div>
   <div class="mission">
    <b>Potion de chance supérieure</b><p class="hint">Augmente la chance pendant 10 tirages.</p>
-   <div class="row"><span>Prix : 150 fragments</span><button onclick="buyItem('luckPotion')">Acheter</button></div>
+   <div class="row"><span>Prix : 150 gemmes</span><button onclick="buyItem('luckPotion')">Acheter</button></div>
   </div>
   <div class="mission">
    <b>Accélérateur</b><p class="hint">Réduit le délai entre les invocations de 5 à 3 secondes.</p>
-   <div class="row"><span>Prix : 300 fragments</span><button onclick="buyItem('speed')">Acheter</button></div>
+   <div class="row"><span>Prix : 300 gemmes</span><button onclick="buyItem('speed')">Acheter</button></div>
    <small id="speedStatus" class="hint"></small>
   </div>
   <div class="mission">
-   <b>Aimant à fragments</b><p class="hint">Gagne 50 % de fragments supplémentaires sur les doublons.</p>
-   <div class="row"><span>Prix : 500 fragments</span><button onclick="buyItem('fragmentBoost')">Acheter</button></div>
-   <small id="fragmentStatus" class="hint"></small>
-  </div>
-  <div class="mission">
    <b>Chance permanente</b><p class="hint">Améliore légèrement tes chances à chaque invocation. Cumulable jusqu'à 5 fois.</p>
-   <div class="row"><span>Prix : 400 fragments</span><button onclick="buyItem('permanentLuck')">Acheter</button></div>
+   <div class="row"><span>Prix : 400 gemmes</span><button onclick="buyItem('permanentLuck')">Acheter</button></div>
    <small id="luckStatus" class="hint"></small>
   </div>
   </div>
@@ -1133,8 +1144,8 @@ img,svg,video{max-width:100%}
   </div>
   <div class="shop-tab-panel" id="shopTab-wallet">
    <div class="shop-section-title">TON SOLDE</div>
-   <div class="wallet-card"><span class="wallet-number" id="shopFragments">0</span><span class="wallet-label">FRAGMENTS DISPONIBLES</span></div>
-   <p class="hint">Les fragments sont gagnés lorsque tu obtiens une créature déjà présente dans ton bestiaire. Utilise-les pour acheter des améliorations et des skins.</p>
+   <div class="wallet-card"><span class="wallet-number" id="shopFragments">0</span><span class="wallet-label">GEMMES DISPONIBLES</span></div>
+   <p class="hint">Les gemmes sont gagnées en vendant les cartes de ton bestiaire. Utilise-les pour acheter des améliorations et des skins.</p>
   </div>
  </div>
 </section>
@@ -1209,7 +1220,7 @@ img,svg,video{max-width:100%}
 <section class="page" id="codesPage">
  <div class="panel">
   <h2>CODES CADEAUX</h2>
-  <p class="hint">Entre un code valide pour recevoir des fragments. Chaque code ne peut être utilisé qu'une fois sur cette sauvegarde.</p>
+  <p class="hint">Entre un code valide pour recevoir des gemmes. Chaque code ne peut être utilisé qu'une fois sur cette sauvegarde.</p>
   <div class="row"><input id="giftCodeInput" maxlength="32" placeholder="ENTRER UN CODE"><button onclick="redeemGiftCode()">Valider le code</button></div>
   <div id="codeStatus" class="hint" aria-live="polite"></div>
  </div>
@@ -1663,9 +1674,8 @@ function update(){
  document.getElementById("homeRolls").textContent=data.rolls;
  document.getElementById("homeWorld").textContent=worlds[data.world].emoji+" "+worlds[data.world].name;
  renderBoosterStatus();
- document.getElementById("shopFragments").textContent=data.fragments+" fragments";
+ document.getElementById("shopFragments").textContent=data.fragments+" gemmes";
  document.getElementById("speedStatus").textContent=data.speedUpgrade?"Amélioration possédée":"Non possédé";
- document.getElementById("fragmentStatus").textContent=data.fragmentBoost?"Amélioration possédée":"Non possédé";
  document.getElementById("luckStatus").textContent="Niveau "+data.permanentLuck+"/5 · Charges : "+data.luckCharges;
 
  applyCosmeticSkins();
@@ -1795,12 +1805,44 @@ function migrateOwnedCards(){
  data.battleTeam=(data.battleTeam||[]).map(name=>{const old=creatures.find(item=>item.name===name);return old?(cardByImage.get(tradingCardArt(old))||old).name:name;});
 }
 migrateOwnedCards();
+function cardSalePrice(card){
+ const prices={common:1,uncommon:2,rare:5,epic:10,legendary:25,mythic:50,divine:100,secret:500};
+ return prices[String(card.rarity||"common").toLowerCase()]||0;
+}
+function updateSaleSummary(){
+ let count=0,total=0;
+ document.querySelectorAll("[data-sale-qty]").forEach(input=>{
+  const card=uniqueCardCatalog.find(c=>c.name===input.dataset.saleQty);
+  const qty=Math.max(0,Math.min(Number(data.owned[input.dataset.saleQty])||0,Math.floor(Number(input.value)||0)));
+  if(card){count+=qty;total+=qty*cardSalePrice(card);}
+ });
+ const summary=document.getElementById("saleSummary");
+ if(summary)summary.textContent=count+" carte"+(count>1?"s":"")+" sélectionnée"+(count>1?"s":"")+" · "+total+" gemme"+(total>1?"s":"");
+}
+function sellSelectedCards(){
+ let sold=0,gems=0;
+ document.querySelectorAll("[data-sale-qty]").forEach(input=>{
+  const name=input.dataset.saleQty,card=uniqueCardCatalog.find(c=>c.name===name);
+  const owned=Math.max(0,Number(data.owned[name])||0),qty=Math.max(0,Math.min(owned,Math.floor(Number(input.value)||0)));
+  if(!card||!qty)return;
+  data.owned[name]=owned-qty;if(!data.owned[name])delete data.owned[name];
+  sold+=qty;gems+=qty*cardSalePrice(card);
+  if(!data.owned[name])data.battleTeam=(data.battleTeam||[]).map(n=>n===name?"":n);
+ });
+ if(!sold){document.getElementById("saleSummary").textContent="Choisis au moins une carte à vendre.";return;}
+ data.fragments+=gems;save();
+ document.getElementById("message").textContent="Vente réussie : "+sold+" carte"+(sold>1?"s":"")+" vendue"+(sold>1?"s":"")+" pour "+gems+" gemme"+(gems>1?"s":"")+" !";
+}
 function renderCollection(){
  let html="";
- uniqueCardCatalog.forEach(c=>{if(!data.owned[c.name])return;html+='<div class="creature-card '+rarityClass(c.rarity)+'" role="button" tabindex="0" aria-label="Voir les détails de '+c.name+'" onclick="showCreatureDetails(\''+c.name+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();showCreatureDetails(\''+c.name+'\');}">'+tradingCardMarkup(c,data.owned[c.name])+'</div>';});
+ uniqueCardCatalog.forEach(c=>{
+  const owned=Number(data.owned[c.name])||0;if(!owned)return;
+  const price=cardSalePrice(c);
+  html+='<div class="creature-card '+rarityClass(c.rarity)+'"><div class="collection-card-art" role="button" tabindex="0" aria-label="Voir les détails de '+c.name+'" onclick="showCreatureDetails(\''+c.name+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();showCreatureDetails(\''+c.name+'\');}">'+tradingCardMarkup(c,owned)+'<span class="count">×'+owned+'</span></div><div class="sale-controls"><span>'+price+' gemme'+(price>1?"s":"")+' / carte</span><label>À vendre <input type="number" min="0" max="'+owned+'" value="0" step="1" data-sale-qty="'+c.name+'" onchange="updateSaleSummary()" oninput="updateSaleSummary()"></label></div></div>';
+ });
  document.getElementById("collection").innerHTML=html||'<p class="hint">Ton bestiaire est encore vide. Ouvre ton premier booster !</p>';
+ updateSaleSummary();
 }
-
 /* ===== ROYAUMES ===== */
 
 function renderWorlds(){
@@ -2015,7 +2057,7 @@ async function redeemGiftCode(){
  if(error){status.textContent=error.message;return;}
  const reward=Number(result?.fragments_awarded)||0;
  data.fragments+=reward;save();
- status.textContent="Code validé : +"+reward+" fragments !";
+ status.textContent="Code validé : +"+reward+" gemmes !";
  input.value="";
  await syncOnlineProfile();
 }
@@ -2057,7 +2099,7 @@ function openFreeBooster(){
  accrueFreeBoosters();if(data.freeBoosterCount<=0){renderBoosterStatus();return;}
  data.freeBoosterCount--;
  const cards=drawFiveUniqueCards(),results=[];
- cards.forEach(card=>{const duplicate=!!data.owned[card.name];data.owned[card.name]=(data.owned[card.name]||0)+1;if(duplicate){const reward=Math.round(card.fragments*(data.fragmentBoost?1.5:1));data.fragments+=reward;data.totalDuplicates++;results.push({card,duplicate,reward});}else{data.daily.discoveries++;results.push({card,duplicate:false,reward:0});}if(['Rare','Epic','Legendary','Mythic','Divine','Secret'].includes(card.rarity))data.daily.rare++;});
+ cards.forEach(card=>{const duplicate=!!data.owned[card.name];data.owned[card.name]=(data.owned[card.name]||0)+1;if(duplicate)data.totalDuplicates++;else data.daily.discoveries++;results.push({card,duplicate,reward:0});if(['Rare','Epic','Legendary','Mythic','Divine','Secret'].includes(card.rarity))data.daily.rare++;});
  results.sort((a,b)=>boosterRarityRank(a.card)-boosterRarityRank(b.card));
  data.rolls+=5;data.daily.rolls+=5;if(data.potion>0)data.potion=Math.max(0,data.potion-5);if(data.luckCharges>0)data.luckCharges=Math.max(0,data.luckCharges-5);addXP(50);
  activeBoosterReveal={results,index:0,phase:'opening'};
@@ -2076,35 +2118,31 @@ function openFreeBooster(){
 function renderBoosterCardStack(){
  const reveal=document.getElementById('resultReveal');
  const remaining=activeBoosterReveal.results.length-activeBoosterReveal.index;
- reveal.innerHTML='<h3 class="booster-result-title">TES CARTES SONT PRÊTES</h3><p class="hint booster-instruction">Clique sur la carte du dessus pour la retourner et découvrir ton tirage.</p><div class="booster-deck" role="button" tabindex="0" aria-label="Retourner la prochaine carte" onclick="revealNextBoosterCard()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();revealNextBoosterCard();}">'+Array.from({length:remaining},(_,i)=>'<div class="booster-card-back" style="--stack-index:'+i+'"><span>GEN</span><b>LEGENDS</b><i>✦</i></div>').join('')+'</div>';
+ reveal.innerHTML='<h3 class="booster-result-title">TES CARTES SONT PRÊTES</h3><p class="hint booster-instruction">Retourne les cartes une par une ou affiche les 5 d’un seul coup.</p><div class="booster-deck" role="button" tabindex="0" aria-label="Retourner la prochaine carte" onclick="revealNextBoosterCard()">'+Array.from({length:remaining},(_,i)=>'<div class="booster-card-back" style="--stack-index:'+i+'"><span>GEN</span><b>LEGENDS</b><i>✦</i></div>').join('')+'</div><button onclick="event.stopPropagation();revealAllBoosterCards()">OUVRIR LES 5 CARTES EN MÊME TEMPS</button>';
+}
+function revealAllBoosterCards(){
+ if(!activeBoosterReveal||activeBoosterReveal.phase!=='revealing')return;
+ const results=activeBoosterReveal.results;
+ const html=results.map((result,index)=>{
+  const card=result.card,rarity=rarityClass(card.rarity),isDivine=String(card.rarity).toLowerCase()==='divine';
+  return '<div class="booster-result-card '+rarity+(isDivine?' divine-pull':'')+'"><img src="'+tradingCardArt(card)+'" alt="Carte '+(index+1)+' : '+card.name+'" loading="eager"><strong>'+card.name+'</strong><small>'+String(card.rarity||'').toUpperCase()+'</small><small>'+(result.duplicate?'CARTE EN DOUBLE':'NOUVELLE CARTE')+'</small></div>';
+ }).join('');
+ document.getElementById('resultReveal').innerHTML='<h3 class="booster-result-title">TES 5 CARTES</h3><div class="booster-card-grid">'+html+'</div><p class="hint booster-instruction">Toutes tes cartes ont été révélées ! Elles sont maintenant dans ton bestiaire.</p>';
+ activeBoosterReveal.phase='complete';activeBoosterReveal=null;
 }
 function revealNextBoosterCard(){
  if(!activeBoosterReveal||activeBoosterReveal.phase!=='revealing')return;
- const result=activeBoosterReveal.results[activeBoosterReveal.index];
- if(!result)return;
- const {card,duplicate,reward}=result;
- const reveal=document.getElementById('resultReveal');
- const rarity=rarityClass(card.rarity);
- const isDivine=String(card.rarity).toLowerCase()==='divine';
+ const result=activeBoosterReveal.results[activeBoosterReveal.index];if(!result)return;
+ const {card,duplicate}=result,reveal=document.getElementById('resultReveal');
+ const rarity=rarityClass(card.rarity),isDivine=String(card.rarity).toLowerCase()==='divine';
  const remaining=activeBoosterReveal.results.length-activeBoosterReveal.index-1;
- const cardHtml='<div class="booster-reveal-wrap '+(isDivine?'divine-pull':'')+'"><div class="booster-flip-card '+rarity+'"><div class="booster-card-back booster-card-back-face"><span>GEN</span><b>LEGENDS</b><i>✦</i></div><div class="booster-card-front" role="button" tabindex="0" aria-label="Voir les chances d’obtention de '+card.name+'" onclick="event.stopPropagation();showCreatureDetails(\''+card.name+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();event.stopPropagation();showCreatureDetails(\''+card.name+'\');}"><img src="'+tradingCardArt(card)+'" alt="Carte révélée" loading="eager"><small>'+(duplicate?'DOUBLON · +'+reward+' FRAGMENTS':'NOUVELLE CARTE')+'</small><strong>'+String(card.rarity||'').toUpperCase()+'</strong></div></div></div>';
- reveal.innerHTML='<h3 class="booster-result-title">CARTE '+(activeBoosterReveal.index+1)+' / 5</h3>'+cardHtml+'<p class="hint booster-instruction">'+(remaining?'Clique à nouveau pour découvrir la carte suivante.':'Clique une dernière fois pour terminer la découverte.')+'</p><div class="booster-stack-mini">'+Array.from({length:remaining},(_,i)=>'<span style="--stack-index:'+i+'"></span>').join('')+'</div>';
- const flipCard=reveal.querySelector('.booster-flip-card');
- requestAnimationFrame(()=>flipCard.classList.add('is-flipped'));
- if(isDivine){
-  const wrap=reveal.querySelector('.booster-reveal-wrap');
-  wrap.classList.add('divine-burst');
-  window.setTimeout(()=>wrap.classList.remove('divine-burst'),1800);
- }
+ const cardHtml='<div class="booster-reveal-wrap '+(isDivine?'divine-pull':'')+'"><div class="booster-flip-card '+rarity+'"><div class="booster-card-back booster-card-back-face"><span>GEN</span><b>LEGENDS</b><i>✦</i></div><div class="booster-card-front" role="button" tabindex="0" aria-label="Voir les détails de '+card.name+'" onclick="event.stopPropagation();showCreatureDetails(\''+card.name+'\')"><img src="'+tradingCardArt(card)+'" alt="Carte révélée" loading="eager"><small>'+(duplicate?'CARTE EN DOUBLE':'NOUVELLE CARTE')+'</small><strong>'+String(card.rarity||'').toUpperCase()+'</strong></div></div></div>';
+ reveal.innerHTML='<h3 class="booster-result-title">CARTE '+(activeBoosterReveal.index+1)+' / 5</h3>'+cardHtml+'<p class="hint booster-instruction">'+(remaining?'Clique pour découvrir la suivante.':'Toutes tes cartes ont été révélées !')+'</p>'+(remaining?'<button onclick="event.stopPropagation();revealAllBoosterCards()">OUVRIR LES CARTES RESTANTES</button>':'');
+ const flipCard=reveal.querySelector('.booster-flip-card');requestAnimationFrame(()=>flipCard.classList.add('is-flipped'));
+ if(isDivine){const wrap=reveal.querySelector('.booster-reveal-wrap');wrap.classList.add('divine-burst');window.setTimeout(()=>wrap.classList.remove('divine-burst'),1800);}
  activeBoosterReveal.index++;
- if(activeBoosterReveal.index>=activeBoosterReveal.results.length){
-  activeBoosterReveal.phase='complete';
-  reveal.querySelector('.booster-instruction').textContent='Toutes tes cartes ont été révélées !';
-  activeBoosterReveal=null;
- }else{
-  activeBoosterReveal.phase='revealing';
-  reveal.onclick=()=>{reveal.onclick=null;revealNextBoosterCard();};
- }
+ if(activeBoosterReveal.index>=activeBoosterReveal.results.length){activeBoosterReveal.phase='complete';activeBoosterReveal=null;}
+ else{activeBoosterReveal.phase='revealing';reveal.onclick=()=>{reveal.onclick=null;revealNextBoosterCard();};}
 }
 /* ===== BOUTIQUE ===== */
 
@@ -2112,18 +2150,16 @@ function buyPotion(){
  buyItem("basicPotion");
 }
 function buyItem(item){
- const prices={basicPotion:50,luckPotion:150,speed:300,fragmentBoost:500,permanentLuck:400};
+ const prices={basicPotion:50,luckPotion:150,speed:300,permanentLuck:400};
  const price=prices[item];
  if(price===undefined)return;
- if(data.fragments<price){document.getElementById("message").textContent="Pas assez de fragments !";return;}
+ if(data.fragments<price){document.getElementById("message").textContent="Pas assez de gemmes !";return;}
  if(item==="speed"&&data.speedUpgrade){document.getElementById("message").textContent="Amélioration déjà possédée !";return;}
- if(item==="fragmentBoost"&&data.fragmentBoost){document.getElementById("message").textContent="Amélioration déjà possédée !";return;}
  if(item==="permanentLuck"&&data.permanentLuck>=5){document.getElementById("message").textContent="Chance permanente au maximum !";return;}
  data.fragments-=price;
  if(item==="basicPotion")data.potion+=3;
  if(item==="luckPotion")data.luckCharges+=10;
  if(item==="speed")data.speedUpgrade=true;
- if(item==="fragmentBoost")data.fragmentBoost=true;
  if(item==="permanentLuck")data.permanentLuck++;
  save();
  document.getElementById("message").textContent="✨ Achat effectué !";
