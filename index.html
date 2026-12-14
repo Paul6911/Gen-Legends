@@ -2044,7 +2044,7 @@ async function redeemGiftCode(){
  if(error){status.textContent=error.message;return;}
  const reward=Number(result?.fragments_awarded)||0;
  data.fragments+=reward;save();
- status.textContent="Code validé : +"+reward+" fragments !";
+ status.textContent="Code validé : +"+reward+" gemmes !";
  input.value="";
  await syncOnlineProfile();
 }
