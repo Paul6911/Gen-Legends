@@ -1996,7 +1996,7 @@ function renderCollection(){
  ownedCards.forEach(c=>{
   const owned=Number(data.owned[c.name])||0;
   const price=cardSalePrice(c);
-  html+='<div class="creature-card '+rarityClass(c.rarity)+'"><div class="collection-card-art" role="button" tabindex="0" aria-label="Voir les détails de '+c.name+'" onclick="showCreatureDetails(\\''+c.name+'\\')" onkeydown="if(event.key===\\'Enter\\'||event.key===\\' \\'){event.preventDefault();showCreatureDetails(\\''+c.name+'\\');}">'+tradingCardMarkup(c,owned)+'<span class="count">×'+owned+'</span></div><div class="sale-controls"><span>'+price+' gemme'+(price>1?"s":"")+' / carte</span><label>À vendre <input type="number" min="0" max="'+owned+'" value="0" step="1" data-sale-qty="'+c.name+'" onchange="updateSaleSummary()" oninput="updateSaleSummary()"></label></div></div>';
+  html+='<div class="creature-card '+rarityClass(c.rarity)+'"><div class="collection-card-art" role="button" tabindex="0" aria-label="Voir les détails de '+c.name+'" onclick="showCreatureDetails(\''+c.name+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();showCreatureDetails(\''+c.name+'\');}">'+tradingCardMarkup(c,owned)+'<span class="count">×'+owned+'</span></div><div class="sale-controls"><span>'+price+' gemme'+(price>1?"s":"")+' / carte</span><label>À vendre <input type="number" min="0" max="'+owned+'" value="0" step="1" data-sale-qty="'+c.name+'" onchange="updateSaleSummary()" oninput="updateSaleSummary()"></label></div></div>';
  });
  document.getElementById("collection").innerHTML=html||'<p class="hint">Ton bestiaire est encore vide. Ouvre ton premier booster !</p>';
  updateSaleSummary();
