@@ -989,10 +989,10 @@ img,svg,video{max-width:100%}
 <section class="page" id="summonPage">
  <div class="panel booster-panel" style="text-align:center">
   <h2>BOOSTERS DE CARTES</h2>
-  <p class="hint">Un booster gratuit toutes les 5 minutes. Tes boosters s'accumulent même quand tu ne joues pas.</p>
+  <p class="hint">Un booster gratuit toutes les 3 minutes. Tes boosters s'accumulent même quand tu ne joues pas.</p>
   <div class="booster-stage"><div class="booster-pack" role="button" tabindex="0" aria-label="Ouvrir le booster" onclick="openFreeBooster()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFreeBooster();}"><span>GEN</span><b>LEGENDS</b><i>✦ ✧ ✦</i><small>5 CARTES</small><em class="booster-pack-hint">CLIQUER POUR OUVRIR</em></div></div>
   <div class="booster-count"><span>BOOSTERS DISPONIBLES</span><strong id="freeBoosterCount">0</strong></div>
-  <div class="timer" id="timer">Prochain booster gratuit dans 05:00</div>
+  <div class="timer" id="timer">Prochain booster gratuit dans 03:00</div>
   <div class="message" id="message">Chaque booster contient 5 cartes différentes.</div>
   <div id="resultReveal" class="booster-results"></div>
  </div>
@@ -1302,7 +1302,7 @@ async function downloadCloudSave(){
   localStorage.setItem("genLegends_backup_before_cloud",JSON.stringify(data));
   data={...data,...row.save_data};
   data.freeBoosterCount=Math.max(0,Math.floor(Number(data.freeBoosterCount)||0));
-  data.nextFreeBoosterAt=Number(data.nextFreeBoosterAt)||(Date.now()+300000);
+  data.nextFreeBoosterAt=Number(data.nextFreeBoosterAt)||(Date.now()+180000);data.nextFreeBoosterAt=Math.min(data.nextFreeBoosterAt,Date.now()+180000);
   data.owned=data.owned&&typeof data.owned==="object"?data.owned:{};
   migrateOwnedCards();
   accrueFreeBoosters();
@@ -1443,7 +1443,7 @@ data.world=Number(data.world)||0;
 if(data.world<0||data.world>=worlds.length)data.world=0;
 data.totalDuplicates=Number(data.totalDuplicates)||0;
 data.freeBoosterCount=Math.max(0,Math.floor(Number(data.freeBoosterCount)||0));
-data.nextFreeBoosterAt=Number(data.nextFreeBoosterAt)||(Date.now()+300000);
+data.nextFreeBoosterAt=Number(data.nextFreeBoosterAt)||(Date.now()+180000);
 data.daily=data.daily||{date:"",rolls:0,discoveries:0,rare:0};
 data.battleTeam=Array.isArray(data.battleTeam)?data.battleTeam:[];
 data.bossWins=Array.isArray(data.bossWins)?data.bossWins:[false,false,false,false];
@@ -2006,7 +2006,7 @@ function addXP(amount){
 /* ===== INVOCATIONS ===== */
 
 function accrueFreeBoosters(){
- const now=Date.now(),interval=300000;if(!Number.isFinite(data.nextFreeBoosterAt)||data.nextFreeBoosterAt<=0)data.nextFreeBoosterAt=now+interval;if(now<data.nextFreeBoosterAt)return false;
+ const now=Date.now(),interval=180000;if(!Number.isFinite(data.nextFreeBoosterAt)||data.nextFreeBoosterAt<=0)data.nextFreeBoosterAt=now+interval;if(now<data.nextFreeBoosterAt)return false;
  const gained=Math.floor((now-data.nextFreeBoosterAt)/interval)+1;data.freeBoosterCount+=gained;data.nextFreeBoosterAt+=gained*interval;
  try{localStorage.setItem('genLegends',JSON.stringify(data));scheduleCloudSave();}catch(error){console.warn('Sauvegarde des boosters indisponible',error);}return true;
 }
