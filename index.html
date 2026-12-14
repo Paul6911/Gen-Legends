@@ -1227,6 +1227,11 @@ async function downloadCloudSave(){
  try{
   localStorage.setItem("genLegends_backup_before_cloud",JSON.stringify(data));
   data={...data,...row.save_data};
+  data.freeBoosterCount=Math.max(0,Math.floor(Number(data.freeBoosterCount)||0));
+  data.nextFreeBoosterAt=Number(data.nextFreeBoosterAt)||(Date.now()+300000);
+  data.owned=data.owned&&typeof data.owned==="object"?data.owned:{};
+  migrateOwnedCards();
+  accrueFreeBoosters();
   data.owned=data.owned&&typeof data.owned==="object"?data.owned:{};
   data.friends=Array.isArray(data.friends)?data.friends:[];
   data.battleTeam=Array.isArray(data.battleTeam)?data.battleTeam:[];
@@ -1694,10 +1699,13 @@ function tradingCardMarkup(c,count=0){return '<div class="tc-full-card"><img src
 const uniqueCardCatalog=[];
 const cardByImage=new Map();
 for(const creature of creatures){const image=tradingCardArt(creature);if(!cardByImage.has(image)){cardByImage.set(image,creature);uniqueCardCatalog.push(creature);}}
-const migratedOwned={};
-for(const creature of creatures){const count=Number(data.owned[creature.name])||0;if(!count)continue;const canonical=cardByImage.get(tradingCardArt(creature));if(canonical)migratedOwned[canonical.name]=(migratedOwned[canonical.name]||0)+count;}
-data.owned=migratedOwned;
-data.battleTeam=(data.battleTeam||[]).map(name=>{const old=creatures.find(item=>item.name===name);return old?(cardByImage.get(tradingCardArt(old))||old).name:name;});
+function migrateOwnedCards(){
+ const migratedOwned={};
+ for(const creature of creatures){const count=Number(data.owned[creature.name])||0;if(!count)continue;const canonical=cardByImage.get(tradingCardArt(creature));if(canonical)migratedOwned[canonical.name]=(migratedOwned[canonical.name]||0)+count;}
+ data.owned=migratedOwned;
+ data.battleTeam=(data.battleTeam||[]).map(name=>{const old=creatures.find(item=>item.name===name);return old?(cardByImage.get(tradingCardArt(old))||old).name:name;});
+}
+migrateOwnedCards();
 function renderCollection(){
  let html="";
  uniqueCardCatalog.forEach(c=>{if(!data.owned[c.name])return;html+='<div class="creature-card '+rarityClass(c.rarity)+'">'+tradingCardMarkup(c,data.owned[c.name])+'</div>';});
