@@ -890,6 +890,10 @@ img,svg,video{max-width:100%}
 @media(max-width:560px){.booster-reveal-wrap{height:330px;width:min(78vw,240px)}.booster-deck{height:225px;width:min(58vw,170px)}}
 @media(prefers-reduced-motion:reduce){.booster-pack,.booster-flip-card,.divine-pull:before,.divine-pull:after{animation:none!important;transition:none!important}}
 
+
+/* Cartes cliquables pour consulter leur taux d'obtention */
+.creature-card[role="button"],.booster-card-front[role="button"]{cursor:pointer}
+.creature-card[role="button"]:focus-visible,.booster-card-front[role="button"]:focus-visible{outline:2px solid #fff0a1;outline-offset:4px}
 </style>
 </head>
 
@@ -1750,7 +1754,7 @@ function migrateOwnedCards(){
 migrateOwnedCards();
 function renderCollection(){
  let html="";
- uniqueCardCatalog.forEach(c=>{if(!data.owned[c.name])return;html+='<div class="creature-card '+rarityClass(c.rarity)+'">'+tradingCardMarkup(c,data.owned[c.name])+'</div>';});
+ uniqueCardCatalog.forEach(c=>{if(!data.owned[c.name])return;html+='<div class="creature-card '+rarityClass(c.rarity)+'" role="button" tabindex="0" aria-label="Voir les détails de '+c.name+'" onclick="showCreatureDetails(\''+c.name+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();showCreatureDetails(\''+c.name+'\');}">'+tradingCardMarkup(c,data.owned[c.name])+'</div>';});
  document.getElementById("collection").innerHTML=html||'<p class="hint">Ton bestiaire est encore vide. Ouvre ton premier booster !</p>';
 }
 
@@ -2029,7 +2033,7 @@ function revealNextBoosterCard(){
  const rarity=rarityClass(card.rarity);
  const isDivine=String(card.rarity).toLowerCase()==='divine';
  const remaining=activeBoosterReveal.results.length-activeBoosterReveal.index-1;
- const cardHtml='<div class="booster-reveal-wrap '+(isDivine?'divine-pull':'')+'"><div class="booster-flip-card '+rarity+'"><div class="booster-card-back booster-card-back-face"><span>GEN</span><b>LEGENDS</b><i>✦</i></div><div class="booster-card-front"><img src="'+tradingCardArt(card)+'" alt="Carte révélée" loading="eager"><small>'+(duplicate?'DOUBLON · +'+reward+' FRAGMENTS':'NOUVELLE CARTE')+'</small><strong>'+String(card.rarity||'').toUpperCase()+'</strong></div></div></div>';
+ const cardHtml='<div class="booster-reveal-wrap '+(isDivine?'divine-pull':'')+'"><div class="booster-flip-card '+rarity+'"><div class="booster-card-back booster-card-back-face"><span>GEN</span><b>LEGENDS</b><i>✦</i></div><div class="booster-card-front" role="button" tabindex="0" aria-label="Voir les chances d’obtention de '+card.name+'" onclick="event.stopPropagation();showCreatureDetails(\''+card.name+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();event.stopPropagation();showCreatureDetails(\''+card.name+'\');}"><img src="'+tradingCardArt(card)+'" alt="Carte révélée" loading="eager"><small>'+(duplicate?'DOUBLON · +'+reward+' FRAGMENTS':'NOUVELLE CARTE')+'</small><strong>'+String(card.rarity||'').toUpperCase()+'</strong></div></div></div>';
  reveal.innerHTML='<h3 class="booster-result-title">CARTE '+(activeBoosterReveal.index+1)+' / 5</h3>'+cardHtml+'<p class="hint booster-instruction">'+(remaining?'Clique à nouveau pour découvrir la carte suivante.':'Clique une dernière fois pour terminer la découverte.')+'</p><div class="booster-stack-mini">'+Array.from({length:remaining},(_,i)=>'<span style="--stack-index:'+i+'"></span>').join('')+'</div>';
  const flipCard=reveal.querySelector('.booster-flip-card');
  requestAnimationFrame(()=>flipCard.classList.add('is-flipped'));
