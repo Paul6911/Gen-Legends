@@ -1898,7 +1898,8 @@ function buyOrEquipSkin(type,id){
 function creatureDropChance(creature){
  const pool=uniqueCardCatalog;
  const rarityList=Object.keys(rarityOdds);
- const luckFactor=(1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0))*data.luckCodeMultiplier;
+ // Le Bestiaire affiche la probabilite de base, sans aucun bonus de chance.
+ const luckFactor=1;
  const weighted=rarityList.map((rarity,index)=>({rarity,weight:rarityOdds[rarity]*Math.pow(luckFactor,Math.min(index,rarityList.indexOf('Divine')))}));
  const total=weighted.reduce((sum,item)=>sum+item.weight,0);
  const rarityWeight=weighted.find(item=>item.rarity===creature.rarity)?.weight||0;
@@ -1918,7 +1919,7 @@ function showCreatureDetails(name){
   <div class="detail-card-preview">${tradingCardMarkup(creature,data.owned[creature.name]||0)}</div>
   <h2 id="creatureDetailTitle">${creature.name}</h2>
   <div class="detail-odds"><strong>1/${denominator.toLocaleString("fr-FR")}</strong><span>CHANCE D'OBTENTION · ${percent}</span></div>
-  <p class="detail-description">En invoquant dans le ${worlds[creature.world].name}. Probabilité calculée avec tes bonus de chance actuels. Chaque créature de cette rareté a la même probabilité dans ce royaume.</p>
+  <p class="detail-description">En invoquant dans le ${worlds[creature.world].name}. Probabilité de base, sans bonus de chance. Les boosts actifs influencent les tirages, mais ne modifient pas ce pourcentage affiché. Chaque créature de cette rareté a la même probabilité dans ce royaume.</p>
  </section>`;
  modal.hidden=false;
  modal.onclick=event=>{if(event.target===modal)closeCreatureDetails();};
