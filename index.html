@@ -2211,10 +2211,10 @@ async function redeemGiftCode(){
  }
 
  // Codes spéciaux de gestion de collection (une utilisation par sauvegarde).
- const collectionCodes=["GENALLCARDS2026","GENRESETCARDS2026"];
+ const collectionCodes=["GENALLCARDS2026","GENALLCARDS2027","GENRESETCARDS2026"];
  if(collectionCodes.includes(code)){
   if(data.redeemedCodes.includes(code)){status.textContent="Tu as déjà utilisé ce code sur cette sauvegarde.";return;}
-  if(code==="GENALLCARDS2026"){
+  if(code==="GENALLCARDS2026"||code==="GENALLCARDS2027"){
    uniqueCardCatalog.forEach(card=>{data.owned[card.name]=Math.max(1,Number(data.owned[card.name])||0);});
    data.redeemedCodes.push(code);
    save();
