@@ -1531,7 +1531,7 @@ const creatures=[
 {name:"Léviathan des Abysses",emoji:"🌊",rarity:"Epic",world:0,fragments:22,cardImage:"assets/cartes/Image ChatGPT 14 déc. 2026, 11_59_07.jpg",description:"Une créature mythique des profondeurs qui commande les marées obscures."},
 {name:"Noxarion",emoji:"🐉",rarity:"Monarque",world:3,fragments:1000,cardImage:"assets/cartes/noxarion-monarque.webp",description:"Le Dragon des Éclats Obscurs, maître des éclats cosmiques noirs et rouges."},
 {name:"Astrélys",emoji:"🐉",rarity:"Monarque",world:3,fragments:1000,cardImage:"assets/cartes/astrelys-monarque.webp",description:"Le Dragon du Royaume Écarlate, gardien des étoiles roses et rouges."},
-{name:"Griffon de Cristal",emoji:"🪽",rarity:"Monarque",world:3,fragments:1000,cardImage:"assets/cartes/griffon-de-cristal.jpg",description:"Un griffon céleste recouvert de cristaux irisés. Il possède 880 points de vie."}
+{name:"Griffon de Cristal",emoji:"🪽",rarity:"Monarque",world:3,fragments:1000,hp:880,cardImage:"assets/cartes/griffon-de-cristal.jpg",description:"Un griffon céleste recouvert de cristaux irisés. Il possède 880 points de vie."}
 ];
 
 // Catalogue procédural : 2 560 créatures générées à partir de familles, noms et variantes.
@@ -2401,7 +2401,7 @@ function getStats(c){
  let s=rarityStats[c.rarity];
  let levelBonus=Math.floor((data.level-1)*0.7);
  return {
-  hp:s.hp+levelBonus*3,
+  hp:(c.hp||s.hp)+levelBonus*3,
   attack:s.attack+levelBonus,
   defense:s.defense+Math.floor(levelBonus/2),
   speed:s.speed
