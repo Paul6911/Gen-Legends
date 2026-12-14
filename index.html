@@ -1078,6 +1078,58 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
   .team-grid { grid-template-columns:1fr; }
 }
 
+
+/* ===== COMBAT ARENA REDESIGN ===== */
+.battle-panel{overflow:hidden}
+.battle-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.battle-heading h2{font-size:clamp(20px,4vw,27px);letter-spacing:1.5px;margin:5px 0}
+.battle-kicker{font-size:9px;letter-spacing:2.2px;font-weight:900;color:var(--cyan)}
+.battle-arena-pro{padding:clamp(12px,3vw,24px);background:radial-gradient(ellipse at 50% 35%,#263d5a 0%,#111d30 48%,#0b1321 100%);border:1px solid #405675;box-shadow:inset 0 0 70px #080e1b}
+.battle-topline{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:10px;letter-spacing:1.3px;font-weight:900}
+.battle-live{color:#ff8585}.battle-live i{display:inline-block;width:7px;height:7px;background:#ff646e;border-radius:50%;margin-right:7px;box-shadow:0 0 12px #ff646e;animation:battlePulse 1.2s infinite}
+.battle-turn{color:#a9c8e8;background:#172b40;padding:7px 10px;border-radius:20px}
+.battle-stage{display:grid;grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr);align-items:center;gap:10px;padding:24px 0 16px}
+.battle-unit{min-width:0;text-align:center;padding:16px 10px 13px;border:1px solid #3c526e;border-radius:15px;background:linear-gradient(155deg,#1b2c43dd,#101a2add);box-shadow:0 12px 30px #0004}
+.enemy-unit{border-color:#754451;background:linear-gradient(155deg,#3b2435aa,#171827ee)}
+.unit-label{font-size:8px;font-weight:900;letter-spacing:1.5px;color:#8da9c9}
+.enemy-unit .unit-label{color:#e99aa4}
+.battle-art{height:clamp(95px,19vw,165px);display:grid;place-items:center;margin:8px auto 5px;font-size:clamp(52px,10vw,90px);filter:drop-shadow(0 10px 16px #0008)}
+.battle-art .creature-art{height:100%;width:100%;max-width:170px;object-fit:contain;animation:battleFloat 3s ease-in-out infinite}
+.battle-unit h3{font:800 clamp(13px,2.5vw,19px) Cinzel,serif;margin:5px 0 7px;overflow-wrap:anywhere}
+.unit-rarity{display:inline-block;font-size:8px;letter-spacing:1.2px;color:#ffe08b;border:1px solid #a68b53;padding:4px 9px;border-radius:20px;background:#4b3b202e}
+.boss-rarity{color:#ff9da7;border-color:#98505b;background:#4b20282e}
+.battle-hp-meta{display:flex;justify-content:space-between;gap:5px;margin:13px 0 6px;font-size:10px;color:#aabbd0}
+.battle-hp-meta b{color:#e7f0ff;letter-spacing:1px}
+.battle-hp{height:11px;margin:0 0 8px;background:#080e19;border:1px solid #40516a}
+.battle-hp div{border-radius:20px;background:linear-gradient(90deg,#35d99a,#b4f17f);box-shadow:0 0 12px #45e6a077}
+.enemy-hp div{background:linear-gradient(90deg,#ed596d,#ffad78);box-shadow:0 0 12px #ed596d77}
+.battle-statline{font-size:9px;color:#90a6c2;letter-spacing:.7px}
+.battle-vs{text-align:center;color:#8fa4c1;font:900 19px Cinzel,serif;text-shadow:0 0 18px #65d9e8}
+.battle-vs small{display:block;font:800 7px Manrope,sans-serif;letter-spacing:2px;margin-top:4px}
+.battle-status{margin:4px 0 18px;padding:12px;border:1px solid #36506b;background:#13243a;border-radius:10px;text-align:center;font-size:12px;font-weight:800;color:#d9eaff}
+.battle-team-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:15px 0 9px;font-size:10px;font-weight:900;letter-spacing:1.4px;color:#c5d6ec}
+.battle-team-title span{font-size:9px;letter-spacing:0;color:#8296b1;font-weight:600}
+.battle-lineup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:17px}
+.battle-member{min-width:0;padding:9px 6px;background:#101c2c;border:1px solid #31445e;border-radius:10px;color:#dce8f8;cursor:pointer;text-align:center;box-shadow:none;margin:0;transition:.18s}
+.battle-member.active{border-color:#68dce9;background:#173346;box-shadow:0 0 18px #5ee7f522}
+.battle-member:disabled{opacity:.35}
+.battle-member-art{height:48px;display:grid;place-items:center;font-size:29px}
+.battle-member-art .creature-art{height:46px;max-width:58px;object-fit:contain}
+.battle-member strong{display:block;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.battle-member small{display:block;font-size:8px;color:#92a8c2;margin-top:4px}
+.battle-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0 18px}
+.battle-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;margin:0;padding:10px 5px;border-radius:11px;color:#f2f7ff;background:#1a2a40;border:1px solid #3c5573;box-shadow:none}
+.battle-action span{font-size:22px}.battle-action b{font-size:9px;letter-spacing:.6px}
+.attack-action{background:linear-gradient(145deg,#244b61,#172c43);border-color:#4b91a3}
+.special-action{background:linear-gradient(145deg,#4a3568,#252344);border-color:#8e70c7}
+.defend-action{background:linear-gradient(145deg,#315047,#1c3435);border-color:#5b947d}
+.battle-action:disabled{filter:grayscale(.7)}
+.battle-log-wrap{border:1px solid #2b3d56;border-radius:11px;background:#0a1321;padding:12px}
+.battle-log-title{display:flex;justify-content:space-between;gap:8px;font-size:9px;font-weight:900;letter-spacing:1.3px;color:#c7d7eb}
+.battle-log-title span{font-size:8px;color:#6f849f}
+.battle-log{margin-top:8px;min-height:66px;max-height:150px;overflow:auto;background:transparent;border:0;padding:5px 2px;color:#aebfd5;font-size:11px;line-height:1.9}
+@keyframes battlePulse{50%{opacity:.35}}@keyframes battleFloat{50%{transform:translateY(-7px)}}
+@media(max-width:520px){.battle-stage{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:5px;padding:16px 0 12px}.battle-unit{padding:12px 6px 10px}.battle-art{height:100px}.battle-vs{font-size:14px}.battle-unit h3{font-size:12px}.battle-hp-meta{font-size:8px}.battle-statline{font-size:8px}.battle-controls{gap:6px}.battle-action{min-height:70px}.battle-action b{font-size:8px}.battle-lineup{gap:5px}.battle-member{padding:7px 3px}.battle-member strong{font-size:8px}}
 </style>
 </head>
 
@@ -1194,34 +1246,40 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
   <button onclick="startBattle()">⚔️ LANCER LE COMBAT</button>
  </div>
 
- <div class="panel" id="battlePanel" style="display:none">
-  <h2>🔥 Combat en cours</h2>
-  <div class="battle-arena">
-   <div class="row"><span class="badge" id="battleWorld">Royaume</span><span class="badge" id="battleTurn">Ton tour</span></div>
-   <div class="fighters">
-    <div class="fighter">
-     <div class="emoji" id="playerEmoji">🐉</div>
+ <div class="panel battle-panel" id="battlePanel" style="display:none">
+  <div class="battle-heading"><div><span class="battle-kicker">GEN LEGENDS · MODE COMBAT</span><h2>ARÈNE DES LÉGENDES</h2></div><span class="badge" id="battleWorld">Royaume</span></div>
+  <div class="battle-arena battle-arena-pro">
+   <div class="battle-topline"><span class="battle-live"><i></i> COMBAT EN COURS</span><span class="battle-turn" id="battleTurn">À toi de jouer</span></div>
+   <div class="battle-stage">
+    <div class="battle-unit player-unit">
+     <span class="unit-label">TON ÉQUIPE</span>
+     <div class="battle-art player-art" id="playerEmoji">🐉</div>
      <h3 id="playerFighter">Ta créature</h3>
-     <div class="hint" id="playerHPText">100 / 100 PV</div>
-     <div class="hpbar"><div id="playerHPBar" style="width:100%"></div></div>
-     <div class="hint" id="playerStats"></div>
+     <span class="unit-rarity" id="playerRarity">LÉGENDAIRE</span>
+     <div class="battle-hp-meta"><b>PV</b><span id="playerHPText">100 / 100</span></div>
+     <div class="hpbar battle-hp"><div id="playerHPBar" style="width:100%"></div></div>
+     <div class="battle-statline" id="playerStats">ATQ 0 · DEF 0</div>
     </div>
-    <div class="fighter">
-     <div class="emoji" id="enemyEmoji">👹</div>
+    <div class="battle-vs"><span>VS</span><small>DUEL</small></div>
+    <div class="battle-unit enemy-unit">
+     <span class="unit-label">BOSS DU ROYAUME</span>
+     <div class="battle-art enemy-art" id="enemyEmoji">👹</div>
      <h3 id="enemyName">Boss</h3>
-     <div class="hint" id="enemyHPText">100 / 100 PV</div>
-     <div class="hpbar"><div id="enemyHPBar" style="width:100%"></div></div>
-     <div class="hint" id="enemyStats"></div>
+     <span class="unit-rarity boss-rarity">BOSS</span>
+     <div class="battle-hp-meta"><b>PV</b><span id="enemyHPText">100 / 100</span></div>
+     <div class="hpbar battle-hp enemy-hp"><div id="enemyHPBar" style="width:100%"></div></div>
+     <div class="battle-statline" id="enemyStats">ATQ 0 · DEF 0</div>
     </div>
    </div>
-   <div class="hint" id="battleStatus">Le combat commence !</div>
-   <div class="battle-actions">
-    <button id="attackBtn" onclick="battleAction('attack')">⚔️ Attaque</button>
-    <button id="specialBtn" onclick="battleAction('special')">✨ Attaque spéciale</button>
-    <button id="defendBtn" onclick="battleAction('defend')">🛡️ Défendre</button>
+   <div class="battle-status" id="battleStatus">Le combat commence !</div>
+   <div class="battle-team-title">TON ÉQUIPE <span>Choisis qui combat</span></div>
+   <div class="battle-lineup" id="battleLineup"></div>
+   <div class="battle-controls">
+    <button id="attackBtn" class="battle-action attack-action" onclick="battleAction('attack')"><span>⚔️</span><b>ATTAQUER</b></button>
+    <button id="specialBtn" class="battle-action special-action" onclick="battleAction('special')"><span>✦</span><b>ATTAQUE SPÉCIALE</b></button>
+    <button id="defendBtn" class="battle-action defend-action" onclick="battleAction('defend')"><span>🛡️</span><b>DÉFENDRE</b></button>
    </div>
-   <div class="battle-actions"><button class="secondary" onclick="switchFighter()">🔄 Changer de créature</button></div>
-   <div class="battle-log" id="battleLog">Le combat va commencer...</div>
+   <div class="battle-log-wrap"><div class="battle-log-title">JOURNAL DU COMBAT <span>DERNIÈRES ACTIONS</span></div><div class="battle-log" id="battleLog">Le combat va commencer...</div></div>
   </div>
  </div>
 
@@ -2425,9 +2483,11 @@ function renderBattle(){
 
  document.getElementById("battleWorld").textContent=worlds[battle.world].name;
  document.getElementById("battleTurn").textContent=battle.finished?"Combat terminé":"À toi de jouer";
- document.getElementById("playerEmoji").textContent=p.emoji;
+ const playerArt=creatures.find(c=>c.name===p.name);
+ document.getElementById("playerEmoji").innerHTML=playerArt?creatureArt(playerArt):p.emoji;
  document.getElementById("playerFighter").textContent=p.name;
- document.getElementById("playerHPText").textContent=Math.max(0,p.hp)+" / "+p.maxHp+" PV";
+ document.getElementById("playerRarity").textContent=String(p.rarity||"").toUpperCase();
+ document.getElementById("playerHPText").textContent=Math.max(0,p.hp)+" / "+p.maxHp;
  document.getElementById("playerHPBar").style.width=Math.max(0,p.hp/p.maxHp*100)+"%";
  document.getElementById("playerStats").textContent="ATQ "+p.attack+" · DEF "+p.defense;
 
@@ -2439,6 +2499,13 @@ function renderBattle(){
 
  document.getElementById("battleStatus").textContent=battle.finished?"Le combat est terminé.":p.name+" est au combat !";
  document.getElementById("battleLog").innerHTML=battle.log.slice(-6).map(x=>"• "+x).join("<br>");
+ const lineup=document.getElementById("battleLineup");
+ if(lineup)lineup.innerHTML=battle.team.map((member,index)=>{
+  const card=creatures.find(c=>c.name===member.name);
+  const art=card?creatureArt(card):member.emoji;
+  const active=index===battle.active;
+  return '<button type="button" class="battle-member '+(active?'active':'')+'" '+(member.hp<=0||active||battle.finished?'disabled':'')+' onclick="chooseBattleFighter('+index+')"><span class="battle-member-art">'+art+'</span><strong>'+member.name+'</strong><small>'+Math.max(0,member.hp)+' / '+member.maxHp+' PV</small></button>';
+ }).join("");
 
  let disabled=battle.finished;
  document.getElementById("attackBtn").disabled=disabled;
@@ -2512,6 +2579,15 @@ function enemyTurn(){
  }
 
  renderBattle();
+}
+
+function chooseBattleFighter(choice){
+ if(!battle||battle.finished||choice===battle.active)return;
+ const member=battle.team[choice];
+ if(!member||member.hp<=0)return;
+ battle.active=choice;
+ battle.log.push("🔄 Tu envoies "+member.name+" au combat !");
+ enemyTurn();
 }
 
 function switchFighter(){
