@@ -34,3 +34,13 @@ Le code brut n'est pas conservé dans la table : seule son empreinte est enregis
 - Les codes ne sont ni listables ni modifiables depuis le navigateur.
 - La fonction de réclamation attribue les fragments côté serveur et bloque les doubles utilisations.
 - N'utilise jamais la clé secrète `service_role` dans le code client.
+
+## 4. Activer les codes de chance permanente
+
+Après avoir exécuté `supabase/schema.sql`, ouvre **SQL Editor**, colle le contenu de `supabase/luck-codes.sql`, puis exécute-le. Cette migration ajoute un multiplicateur de chance permanent au profil et enregistre les utilisations côté serveur.
+
+Codes créés :
+- `GENLUCKX5` : multiplie la chance par 5.
+- `GENLUCKDIV30` : divise la chance par 30.
+
+Chaque code ne peut être utilisé qu'une fois par compte. L'effet reste enregistré dans le profil Supabase, même après déconnexion ou changement d'appareil. Les deux effets se cumulent si un joueur utilise les deux codes.
