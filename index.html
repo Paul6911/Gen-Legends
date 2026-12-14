@@ -958,6 +958,108 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 /* Cartes cliquables pour consulter leur taux d'obtention */
 .creature-card[role="button"],.booster-card-front[role="button"]{cursor:pointer}
 .creature-card[role="button"]:focus-visible,.booster-card-front[role="button"]:focus-visible{outline:2px solid #fff0a1;outline-offset:4px}
+
+
+/* ===== GEN LEGENDS — VRAI MODE MOBILE ===== */
+@media (max-width: 700px) {
+  html, body { width:100%; max-width:100%; overflow-x:hidden; }
+  body { min-width:0; }
+  .app-shell { display:block; width:100%; min-width:0; }
+  .sidebar {
+    position:sticky; top:0; z-index:100;
+    width:100%; height:auto; min-height:0;
+    padding:8px 10px 7px;
+    display:block;
+    background:#0d1014f5;
+    border:0; border-bottom:1px solid #303a40;
+    backdrop-filter:blur(14px);
+  }
+  .brand { padding:2px 5px 7px; border:0; }
+  .brand-mark { font-size:15px; letter-spacing:2px; }
+  .brand-sub,.side-label,.sidebar-bottom { display:none !important; }
+  .sidebar nav {
+    display:flex; flex-direction:row; align-items:stretch;
+    width:100%; max-width:100%; gap:5px;
+    padding:3px 0 5px; margin:0;
+    overflow-x:auto; overflow-y:hidden;
+    -webkit-overflow-scrolling:touch; scrollbar-width:thin;
+    scroll-snap-type:x proximity;
+  }
+  .sidebar nav button {
+    display:flex; flex:0 0 auto; align-items:center; justify-content:center;
+    width:auto; min-height:38px; white-space:nowrap;
+    padding:8px 10px; margin:0; font-size:10px; gap:5px;
+    scroll-snap-align:start;
+  }
+  .main-shell { width:100%; min-width:0; }
+  .main-shell > header {
+    position:relative; top:auto; width:100%; height:auto; min-height:0;
+    padding:12px 12px 10px; margin:0;
+    display:flex; flex-direction:column; align-items:stretch;
+    justify-content:flex-start; gap:10px;
+  }
+  .main-shell > header > div:first-child { width:100%; }
+  .main-shell > header h1 { font-size:16px; letter-spacing:2px; }
+  .main-shell .subtitle { font-size:8px; letter-spacing:1.2px; }
+  .stats {
+    display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr));
+    width:100%; max-width:none; gap:6px; margin:0; padding:0;
+  }
+  .stat { min-width:0; width:100%; padding:8px 7px; }
+  .stat span { display:block; font-size:8px; letter-spacing:.5px; }
+  .stat b { font-size:clamp(13px,4vw,18px); overflow-wrap:anywhere; }
+  main { width:100%; max-width:none; min-width:0; padding:10px 10px 28px; }
+  .page, .page.active { min-width:0; width:100%; }
+  .panel { min-width:0; width:100%; padding:13px; margin:0 0 11px; }
+  .page#home.active { display:block; }
+  .page#home > .panel { min-width:0; width:100%; margin:0 0 11px; }
+  h2 { font-size:15px; line-height:1.35; }
+  p, .hint, small { overflow-wrap:anywhere; }
+  .row { align-items:flex-start; gap:8px; }
+  .row > * { min-width:0; max-width:100%; }
+  button { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+  input, select, textarea { max-width:100%; min-width:0; }
+  .collection, #collection {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px; width:100%; min-width:0;
+  }
+  .collection > *, #collection > * { min-width:0; }
+  .creature-card { min-width:0; }
+  .worlds { grid-template-columns:1fr; }
+  .fighters { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .fighter { min-width:0; padding:8px; }
+  .fighter h3 { font-size:13px; overflow-wrap:anywhere; }
+  .team-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+  .team-slot { min-width:0; padding:6px 4px; }
+  .team-slot select { width:100%; min-width:0; font-size:10px; }
+  .skin-grid { grid-template-columns:1fr; }
+  .skin-card { grid-template-columns:70px minmax(0,1fr); gap:8px; min-width:0; }
+  .shop-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  .shop-tab { min-width:0; padding:9px 5px; font-size:9px; }
+  .portal { width:min(58vw,190px); }
+  .portal-wrap { padding:22px 0 16px; }
+  #summonPage #summonBtn { min-width:0; width:min(100%,290px); padding:14px 12px; }
+  .roll-display, .booster-stage, .booster-result-card,
+  .booster-card-grid, .result-card { min-width:0; max-width:100%; }
+  .booster-card-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .booster-result-card img { max-width:100%; height:auto; }
+  .wallet-number { font-size:clamp(25px,8vw,38px); }
+  table { display:block; max-width:100%; overflow-x:auto; }
+  img, canvas, video, svg { max-width:100%; }
+  footer { padding:16px 10px; }
+}
+@media (max-width: 380px) {
+  .sidebar { padding-inline:7px; }
+  .sidebar nav { gap:4px; }
+  .sidebar nav button { padding:8px 8px; font-size:9px; }
+  main { padding-inline:7px; }
+  .panel { padding:10px; }
+  .collection, #collection { gap:6px; }
+  .stat { padding:7px 5px; }
+  .stat span { font-size:7px; }
+  .team-grid { grid-template-columns:1fr; }
+}
+
 </style>
 </head>
 
