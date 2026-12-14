@@ -1896,15 +1896,14 @@ function buyOrEquipSkin(type,id){
 /* ===== BESTIAIRE ===== */
 
 function creatureDropChance(creature){
+ // Probabilite de base exacte d'une carte dans le meme pool que les invocations,
+ // sans appliquer les bonus permanents, potions ou codes de chance.
+ const canonical=cardByImage.get(tradingCardArt(creature))||creature;
  const pool=uniqueCardCatalog;
- const rarityList=Object.keys(rarityOdds);
- // Le Bestiaire affiche la probabilite de base, sans aucun bonus de chance.
- const luckFactor=1;
- const weighted=rarityList.map((rarity,index)=>({rarity,weight:rarityOdds[rarity]*Math.pow(luckFactor,Math.min(index,rarityList.indexOf('Divine')))}));
- const total=weighted.reduce((sum,item)=>sum+item.weight,0);
- const rarityWeight=weighted.find(item=>item.rarity===creature.rarity)?.weight||0;
- const sameRarityCount=pool.filter(item=>item.rarity===creature.rarity).length;
- return sameRarityCount&&total?rarityWeight/total/sameRarityCount:0;
+ const weightFor=card=>(rarityOdds[card.rarity]||1);
+ const total=pool.reduce((sum,card)=>sum+weightFor(card),0);
+ const cardWeight=weightFor(canonical);
+ return total>0&&pool.includes(canonical)?cardWeight/total:0;
 }
 function showCreatureDetails(name){
  const creature=creatures.find(item=>item.name===name);
@@ -1919,7 +1918,7 @@ function showCreatureDetails(name){
   <div class="detail-card-preview">${tradingCardMarkup(creature,data.owned[creature.name]||0)}</div>
   <h2 id="creatureDetailTitle">${creature.name}</h2>
   <div class="detail-odds"><strong>1/${denominator.toLocaleString("fr-FR")}</strong><span>CHANCE D'OBTENTION · ${percent}</span></div>
-  <p class="detail-description">En invoquant dans le ${worlds[creature.world].name}. Probabilité de base, sans bonus de chance. Les boosts actifs influencent les tirages, mais ne modifient pas ce pourcentage affiché. Chaque créature de cette rareté a la même probabilité dans ce royaume.</p>
+  <p class="detail-description">En invoquant dans le ${worlds[creature.world].name}. Probabilité de base par tirage, calculée avec les mêmes poids que les invocations, sans bonus de chance. Les boosts actifs influencent les tirages, mais ne modifient pas ce pourcentage affiché.</p>
  </section>`;
  modal.hidden=false;
  modal.onclick=event=>{if(event.target===modal)closeCreatureDetails();};
