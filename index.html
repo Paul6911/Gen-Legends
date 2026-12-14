@@ -1451,6 +1451,8 @@ while(data.bossWins.length<4)data.bossWins.push(false);
 data.battleVictories=Number(data.battleVictories)||0;
 data.luckCharges=Number(data.luckCharges)||0;
 data.permanentLuck=Math.min(5,Number(data.permanentLuck)||0);
+data.luckCodeMultiplier=Number.isFinite(Number(data.luckCodeMultiplier))&&Number(data.luckCodeMultiplier)>0?Number(data.luckCodeMultiplier):1;
+data.redeemedLuckCodes=Array.isArray(data.redeemedLuckCodes)?data.redeemedLuckCodes:[];
 data.speedUpgrade=!!data.speedUpgrade;
 data.fragmentBoost=!!data.fragmentBoost;
 data.ownedFontSkins=Array.isArray(data.ownedFontSkins)?data.ownedFontSkins:["classic"];
@@ -1721,7 +1723,7 @@ function buyOrEquipSkin(type,id){
 function creatureDropChance(creature){
  const pool=uniqueCardCatalog;
  const rarityList=Object.keys(rarityOdds);
- const luckFactor=1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0);
+ const luckFactor=(1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0))*data.luckCodeMultiplier;
  const weighted=rarityList.map((rarity,index)=>({rarity,weight:rarityOdds[rarity]*Math.pow(luckFactor,index)}));
  const total=weighted.reduce((sum,item)=>sum+item.weight,0);
  const rarityWeight=weighted.find(item=>item.rarity===creature.rarity)?.weight||0;
@@ -1983,7 +1985,18 @@ async function redeemGiftCode(){
  const status=document.getElementById("codeStatus");
  const code=input.value.trim().toUpperCase();
  if(!code){status.textContent="Entre un code.";return;}
- if(!onlineUser){status.textContent="Connecte-toi à ton compte pour utiliser un code.";return;}
+ const luckCodes={GENLUCKX5:5,GENLUCKDIV30:1/30};
+ if(Object.prototype.hasOwnProperty.call(luckCodes,code)){
+  if(data.redeemedLuckCodes.includes(code)){status.textContent="Tu as déjà utilisé ce code sur cette sauvegarde.";return;}
+  data.luckCodeMultiplier*=luckCodes[code];
+  data.redeemedLuckCodes.push(code);
+  save();
+  const factor=data.luckCodeMultiplier;
+  status.textContent="Code activé ! Multiplicateur permanent de chance : ×"+factor.toLocaleString("fr-FR",{maximumFractionDigits:6})+".";
+  input.value="";
+  return;
+ }
+ if(!onlineUser){status.textContent="Connecte-toi à ton compte pour utiliser ce code.";return;}
  status.textContent="Vérification du code…";
  const {data:result,error}=await onlineClient.rpc("redeem_gift_code",{input_code:code});
  if(error){status.textContent=error.message;return;}
@@ -2018,7 +2031,7 @@ function renderBoosterStatus(){
  timer.textContent='Prochain booster gratuit dans '+String(Math.floor(remaining/60000)).padStart(2,'0')+':'+String(Math.floor((remaining%60000)/1000)).padStart(2,'0');
 }
 function drawFiveUniqueCards(){
- const pool=uniqueCardCatalog.slice(),selected=[];const luckFactor=1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0);
+ const pool=uniqueCardCatalog.slice(),selected=[];const luckFactor=(1+data.permanentLuck*0.18+((data.luckCharges>0||data.potion>0)?0.75:0))*data.luckCodeMultiplier;
  while(selected.length<5&&pool.length){const weighted=pool.map(card=>({card,weight:(rarityOdds[card.rarity]||1)*Math.pow(luckFactor,Object.keys(rarityOdds).indexOf(card.rarity))}));const total=weighted.reduce((sum,item)=>sum+item.weight,0);let roll=Math.random()*total,chosen=weighted[weighted.length-1].card;for(const item of weighted){roll-=item.weight;if(roll<=0){chosen=item.card;break;}}selected.push(chosen);pool.splice(pool.indexOf(chosen),1);}return selected;
 }
 let activeBoosterReveal=null;
