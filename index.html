@@ -2631,12 +2631,13 @@ renderMyPublicProfile();
 function openAllFreeBoosters(){
  if(activeBoosterReveal)return;
  accrueFreeBoosters();
- const boosterCount=Math.max(0,Math.floor(Number(data.freeBoosterCount)||0));
- if(!boosterCount){renderBoosterStatus();return;}
+
+ // Ouvre réellement chaque booster disponible, sans plafond fixe (10, 20, etc.).
  const allResults=[];
- const totalCards=boosterCount*5;
- data.freeBoosterCount=0;
- for(let pack=0;pack<boosterCount;pack++){
+ let boosterCount=0;
+ while(Number(data.freeBoosterCount)>0){
+  data.freeBoosterCount--;
+  boosterCount++;
   const cards=drawFiveUniqueCards();
   cards.forEach(card=>{
    const duplicate=!!data.owned[card.name];
@@ -2646,6 +2647,8 @@ function openAllFreeBoosters(){
    allResults.push({card,duplicate});
   });
  }
+ if(!boosterCount){renderBoosterStatus();return;}
+ const totalCards=allResults.length;
  data.rolls+=totalCards;
  data.daily.rolls+=totalCards;
  data.potion=Math.max(0,(Number(data.potion)||0)-totalCards);
