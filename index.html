@@ -1130,6 +1130,8 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
   <p class="hint">Un booster gratuit toutes les 3 minutes. Tes boosters s'accumulent même quand tu ne joues pas.</p>
   <div class="booster-stage"><div class="booster-pack" role="button" tabindex="0" aria-label="Ouvrir le booster" onclick="openFreeBooster()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFreeBooster();}"><span>GEN</span><b>LEGENDS</b><i>✦ ✧ ✦</i><small>5 CARTES</small><em class="booster-pack-hint">CLIQUER POUR OUVRIR</em></div></div>
   <div class="booster-count"><span>BOOSTERS DISPONIBLES</span><strong id="freeBoosterCount">0</strong></div>
+
+  <button id="openAllBoostersBtn" class="secondary" onclick="openAllFreeBoosters()" style="display:block;width:min(100%,340px);margin:12px auto 16px;padding:14px 18px;font-weight:900;letter-spacing:1px">OUVRIR TOUS LES BOOSTERS</button>
   <div class="timer" id="timer">Prochain booster gratuit dans 03:00</div>
   <div class="message" id="message">Chaque booster contient 5 cartes différentes.</div>
   <div id="resultReveal" class="booster-results"></div>
@@ -2296,6 +2298,48 @@ function openFreeBooster(){
   renderBoosterCardStack();
  },950);
 }
+
+function openAllFreeBoosters(){
+ if(activeBoosterReveal){return;}
+ accrueFreeBoosters();
+ const boosterCount=Math.max(0,Number(data.freeBoosterCount)||0);
+ if(!boosterCount){renderBoosterStatus();return;}
+ // Chaque booster contient cinq cartes uniques, comme lors d'une ouverture classique.
+ const allResults=[];
+ const totalCards=boosterCount*5;
+ data.freeBoosterCount=0;
+ for(let pack=0;pack<boosterCount;pack++){
+  const cards=drawFiveUniqueCards();
+  cards.forEach(card=>{
+   const duplicate=!!data.owned[card.name];
+   data.owned[card.name]=(data.owned[card.name]||0)+1;
+   if(duplicate)data.totalDuplicates++;else data.daily.discoveries++;
+   if(['Rare','Epic','Legendary','Mythic','Divine','Secret'].includes(card.rarity))data.daily.rare++;
+   allResults.push({card,duplicate});
+  });
+ }
+ data.rolls+=totalCards;
+ data.daily.rolls+=totalCards;
+ data.potion=Math.max(0,(Number(data.potion)||0)-totalCards);
+ data.luckCharges=Math.max(0,(Number(data.luckCharges)||0)-totalCards);
+ addXP(boosterCount*50);
+ const cardsHtml=allResults.map((result,index)=>{
+  const card=result.card,rarity=rarityClass(card.rarity);
+  const isDivine=String(card.rarity).toLowerCase()==='divine';
+  return '<div class="booster-result-card '+rarity+(isDivine?' divine-pull':'')+'"><img src="'+tradingCardArt(card)+'" alt="Carte '+(index+1)+' : '+card.name+'" loading="lazy"><strong>'+card.name+'</strong><small>'+String(card.rarity||'').toUpperCase()+'</small><small>'+(result.duplicate?'CARTE EN DOUBLE':'NOUVELLE CARTE')+'</small></div>';
+ }).join('');
+ const reveal=document.getElementById('resultReveal');
+ reveal.innerHTML='<h3 class="booster-result-title">OUVERTURE TERMINÉE !</h3><p class="hint booster-instruction">'+boosterCount+' booster(s) ouvert(s) · '+totalCards+' cartes obtenues.</p><div class="booster-card-grid">'+cardsHtml+'</div><p class="hint booster-instruction">Toutes tes cartes sont maintenant dans ton bestiaire.</p>';
+ const stage=document.querySelector('.booster-stage');
+ if(stage)stage.classList.remove('booster-opening');
+ const pack=document.querySelector('.booster-pack');
+ if(pack)pack.classList.remove('is-opening');
+ const message=document.getElementById('message');
+ if(message)message.textContent=boosterCount+' booster(s) ouverts : '+totalCards+' cartes ajoutées à ta collection !';
+ save();
+ renderBoosterStatus();
+}
+
 function renderBoosterCardStack(){
  const reveal=document.getElementById('resultReveal');
  const remaining=activeBoosterReveal.results.length-activeBoosterReveal.index;
