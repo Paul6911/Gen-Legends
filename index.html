@@ -1391,7 +1391,13 @@ const creatures=[
 {name:"Drakoryn",emoji:"🐲",rarity:"Divine",world:3,fragments:150,description:"Un dragon d'une puissance divine."},
 {name:"Eclypsor",emoji:"🌑",rarity:"Secret",world:3,fragments:300,description:"La légende la plus mystérieuse."},
 {name:"Aetherion",emoji:"🦄",rarity:"Legendary",world:3,fragments:40,description:"Un esprit céleste aux pouvoirs anciens."},
-{name:"Seraphyx",emoji:"🪽",rarity:"Divine",world:3,fragments:150,description:"Une créature divine qui veille sur les étoiles."}
+{name:"Seraphyx",emoji:"🪽",rarity:"Divine",world:3,fragments:150,description:"Une créature divine qui veille sur les étoiles."},
+
+/* ===== NOUVELLES CARTES ORIGINALES ===== */
+{name:"Solaria, Dieu Solaire",emoji:"☀️",rarity:"Divine",world:3,fragments:180,cardImage:"assets/cartes/solaria-dieu-solaire.jpg",description:"Une divinité céleste qui soigne ses alliés et déchaîne le Soleil éternel."},
+{name:"Électro-Renard",emoji:"⚡",rarity:"Rare",world:1,fragments:12,cardImage:"assets/cartes/electro-renard.jpg",description:"Un renard évolué qui maîtrise les éclairs et les tempêtes foudroyantes."},
+{name:"Pousse-Mousse",emoji:"🌿",rarity:"Common",world:0,fragments:5,cardImage:"assets/cartes/pousse-mousse.jpg",description:"Une petite créature de flore qui grandit au cœur des forêts."},
+{name:"Léviathan des Abysses",emoji:"🌊",rarity:"Epic",world:0,fragments:22,cardImage:"assets/cartes/leviathan-des-abysses.jpg",description:"Une créature mythique des profondeurs qui commande les marées obscures."}
 ];
 
 // Catalogue procédural : 2 560 créatures générées à partir de familles, noms et variantes.
@@ -1779,6 +1785,7 @@ function closeCreatureDetails(){
  document.removeEventListener("keydown",handleCreatureModalEscape);
 }
 function tradingCardArt(c){
+ if(c.cardImage)return c.cardImage;
  const rarity=(c.rarity||"Common").toLowerCase();
  let seed=0;for(let i=0;i<(c.name||"").length;i++)seed=(seed*31+c.name.charCodeAt(i))>>>0;
  const variants={
