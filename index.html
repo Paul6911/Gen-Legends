@@ -2228,10 +2228,18 @@ async function redeemGiftCode(){
  }
 
  // Codes spéciaux de gestion de collection (une utilisation par sauvegarde).
- const collectionCodes=["GENALLCARDS2026","GENALLCARDS2027","GENRESETCARDS2026","GRIFFON880","SECRET777"];
+ const collectionCodes=["GENALLCARDS2026","GENALLCARDS2027","GENRESETCARDS2026","GRIFFON880","SECRET777","MONARQUE777"];
  if(collectionCodes.includes(code)){
   if(data.redeemedCodes.includes(code)){status.textContent="Tu as déjà utilisé ce code sur cette sauvegarde.";return;}
-  if(code==="SECRET777"){
+  if(code==="MONARQUE777"){
+   const monarchCards=uniqueCardCatalog.filter(card=>String(card.rarity||"").toLowerCase()==="monarque");
+   if(!monarchCards.length){status.textContent="Aucune carte Monarque trouvée dans le catalogue.";return;}
+   const monarchCard=monarchCards[Math.floor(Math.random()*monarchCards.length)];
+   data.owned[monarchCard.name]=Math.max(1,Number(data.owned[monarchCard.name])||0);
+   data.redeemedCodes.push(code);
+   save();
+   status.textContent="Code activé ! "+monarchCard.name+" (Monarque) ajouté à ta collection.";
+  }else if(code==="SECRET777"){
    const secretCard=uniqueCardCatalog.find(card=>card.rarity==="Secret");
    if(!secretCard){status.textContent="Aucune carte Secret trouvée dans le catalogue.";return;}
    data.owned[secretCard.name]=Math.max(1,Number(data.owned[secretCard.name])||0);
