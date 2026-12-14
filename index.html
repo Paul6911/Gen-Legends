@@ -1351,9 +1351,8 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 <section class="page" id="codesPage">
  <div class="panel">
   <h2>CODES CADEAUX</h2>
-  <p class="hint">Entre un code valide pour recevoir des gemmes. Chaque code ne peut être utilisé qu'une fois sur cette sauvegarde.</p>
-  <div class="row"><input id="giftCodeInput" maxlength="32" placeholder="ENTRER UN CODE"><button onclick="redeemGiftCode()">Valider le code</button></div>
-  <div id="codeStatus" class="hint" aria-live="polite"></div>
+  <p class="hint">Tous les anciens codes ont été désactivés. Aucun code cadeau n'est disponible pour le moment.</p>
+  <div id="codeStatus" class="hint" aria-live="polite">Les codes cadeaux sont actuellement désactivés.</div>
  </div>
 </section>
 
@@ -2194,118 +2193,11 @@ function loadSharedProfile(){
   document.getElementById("publicProfilePreview").innerHTML='<b>'+escapeSocialText(p.pseudo)+'</b> · Niveau '+(Number(p.level)||1)+'<br>'+escapeSocialText(p.title||"Invocateur")+'<br>'+Number(p.creatures||0)+' créatures · '+Number(p.rolls||0)+' invocations · '+Number(p.battleVictories||0)+' victoires contre les boss';
  }catch(e){document.getElementById("publicProfilePreview").textContent="Ce lien de profil est invalide.";}
 }
-async function redeemGiftCode(){
- const input=document.getElementById("giftCodeInput");
+function redeemGiftCode(){
  const status=document.getElementById("codeStatus");
- const code=input.value.trim().toUpperCase();
- if(!code){status.textContent="Entre un code.";return;}
-
- // Code spécial : offre 20 boosters gratuits (une seule utilisation par sauvegarde).
- if(code==="GEN20BOOSTERS"){
-  if(data.redeemedCodes.includes(code)){status.textContent="Tu as déjà utilisé ce code sur cette sauvegarde.";return;}
-  data.freeBoosterCount+=20;
-  data.redeemedCodes.push(code);
-  save();
-  renderBoosterStatus();
-  status.textContent="Code activé ! 20 boosters gratuits ont été ajoutés à ton compte.";
-  input.value="";
-  if(onlineUser)await publishOnlineProfile(true);
-  return;
- }
-
- // Code spécial : gemmes, XP et niveau au maximum.
- if(code==="GENMAX2026"){
-  if(data.redeemedCodes.includes(code)){status.textContent="Tu as déjà utilisé ce code sur cette sauvegarde.";return;}
-  data.level=999999;
-  data.xp=data.level*100-1;
-  data.fragments=999999999;
-  data.redeemedCodes.push(code);
-  save();
-  status.textContent="MAXIMUM ACTIVÉ ! Niveau 999 999, XP au maximum et 999 999 999 gemmes ajoutés.";
-  input.value="";
-  if(onlineUser)await publishOnlineProfile(true);
-  return;
- }
-
- // Codes spéciaux de gestion de collection (une utilisation par sauvegarde).
- const collectionCodes=["GENALLCARDS2026","GENALLCARDS2027","GENRESETCARDS2026","GRIFFON880","SECRET777","MONARQUE777"];
- if(collectionCodes.includes(code)){
-  if(data.redeemedCodes.includes(code)){status.textContent="Tu as déjà utilisé ce code sur cette sauvegarde.";return;}
-  if(code==="MONARQUE777"){
-   const monarchCards=uniqueCardCatalog.filter(card=>String(card.rarity||"").toLowerCase()==="monarque");
-   if(!monarchCards.length){status.textContent="Aucune carte Monarque trouvée dans le catalogue.";return;}
-   const monarchCard=monarchCards[Math.floor(Math.random()*monarchCards.length)];
-   data.owned[monarchCard.name]=Math.max(1,Number(data.owned[monarchCard.name])||0);
-   data.redeemedCodes.push(code);
-   save();
-   status.textContent="Code activé ! "+monarchCard.name+" (Monarque) ajouté à ta collection.";
-  }else if(code==="SECRET777"){
-   const secretCard=uniqueCardCatalog.find(card=>card.rarity==="Secret");
-   if(!secretCard){status.textContent="Aucune carte Secret trouvée dans le catalogue.";return;}
-   data.owned[secretCard.name]=Math.max(1,Number(data.owned[secretCard.name])||0);
-   data.redeemedCodes.push(code);
-   save();
-   status.textContent="Code activé ! "+secretCard.name+" (Secret) ajouté à ta collection.";
-  }else if(code==="GRIFFON880"){
-   const griffon=uniqueCardCatalog.find(card=>card.name==="Griffon de Cristal");
-   if(!griffon){status.textContent="Carte Griffon de Cristal introuvable dans le catalogue.";return;}
-   data.owned[griffon.name]=Math.max(1,Number(data.owned[griffon.name])||0);
-   data.redeemedCodes.push(code);
-   save();
-   status.textContent="Code activé ! Griffon de Cristal (Monarque) ajouté à ta collection.";
-  }else if(code==="GENALLCARDS2026"||code==="GENALLCARDS2027"){
-   uniqueCardCatalog.forEach(card=>{data.owned[card.name]=Math.max(1,Number(data.owned[card.name])||0);});
-   data.redeemedCodes.push(code);
-   save();
-   status.textContent="Collection complète débloquée ! Tu possèdes maintenant toutes les cartes du jeu.";
-  }else{
-   if(!window.confirm("Attention : ce code va retirer toutes les cartes de ton bestiaire et vider ton équipe. Cette action est définitive pour cette sauvegarde. Continuer ?"))return;
-   data.owned={};
-   data.battleTeam=[];
-   data.redeemedCodes.push(code);
-   save();
-   status.textContent="Collection réinitialisée : toutes tes cartes ont été retirées.";
-  }
-  input.value="";
-  if(onlineUser)await syncOnlineProfile();
-  return;
- }
-
- // Code de restauration : annule précisément le malus GENLUCKDIV30.
- if(code==="LUCKRESTORE30"){
-  if(data.redeemedLuckCodes.includes(code)){status.textContent="Tu as déjà utilisé ce code sur cette sauvegarde.";return;}
-  if(!data.redeemedLuckCodes.includes("GENLUCKDIV30")){
-   status.textContent="Aucun malus Luck ÷ 30 n'a été utilisé sur cette sauvegarde.";
-   return;
-  }
-  data.luckCodeMultiplier*=30;
-  data.redeemedLuckCodes.push(code);
-  save();
-  status.textContent="Malus Luck ÷ 30 annulé ! Ta chance est restaurée à sa valeur précédente (×"+data.luckCodeMultiplier.toLocaleString("fr-FR",{maximumFractionDigits:6})+").";
-  input.value="";
-  return;
- }
-
- const luckCodes={GENLUCKX5:5,GENLUCKX50:50,GENLUCKDIV30:1/30};
- if(Object.prototype.hasOwnProperty.call(luckCodes,code)){
-  if(data.redeemedLuckCodes.includes(code)){status.textContent="Tu as déjà utilisé ce code sur cette sauvegarde.";return;}
-  data.luckCodeMultiplier*=luckCodes[code];
-  data.redeemedLuckCodes.push(code);
-  save();
-  const factor=data.luckCodeMultiplier;
-  status.textContent="Code activé ! Multiplicateur permanent de chance : ×"+factor.toLocaleString("fr-FR",{maximumFractionDigits:6})+".";
-  input.value="";
-  return;
- }
- if(!onlineUser){status.textContent="Connecte-toi à ton compte pour utiliser ce code.";return;}
- status.textContent="Vérification du code…";
- const {data:result,error}=await onlineClient.rpc("redeem_gift_code",{input_code:code});
- if(error){status.textContent=error.message;return;}
- const reward=Number(result?.fragments_awarded)||0;
- data.fragments+=reward;save();
- status.textContent="Code validé : +"+reward+" gemmes !";
- input.value="";
- await syncOnlineProfile();
+ const input=document.getElementById("giftCodeInput");
+ if(input)input.value="";
+ status.textContent="Tous les codes cadeaux ont été désactivés. Aucun code n'est actuellement disponible.";
 }
 
 function addXP(amount){
