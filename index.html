@@ -1017,6 +1017,58 @@ img,svg,video{max-width:100%}
 .detail-card-preview .gl-card-info span{color:var(--rarity,#8da0b8)!important;font-size:11px!important;font-weight:900!important;letter-spacing:1px!important;text-transform:uppercase!important}
 .detail-card-preview .gl-card-count{display:none!important}
 
+
+/* ===== GEN LEGENDS — CARTES DE COLLECTION ORIGINALES ===== */
+#collection{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important;gap:18px!important;align-items:stretch!important}
+#collection .creature-card{
+ --rarity:#aab6c8;display:flex!important;flex-direction:column!important;position:relative!important;
+ aspect-ratio:0.70!important;min-height:0!important;height:auto!important;padding:9px!important;
+ overflow:hidden!important;border:1px solid color-mix(in srgb,var(--rarity) 78%,#fff)!important;
+ border-radius:15px!important;
+ background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--rarity) 22%,#182333),transparent 62%),linear-gradient(155deg,#172231,#080d15 72%)!important;
+ box-shadow:0 10px 24px #0009,inset 0 0 0 1px #ffffff18,inset 0 0 26px color-mix(in srgb,var(--rarity) 12%,transparent)!important;
+ cursor:pointer;text-align:left!important;transition:transform .2s,box-shadow .2s!important;
+}
+#collection .creature-card:before{content:""!important;display:block!important;position:absolute!important;inset:5px!important;border:1px solid color-mix(in srgb,var(--rarity) 35%,transparent)!important;border-radius:10px!important;pointer-events:none;z-index:4}
+#collection .creature-card:after{display:none!important}
+#collection .creature-card:hover{transform:translateY(-5px)!important;box-shadow:0 15px 30px #000b,0 0 22px color-mix(in srgb,var(--rarity) 30%,transparent)!important}
+#collection .gl-card-head{height:27px;flex:0 0 27px;display:flex;align-items:center;justify-content:space-between;padding:0 5px 7px;position:relative;z-index:2}
+#collection .gl-card-brand{font:900 9px Manrope,Arial,sans-serif;letter-spacing:2px;color:#dce5ef}
+#collection .gl-card-brand b{color:var(--rarity)}
+#collection .gl-card-mark{color:var(--rarity);font-size:16px;text-shadow:0 0 12px var(--rarity)}
+#collection .gl-card-art{
+ display:block!important;position:relative!important;flex:1 1 auto!important;min-height:0!important;width:100%!important;
+ aspect-ratio:auto!important;overflow:hidden!important;border-radius:8px!important;
+ border:1px solid color-mix(in srgb,var(--rarity) 60%,#526176)!important;
+ background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--rarity) 25%,#26364a),#090f19 78%)!important;
+ box-shadow:inset 0 0 22px #000a,0 0 12px color-mix(in srgb,var(--rarity) 12%,transparent)!important;
+}
+#collection .gl-card-art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#07101a08 55%,#07101a55);pointer-events:none}
+#collection .gl-card-art img{
+ position:absolute!important;left:0!important;top:-35%!important;width:100%!important;height:180%!important;
+ max-width:none!important;object-fit:fill!important;object-position:center!important;
+ transform:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important;
+}
+#collection .gl-card-info{position:relative!important;z-index:2!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:5px!important;flex:0 0 auto!important;min-height:43px!important;padding:8px 3px 1px!important}
+#collection .gl-card-info strong{display:block;min-width:0;margin:0!important;color:#f4f7fb!important;font:900 12px Cinzel,Georgia,serif!important;letter-spacing:.35px;overflow-wrap:anywhere}
+#collection .gl-card-info span{flex-shrink:0;color:var(--rarity)!important;font-size:8px!important;font-weight:950!important;letter-spacing:1px;text-transform:uppercase;padding:4px 6px;border:1px solid color-mix(in srgb,var(--rarity) 55%,transparent);border-radius:5px;background:#080e18}
+#collection .gl-card-count{position:absolute!important;z-index:5!important;top:39px!important;right:13px!important;padding:5px 8px!important;border-radius:7px!important;background:#080e18eF!important;border:1px solid color-mix(in srgb,var(--rarity) 70%,transparent)!important;color:#fff!important;font-size:11px!important}
+#collection .creature-card.common{--rarity:#aab6c8}
+#collection .creature-card.uncommon{--rarity:#62d995}
+#collection .creature-card.rare{--rarity:#55caff}
+#collection .creature-card.epic{--rarity:#b58aff}
+#collection .creature-card.legendary{--rarity:#ffd36d}
+#collection .creature-card.mythic{--rarity:#ff78cb}
+#collection .creature-card.divine{--rarity:#fff0a0}
+#collection .creature-card.secret{--rarity:#ff6475}
+@media(max-width:600px){
+ #collection{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+ #collection .creature-card{padding:7px!important}
+ #collection .gl-card-info{min-height:39px!important;padding-top:7px!important}
+ #collection .gl-card-info strong{font-size:10px!important}
+ #collection .gl-card-info span{font-size:7px!important;padding:3px 4px!important}
+}
+
 </style>
 </head>
 
@@ -1882,7 +1934,7 @@ function tradingCardArt(c){
 function tradingCardMarkup(c,count=0){
  const name=escapeSocialText(c.name);
  const rarity=escapeSocialText(c.rarity);
- return '<div class="gl-card-art"><img src="'+tradingCardArt(c)+'" alt="'+name+'" loading="lazy"></div><div class="gl-card-info"><strong>'+name+'</strong><span>'+rarity+'</span></div>'+(count>1?'<b class="gl-card-count">×'+count+'</b>':'');
+ return '<div class="gl-card-head"><span class="gl-card-brand">GEN <b>LEGENDS</b></span><span class="gl-card-mark">✦</span></div><div class="gl-card-art"><img src="'+tradingCardArt(c)+'" alt="Illustration originale de '+name+'" loading="lazy"></div><div class="gl-card-info"><strong>'+name+'</strong><span>'+rarity+'</span></div>'+(count>1?'<b class="gl-card-count">×'+count+'</b>':'');
 }
 const uniqueCardCatalog=[];
 const cardByImage=new Map();
