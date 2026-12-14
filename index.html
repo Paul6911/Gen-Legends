@@ -1149,6 +1149,7 @@ img,svg,video{max-width:100%}
   <div id="authSignedIn" style="display:none">
    <div class="badge" id="authIdentity">Connecté</div>
    <p class="hint" id="authPlayerTag"></p>
+   <div id="pakoRewardBox" class="panel" style="display:none;margin:12px 0;padding:14px;border-color:#c8f36a"><h3 style="margin-top:0">🎁 CADEAU PERSONNEL</h3><p class="hint">Récompense réservée au joueur Pako27 : toutes les cartes Mythic, Divine et Secret du catalogue.</p><button onclick="claimPakoRareCards()">RÉCUPÉRER MES CARTES RARES</button><div id="pakoRewardStatus" class="hint" aria-live="polite"></div></div>
    <div class="panel" style="margin:12px 0;padding:14px">
     <h3 style="margin-top:0">SAUVEGARDE CLOUD</h3>
     <p class="hint">La sauvegarde locale reste prioritaire tant que tu ne choisis pas de charger celle du cloud. Une copie de sécurité locale est créée avant tout chargement.</p>
@@ -1263,7 +1264,21 @@ async function loadOnlineProfile(){
  if(!onlineUser)return;
  const {data:profile,error}=await onlineClient.from("profiles").select("player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins").eq("id",onlineUser.id).maybeSingle();
  if(error){authMessage("Connecté, mais profil en ligne indisponible : "+error.message,true);return;}
- if(profile){document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;renderMyPublicProfile();}
+ if(profile){document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;const rewardBox=document.getElementById("pakoRewardBox");if(rewardBox)rewardBox.style.display=profile.player_tag==="GL-C04E2936"?"block":"none";renderMyPublicProfile();}
+}
+async function claimPakoRareCards(){
+ const status=document.getElementById("pakoRewardStatus");
+ if(!onlineUser){if(status)status.textContent="Connecte-toi au compte Pako27 pour récupérer ce cadeau.";return;}
+ if(status)status.textContent="Vérification du compte…";
+ const {data:profile,error}=await onlineClient.from("profiles").select("player_tag").eq("id",onlineUser.id).maybeSingle();
+ if(error||!profile||profile.player_tag!=="GL-C04E2936"){if(status)status.textContent="Ce cadeau est réservé au compte Pako27.";return;}
+ if(data.pakoRareRewardClaimed){if(status)status.textContent="Ce cadeau a déjà été récupéré sur cette sauvegarde.";return;}
+ const rareCards=uniqueCardCatalog.filter(card=>["Mythic","Divine","Secret"].includes(card.rarity));
+ rareCards.forEach(card=>{data.owned[card.name]=(Number(data.owned[card.name])||0)+1;});
+ data.pakoRareRewardClaimed=true;
+ save();
+ renderCollection();
+ if(status)status.textContent=rareCards.length+" cartes Mythic, Divine et Secret ajoutées à ta collection ! Sauvegarde cloud en cours.";
 }
 async function inspectCloudSave(){
  if(!onlineUser)return;
