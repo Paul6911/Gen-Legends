@@ -53,3 +53,8 @@ Après avoir exécuté les migrations précédentes, ouvre **SQL Editor**, colle
 - Le badge équipé apparaît sur le profil public et dans les messages du chat.
 - Le chat est réservé aux joueurs connectés ; les messages sont limités à 300 caractères et un délai anti-spam est appliqué côté serveur.
 - Les messages sont visibles par les autres joueurs connectés. Ne partage jamais d'informations personnelles dans le chat.
+
+
+## 6. Débloquer le badge OWNER
+
+Après les migrations précédentes, ouvre **SQL Editor**, colle le contenu de `supabase/owner-badge.sql`, puis exécute-le. Le code OWNER est vérifié côté serveur et n'est pas stocké en clair dans le site. Il faut être connecté pour le réclamer. Le badge est ensuite permanent et peut être équipé dans Profil → Badges & Achievements.
