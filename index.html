@@ -1262,6 +1262,20 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 .online-visitors-copy strong{display:block;color:#e8fff6;font-size:14px}
 .online-visitors-copy small{display:block;color:#91b9b0;font-size:11px;margin-top:4px}
 @keyframes onlinePulse{50%{opacity:.55;box-shadow:0 0 0 8px #48e0a10d,0 0 8px #48e0a1}}
+
+/* ===== PROFILS PUBLICS ET CHAT ===== */
+.public-equipped-badge{display:inline-flex;align-items:center;gap:5px;margin:6px 0;padding:5px 9px;border:1px solid #d6b85f77;border-radius:20px;background:#d6b85f15;color:#f5d989;font-size:11px;font-weight:800}
+.public-equipped-badge .public-badge-icon{font-size:16px}
+#globalChatMessages{display:flex;flex-direction:column;gap:9px;max-height:430px;overflow-y:auto;padding:12px;background:#091321;border:1px solid #2b3c58;border-radius:12px}
+.chat-message{padding:9px 11px;background:#142239;border:1px solid #2a3e5b;border-radius:10px;overflow-wrap:anywhere}
+.chat-message-head{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:5px}
+.chat-message-head strong{font-size:12px;color:#eaf4ff}
+.chat-message-head time{font-size:10px;color:#8195b4}
+.chat-message-body{font-size:13px;line-height:1.55;white-space:pre-wrap;color:#d4e0f2}
+.chat-compose{display:flex;gap:8px;align-items:stretch;margin-top:12px}
+.chat-compose input{flex:1;min-width:0}
+.chat-compose button{flex:0 0 auto}
+@media(max-width:520px){.chat-compose{flex-direction:column}.chat-compose button{width:100%;margin:0}}
 </style>
 </head>
 
@@ -1570,6 +1584,17 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
   <div id="playerSearchStatus" class="hint" aria-live="polite"></div>
   <div id="playerSearchResults" class="collection"></div>
  </div>
+ <div class="panel" id="globalChatPanel">
+  <h2>CHAT DES JOUEURS</h2>
+  <p class="hint">Discute avec les autres joueurs en direct. Reste respectueux et ne partage jamais d'informations personnelles (nom complet, adresse, téléphone ou mot de passe). Les messages sont visibles par les joueurs connectés.</p>
+  <div id="globalChatStatus" class="hint" aria-live="polite">Connecte-toi pour rejoindre le chat.</div>
+  <div id="globalChatMessages" role="log" aria-live="polite"><p class="hint">Les messages apparaîtront ici.</p></div>
+  <form class="chat-compose" onsubmit="sendGlobalChatMessage(event)">
+   <input id="globalChatInput" type="text" maxlength="300" autocomplete="off" placeholder="Écris un message…" aria-label="Message du chat" disabled>
+   <button id="globalChatSend" type="submit" disabled>ENVOYER</button>
+  </form>
+  <small class="hint">300 caractères maximum · Envoi limité pour éviter le spam.</small>
+ </div>
  <div class="panel">
   <h2>MON PROFIL PUBLIC</h2>
   <p class="hint">Ton profil est visible par les autres joueurs. Tes statistiques sont actualisées automatiquement pendant que tu joues.</p>
@@ -1664,10 +1689,16 @@ function renderOnlineAuth(user){
  inside.style.display=user?"block":"none";
  if(user){
   document.getElementById("authIdentity").textContent=user.email||"Compte connecté";
+  startGlobalChat();
   loadOnlineProfile();
   inspectCloudSave();
  }else{
   document.getElementById("authPlayerTag").textContent="";
+  if(globalChatChannel){onlineClient.removeChannel(globalChatChannel);globalChatChannel=null;globalChatUserId=null;}
+  const chatStatus=document.getElementById("globalChatStatus"),chatInput=document.getElementById("globalChatInput"),chatSend=document.getElementById("globalChatSend");
+  if(chatStatus)chatStatus.textContent="Connecte-toi pour rejoindre le chat.";
+  if(chatInput){chatInput.disabled=true;chatInput.value="";}
+  if(chatSend)chatSend.disabled=true;
  }
 }
 async function registerOnline(){
@@ -1762,7 +1793,7 @@ function scheduleOnlineProfileSync(){
 }
 async function publishOnlineProfile(silent=false){
  if(!onlineUser)return;
- const profile={username:String(data.pseudo||"Invocateur").slice(0,18),level:data.level,xp:data.xp,fragments:data.fragments,rolls:data.rolls,creatures_count:Object.keys(data.owned).filter(n=>data.owned[n]>0).length,boss_wins:data.battleVictories||0,updated_at:new Date().toISOString()};
+ const profile={username:String(data.pseudo||"Invocateur").slice(0,18),level:data.level,xp:data.xp,fragments:data.fragments,rolls:data.rolls,creatures_count:Object.keys(data.owned).filter(n=>data.owned[n]>0).length,boss_wins:data.battleVictories||0,equipped_badge:String(data.equippedProfileBadge||"").slice(0,32)||null,updated_at:new Date().toISOString()};
  const {error}=await onlineClient.from("profiles").update(profile).eq("id",onlineUser.id);
  if(error){if(!silent)authMessage("Synchronisation impossible : "+error.message,true);return;}
  if(!silent)authMessage("Profil public synchronisé.");
@@ -2410,6 +2441,7 @@ function equipProfileBadge(key){
  if(!item||!item.unlocked)return;
  data.equippedProfileBadge=key;
  save();
+ if(onlineUser)publishOnlineProfile(true);
  const status=document.getElementById("profileBadgeEquipStatus");
  if(status)status.textContent="Badge équipé : "+item.label;
 }
@@ -2510,11 +2542,86 @@ function renderSocial(){
  if(list)list.innerHTML=data.friends.length?data.friends.map((f,i)=>'<div class="creature-card"><strong>'+escapeSocialText(f.pseudo)+'</strong><small>NIVEAU '+(Number(f.level)||1)+'</small><p class="hint">'+escapeSocialText(f.title||"Invocateur")+'<br>'+Number(f.creatures||0)+' créatures · '+Number(f.rolls||0)+' invocations</p>'+(String(f.id||"").includes("-")&&String(f.id).length>20?'<button class="secondary" onclick="viewPublicProfile(\''+escapeSocialText(f.id)+'\')">VOIR LE PROFIL</button>':'')+'<button class="secondary" onclick="removeFriend('+i+')">Retirer</button></div>').join(""):'<p class="hint">Aucun joueur ajouté pour le moment.</p>';
 }
 function escapeSocialText(value){return String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function publicEquippedBadgeMarkup(key){
+ if(!key)return "";
+ const badge=profileBadgeDefinitions().find(item=>item.key===key);
+ if(!badge)return "";
+ return '<div class="public-equipped-badge"><span class="public-badge-icon">'+badge.icon+'</span><span>'+escapeSocialText(badge.label)+'</span></div>';
+}
+
+/* ===== CHAT GLOBAL EN TEMPS RÉEL ===== */
+let globalChatChannel=null,globalChatUserId=null,globalChatLoading=false;
+function renderGlobalChatMessages(rows){
+ const box=document.getElementById("globalChatMessages");
+ if(!box)return;
+ if(!rows||!rows.length){box.innerHTML='<p class="hint">Aucun message pour le moment. Lance la conversation !</p>';return;}
+ box.innerHTML=rows.map(row=>{
+  const profile=Array.isArray(row.profiles)?row.profiles[0]:row.profiles;
+  const badge=publicEquippedBadgeMarkup(profile?.equipped_badge);
+  const date=new Date(row.created_at);
+  const time=Number.isNaN(date.getTime())?"":date.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  return '<article class="chat-message" data-chat-id="'+Number(row.id)+'"><div class="chat-message-head"><strong>'+escapeSocialText(profile?.username||"Joueur")+'</strong>'+badge+'<time>'+time+'</time></div><div class="chat-message-body">'+escapeSocialText(row.message)+'</div></article>';
+ }).join("");
+ box.scrollTop=box.scrollHeight;
+}
+async function startGlobalChat(){
+ const status=document.getElementById("globalChatStatus"),input=document.getElementById("globalChatInput"),send=document.getElementById("globalChatSend");
+ if(!status||!input||!send)return;
+ if(!onlineUser){status.textContent="Connecte-toi pour rejoindre le chat.";input.disabled=true;send.disabled=true;return;}
+ if(globalChatChannel&&globalChatUserId===onlineUser.id)return;
+ if(globalChatChannel){try{await onlineClient.removeChannel(globalChatChannel);}catch(e){}globalChatChannel=null;}
+ globalChatUserId=onlineUser.id;globalChatLoading=true;
+ status.textContent="Chargement des messages…";input.disabled=true;send.disabled=true;
+ const {data:rows,error}=await onlineClient.from("chat_messages").select("id,user_id,message,created_at,profiles(username,player_tag,equipped_badge)").order("created_at",{ascending:false}).limit(50);
+ if(error){status.textContent="Chat indisponible : exécute la migration Supabase social-chat-and-badges.sql.";globalChatLoading=false;return;}
+ renderGlobalChatMessages((rows||[]).reverse());
+ const channel=onlineClient.channel("gen-legends-global-chat");
+ globalChatChannel=channel;
+ channel.on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages"},async payload=>{
+  const {data:row}=await onlineClient.from("chat_messages").select("id,user_id,message,created_at,profiles(username,player_tag,equipped_badge)").eq("id",payload.new.id).maybeSingle();
+  if(!row)return;
+  const box=document.getElementById("globalChatMessages");
+  const existing=box?.querySelector('[data-chat-id="'+row.id+'"]');
+  if(existing)return;
+  const profile=Array.isArray(row.profiles)?row.profiles[0]:row.profiles;
+  const badge=publicEquippedBadgeMarkup(profile?.equipped_badge);
+  const date=new Date(row.created_at);
+  const time=Number.isNaN(date.getTime())?"":date.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  const article=document.createElement("article");article.className="chat-message";article.dataset.chatId=row.id;
+  const head=document.createElement("div");head.className="chat-message-head";
+  const name=document.createElement("strong");name.textContent=profile?.username||"Joueur";head.appendChild(name);
+  if(badge){const badgeWrap=document.createElement("span");badgeWrap.innerHTML=badge;head.appendChild(badgeWrap);}
+  const stamp=document.createElement("time");stamp.textContent=time;head.appendChild(stamp);
+  const body=document.createElement("div");body.className="chat-message-body";body.textContent=row.message;
+  article.append(head,body);if(box){const empty=box.querySelector("p.hint");if(empty)box.innerHTML="";box.appendChild(article);box.scrollTop=box.scrollHeight;}
+ });
+ channel.subscribe(state=>{
+  if(state==="SUBSCRIBED"){status.textContent="Connecté au chat en direct.";input.disabled=false;send.disabled=false;input.focus();}
+  else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"){status.textContent="Connexion au chat interrompue. Réessaie en revenant dans Joueurs.";}
+ });
+ globalChatLoading=false;
+}
+async function sendGlobalChatMessage(event){
+ event?.preventDefault();
+ const input=document.getElementById("globalChatInput"),status=document.getElementById("globalChatStatus");
+ if(!onlineUser){if(status)status.textContent="Connecte-toi pour envoyer un message.";return;}
+ const message=String(input?.value||"").trim();
+ if(!message)return;
+ if(message.length>300){if(status)status.textContent="Ton message dépasse 300 caractères.";return;}
+ if(input)input.disabled=true;
+ const {error}=await onlineClient.from("chat_messages").insert({user_id:onlineUser.id,message});
+ if(error){if(status)status.textContent=error.message.includes("CHAT_RATE_LIMIT")?"Attends un instant avant d'envoyer un autre message.":"Envoi impossible : "+error.message;}
+ else{if(input)input.value="";if(status)status.textContent="Message envoyé.";}
+ if(input)input.disabled=false;
+ input?.focus();
+}
+
 function renderMyPublicProfile(){
  const box=document.getElementById("myPublicProfile");
  if(!box)return;
  if(!onlineUser){box.textContent="Connecte-toi pour publier ton profil.";return;}
- box.innerHTML='<b>'+escapeSocialText(data.pseudo||"Invocateur")+'</b> · Niveau '+Number(data.level||1)+'<br>Identifiant : '+escapeSocialText(document.getElementById("authPlayerTag")?.textContent.replace("Identifiant joueur : ","").split(" · ")[0]||"chargement…")+'<br>'+Object.keys(data.owned).filter(n=>data.owned[n]>0).length+' créatures découvertes · '+Number(data.rolls||0)+' invocations · '+Number(data.battleVictories||0)+' victoires contre les boss';
+ box.innerHTML='<b>'+escapeSocialText(data.pseudo||"Invocateur")+'</b> · Niveau '+Number(data.level||1)+publicEquippedBadgeMarkup(data.equippedProfileBadge)+'<br>Identifiant : '+escapeSocialText(document.getElementById("authPlayerTag")?.textContent.replace("Identifiant joueur : ","").split(" · ")[0]||"chargement…")+'<br>'+Object.keys(data.owned).filter(n=>data.owned[n]>0).length+' créatures découvertes · '+Number(data.rolls||0)+' invocations · '+Number(data.battleVictories||0)+' victoires contre les boss';
 }
 async function searchPublicPlayers(){
  const input=document.getElementById("playerSearchInput"),status=document.getElementById("playerSearchStatus"),results=document.getElementById("playerSearchResults");
@@ -2522,7 +2629,7 @@ async function searchPublicPlayers(){
  if(!term){status.textContent="Entre un pseudo ou un identifiant.";return;}
  status.textContent="Recherche des joueurs…";results.innerHTML="";
  const safe=term.replace(/[%,()]/g," ").trim();
- const {data:byName,error}=await onlineClient.from("profiles").select("id,player_tag,username,level,rolls,creatures_count,boss_wins,updated_at").ilike("username","%"+safe+"%").limit(12);
+ const {data:byName,error}=await onlineClient.from("profiles").select("id,player_tag,username,level,rolls,creatures_count,boss_wins,equipped_badge,updated_at").ilike("username","%"+safe+"%").limit(12);
  if(error){status.textContent="Recherche impossible : "+error.message;return;}
  let rows=byName||[];
  if(/^GL-/i.test(term)){
@@ -2532,14 +2639,14 @@ async function searchPublicPlayers(){
  }
  if(onlineUser)rows=rows.filter(p=>p.id!==onlineUser.id);
  status.textContent=rows.length?rows.length+" joueur(s) trouvé(s).":"Aucun joueur trouvé. Vérifie le pseudo ou l'identifiant.";
- results.innerHTML=rows.map(p=>'<article class="creature-card"><strong>'+escapeSocialText(p.username)+'</strong><small>'+escapeSocialText(p.player_tag)+' · NIVEAU '+Number(p.level||1)+'</small><p class="hint">'+Number(p.creatures_count||0)+' créatures · '+Number(p.rolls||0)+' invocations<br>'+Number(p.boss_wins||0)+' victoires contre les boss</p><button onclick="viewPublicProfile(\''+p.id+'\')">VOIR LE PROFIL</button><button class="secondary" onclick="addPublicPlayerToFriends(\''+p.id+'\')">AJOUTER</button></article>').join("");
+ results.innerHTML=rows.map(p=>'<article class="creature-card"><strong>'+escapeSocialText(p.username)+'</strong>'+publicEquippedBadgeMarkup(p.equipped_badge)+'<small>'+escapeSocialText(p.player_tag)+' · NIVEAU '+Number(p.level||1)+'</small><p class="hint">'+Number(p.creatures_count||0)+' créatures · '+Number(p.rolls||0)+' invocations<br>'+Number(p.boss_wins||0)+' victoires contre les boss</p><button onclick="viewPublicProfile(\''+p.id+'\')">VOIR LE PROFIL</button><button class="secondary" onclick="addPublicPlayerToFriends(\''+p.id+'\')">AJOUTER</button></article>').join("");
 }
 async function viewPublicProfile(playerId){
  const box=document.getElementById("publicProfilePreview");
  box.textContent="Chargement du profil…";
- const {data:p,error}=await onlineClient.from("profiles").select("id,player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins,created_at,updated_at").eq("id",playerId).maybeSingle();
+ const {data:p,error}=await onlineClient.from("profiles").select("id,player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins,equipped_badge,created_at,updated_at").eq("id",playerId).maybeSingle();
  if(error||!p){box.textContent="Profil introuvable ou indisponible.";return;}
- box.innerHTML='<div class="row"><div><h3 style="margin:0">'+escapeSocialText(p.username)+'</h3><span class="badge">'+escapeSocialText(p.player_tag)+'</span></div><span class="badge">NIVEAU '+Number(p.level||1)+'</span></div><div class="collection"><div class="mission"><b>'+Number(p.creatures_count||0)+'</b><br><small>CRÉATURES</small></div><div class="mission"><b>'+Number(p.rolls||0)+'</b><br><small>INVOCATIONS</small></div><div class="mission"><b>'+Number(p.boss_wins||0)+'</b><br><small>VICTOIRES BOSS</small></div><div class="mission"><b>'+Number(p.fragments||0)+'</b><br><small>GEMMES</small></div></div><p class="hint">Membre depuis le '+new Date(p.created_at).toLocaleDateString("fr-FR")+' · Profil actualisé le '+new Date(p.updated_at).toLocaleDateString("fr-FR")+'</p><button class="secondary" onclick="addPublicPlayerToFriends(\''+p.id+'\')">AJOUTER À MES JOUEURS</button>';
+ box.innerHTML='<div class="row"><div><h3 style="margin:0">'+escapeSocialText(p.username)+'</h3><span class="badge">'+escapeSocialText(p.player_tag)+'</span>'+publicEquippedBadgeMarkup(p.equipped_badge)+'</div><span class="badge">NIVEAU '+Number(p.level||1)+'</span></div><div class="collection"><div class="mission"><b>'+Number(p.creatures_count||0)+'</b><br><small>CRÉATURES</small></div><div class="mission"><b>'+Number(p.rolls||0)+'</b><br><small>INVOCATIONS</small></div><div class="mission"><b>'+Number(p.boss_wins||0)+'</b><br><small>VICTOIRES BOSS</small></div><div class="mission"><b>'+Number(p.fragments||0)+'</b><br><small>GEMMES</small></div></div><p class="hint">Membre depuis le '+new Date(p.created_at).toLocaleDateString("fr-FR")+' · Profil actualisé le '+new Date(p.updated_at).toLocaleDateString("fr-FR")+'</p><button class="secondary" onclick="addPublicPlayerToFriends(\''+p.id+'\')">AJOUTER À MES JOUEURS</button>';
 }
 function addPublicPlayerToFriends(playerId){
  const status=document.getElementById("playerSearchStatus")||document.getElementById("friendStatus");
