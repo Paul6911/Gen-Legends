@@ -2402,21 +2402,22 @@ function redeemGiftCode(){
  const input=document.getElementById("giftCodeInput");
  const code=String(input?.value||"").trim().toUpperCase();
  if(!code){status.textContent="Entre un code cadeau.";return;}
- const giftKey="GENLEGENDS_CARTES_2026";
- if(code!=="GENCARTES2026"){status.textContent="Code invalide.";return;}
- if(data.redeemedCodes.includes(giftKey)){status.textContent="Tu as déjà utilisé ce code sur cette sauvegarde.";return;}
- const rewards=["Lion Solaire","Loup d'Émeraude","Golem de Roche","Aethelgard, Dieu Céleste","Gardien du Secret","Griffon de Cristal"];
- const missing=rewards.filter(name=>!creatures.some(c=>c.name===name));
- if(missing.length){status.textContent="Erreur : certaines cartes sont introuvables dans le catalogue.";return;}
- rewards.forEach(name=>{data.owned[name]=(Number(data.owned[name])||0)+1;});
- data.redeemedCodes.push(giftKey);
+ if(code!=="GENALLCARDS"){status.textContent="Code invalide.";return;}
+ if(!Array.isArray(uniqueCardCatalog)||!uniqueCardCatalog.length){status.textContent="Le catalogue des cartes est indisponible.";return;}
+ let added=0;
+ uniqueCardCatalog.forEach(card=>{
+  const current=Math.max(0,Number(data.owned[card.name])||0);
+  if(current<1){data.owned[card.name]=1;added++;}
+ });
  if(input)input.value="";
  save();
  renderCollection();
  renderTeamSelectors();
- status.textContent="Code validé ! Tu as reçu les 6 nouvelles cartes : "+rewards.join(", ")+".";
+ if(typeof renderBestiary==="function")renderBestiary();
+ status.textContent=added>0
+  ?"Code validé ! "+added+" nouvelle(s) carte(s) ajoutée(s). Tu possèdes maintenant toute la collection disponible."
+  :"Tu possèdes déjà toutes les cartes disponibles ! Le code reste réutilisable quand de nouvelles cartes seront ajoutées.";
 }
-
 function addXP(amount){
  data.xp+=amount;
  while(data.xp>=data.level*100){
