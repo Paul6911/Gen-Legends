@@ -1144,6 +1144,19 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 .battle-member-art .tc-full-card{height:60px;width:40px;flex:0 0 auto;overflow:hidden;border-radius:4px;border:1px solid #526782;background:#101827;box-shadow:0 3px 8px #0007}
 .battle-member-art .tc-full-card img{display:block;width:100%;height:100%;object-fit:contain}
 @media(max-width:520px){.battle-art{height:clamp(125px,35vw,165px);padding:2px}.battle-member-art{height:58px}.battle-member-art .tc-full-card{height:53px;width:35px}}
+
+/* ===== ACCUEIL : INTERFACE SOBRE ET IMMERSIVE ===== */
+.home-hero{position:relative;display:grid;grid-template-columns:1.35fr .65fr;align-items:center;gap:24px;min-height:290px;padding:clamp(24px,5vw,52px);margin-bottom:22px;overflow:hidden;border:1px solid rgba(174,151,255,.2);border-radius:22px;background:linear-gradient(115deg,#171522 0%,#211b31 55%,#15131e 100%);box-shadow:0 18px 55px rgba(0,0,0,.22)}
+.home-hero:after{content:"";position:absolute;width:420px;height:420px;right:5%;top:-65%;border-radius:50%;background:radial-gradient(circle,rgba(157,111,255,.2),transparent 68%);pointer-events:none}
+.home-hero-copy{position:relative;z-index:1;max-width:680px}.home-eyebrow{display:block;color:#b8a4ed;font-size:10px;font-weight:800;letter-spacing:2.2px;margin-bottom:12px}.home-live-dot{display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#a78bfa;box-shadow:0 0 12px #a78bfa}
+.home-hero h2{margin:0 0 14px;font-size:clamp(28px,4vw,44px);line-height:1.1;letter-spacing:-1.3px}.home-hero h2 span{display:block;color:#c4a8ff}.home-hero p{max-width:570px;color:#b9b4c6;line-height:1.75;font-size:14px}
+.home-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.home-actions button,.home-secondary{min-height:43px;padding:0 18px;font-size:10px;letter-spacing:1px;font-weight:800}.home-actions .home-secondary,.home-secondary{background:rgba(255,255,255,.045);border:1px solid rgba(190,174,225,.2);color:#ddd5ef}
+.home-hero-art{position:relative;z-index:1;display:grid;place-items:center;min-height:210px}.home-orbit{position:absolute;width:205px;height:205px;border:1px solid rgba(190,164,255,.28);border-radius:50%;transform:rotate(-25deg) scaleY(.55)}.orbit-two{width:160px;height:160px;transform:rotate(55deg) scaleY(.55);border-color:rgba(190,164,255,.16)}.home-art-core{display:flex;flex-direction:column;align-items:center;justify-content:center;width:138px;height:138px;border:1px solid rgba(205,184,255,.45);border-radius:50%;background:radial-gradient(circle at 35% 25%,#49356b,#211a30 68%);box-shadow:0 0 55px rgba(157,111,255,.22),inset 0 0 30px rgba(255,255,255,.06);color:#fff}.home-art-core span{font-size:11px;letter-spacing:5px;color:#c9b5f6}.home-art-core b{font-size:17px;letter-spacing:1px}.home-art-core small{margin-top:7px;font-size:8px;letter-spacing:3px;color:#a89bbd}
+.home-overview,.home-lower-grid{margin-bottom:22px}.home-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 13px}.home-section-heading h2{margin:0;font-size:20px}.home-section-heading .home-eyebrow{margin-bottom:5px}.home-section-note,.home-card-label{font-size:9px;letter-spacing:1.4px;font-weight:800;color:#9e94b1}
+.home-progress-card{padding:20px!important}.home-level-line,.home-xp-line{display:flex;justify-content:space-between;align-items:center;gap:12px}.home-level-line b{display:block;font-size:22px;margin-top:5px}.home-xp-line{margin-top:8px;color:#a69bb7;font-size:10px}.home-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:13px}.home-stat-card{padding:19px;border:1px solid rgba(174,151,255,.15);border-radius:15px;background:linear-gradient(145deg,rgba(35,30,48,.94),rgba(22,20,30,.96))}.home-stat-card b{display:block;margin:10px 0 3px;font-size:27px;color:#eee8fa}.home-stat-card small{font-size:11px;color:#9991a8}
+.home-lower-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.home-lower-grid>.panel{margin:0}.home-world-card #homeWorldDetails,.home-boss-card #homeBosses{min-height:65px;margin:14px 0;color:#c4bdcf;line-height:1.7}.home-lower-grid .home-secondary{margin-top:8px}
+@media(max-width:760px){.home-hero{grid-template-columns:1fr;min-height:0}.home-hero-art{min-height:155px}.home-orbit{width:150px;height:150px}.orbit-two{width:120px;height:120px}.home-art-core{width:105px;height:105px}.home-stat-grid{grid-template-columns:1fr 1fr}.home-stat-card:last-child{grid-column:1/-1}.home-lower-grid{grid-template-columns:1fr}.home-section-note{display:none}}
+@media(max-width:420px){.home-hero{padding:22px 18px}.home-actions{flex-direction:column}.home-actions button{width:100%}.home-stat-grid{gap:8px}.home-stat-card{padding:14px}.home-stat-card b{font-size:23px}}
 </style>
 </head>
 
@@ -1157,7 +1170,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
  <button onclick="showPage('summonPage',this)">✧ <span>Booster</span></button>
  <button onclick="showPage('bestiaryPage',this)">♧ <span>Bestiaire</span></button>
  <button onclick="showPage('worldPage',this)">◈ <span>Royaumes</span></button>
- <button onclick="showPage('battlePage',this)">⚔ <span>Combats de boss</span></button>
+ <button onclick="showPage('battlePage',this)"> <span>Combats de boss</span></button>
  <button onclick="showPage('shopPage',this)">◇ <span>Boutique</span></button>
  <button onclick="showPage('missionPage',this)">▤ <span>Missions</span></button>
  <button onclick="showPage('profilePage',this)">◉ <span>Profil</span></button>
@@ -1177,34 +1190,47 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 <main>
 
 <section class="page active" id="home">
- <div class="panel" style="text-align:center">
-  <h2>Bienvenue dans GEN LEGENDS</h2>
-  <p class="hint">Joue gratuitement sur navigateur : ouvre des boosters, collectionne des créatures fantastiques, explore des royaumes et affronte de puissants boss.</p>
-  <div style="font-size:65px;margin:20px">🐉 ✨ 🌌</div>
-  <button onclick="showPage('summonPage',document.querySelectorAll('nav button')[1])">COMMENCER À JOUER</button>
-  <button onclick="showPage('battlePage',document.querySelectorAll('nav button')[4])">⚔️ COMBATTRE</button>
- </div>
-
- <div class="panel">
-  <h2>📊 Ta progression</h2>
-  <div class="row"><b id="homeLevel">Niveau 1</b><span class="badge" id="homeTitle">Novice</span></div>
-  <div class="progress"><div id="homeXpBar"></div></div>
-  <div class="hint" id="homeXpText">0 / 100 XP</div>
-  <div class="row" style="margin-top:15px">
-   <span>🐉 Créatures : <b id="homeCreatures">0</b></span>
-   <span>📦 Boosters ouverts : <b id="homeRolls">0</b></span>
+ <div class="home-hero">
+  <div class="home-hero-copy">
+   <div class="home-eyebrow"><span class="home-live-dot"></span> UNIVERS DE COLLECTION</div>
+   <h2>Bienvenue dans <span>GEN LEGENDS</span></h2>
+   <p>Construis ta collection, découvre de nouvelles créatures et progresse à travers les royaumes. Chaque booster peut révéler une nouvelle légende.</p>
+   <div class="home-actions">
+    <button onclick="showPage('summonPage',document.querySelectorAll('nav button')[1])">OUVRIR LES BOOSTERS</button>
+    <button class="home-secondary" onclick="showPage('bestiaryPage',document.querySelectorAll('nav button')[2])">CONSULTER LE BESTIAIRE</button>
+   </div>
+  </div>
+  <div class="home-hero-art" aria-hidden="true">
+   <div class="home-orbit orbit-one"></div><div class="home-orbit orbit-two"></div>
+   <div class="home-art-core"><span>GEN</span><b>LEGENDS</b><small>COLLECTION</small></div>
   </div>
  </div>
 
- <div class="panel">
-  <h2>🌟 Royaume actuel</h2>
-  <div id="homeWorld"></div>
-  <button onclick="showPage('worldPage',document.querySelectorAll('nav button')[3])">Voir les royaumes</button>
+ <div class="home-overview">
+  <div class="home-section-heading"><div><span class="home-eyebrow">VOTRE COMPTE</span><h2>Vue d'ensemble</h2></div><span class="home-section-note">PROGRESSION EN COURS</span></div>
+  <div class="home-progress-card panel">
+   <div class="home-level-line"><div><span class="home-card-label">NIVEAU ACTUEL</span><b id="homeLevel">Niveau 1</b></div><span class="badge" id="homeTitle">Novice</span></div>
+   <div class="progress"><div id="homeXpBar"></div></div>
+   <div class="home-xp-line"><span id="homeXpText">0 / 100 XP</span><span>EXPÉRIENCE</span></div>
+  </div>
+  <div class="home-stat-grid">
+   <div class="home-stat-card"><span class="home-card-label">CRÉATURES OBTENUES</span><b id="homeCreatures">0</b><small>Dans votre bestiaire</small></div>
+   <div class="home-stat-card"><span class="home-card-label">BOOSTERS OUVERTS</span><b id="homeRolls">0</b><small>Depuis le début</small></div>
+   <div class="home-stat-card"><span class="home-card-label">ROYAUME ACTUEL</span><b id="homeWorld">—</b><small>Votre zone d'exploration</small></div>
+  </div>
  </div>
 
- <div class="panel">
-  <h2>⚔️ Progression des boss</h2>
-  <div id="homeBosses" class="hint"></div>
+ <div class="home-lower-grid">
+  <div class="panel home-world-card">
+   <div class="home-section-heading"><div><span class="home-eyebrow">EXPLORATION</span><h2>Votre royaume</h2></div></div>
+   <div id="homeWorldDetails"></div>
+   <button class="home-secondary" onclick="showPage('worldPage',document.querySelectorAll('nav button')[3])">DÉCOUVRIR LES ROYAUMES</button>
+  </div>
+  <div class="panel home-boss-card">
+   <div class="home-section-heading"><div><span class="home-eyebrow">DÉFIS</span><h2>Progression des boss</h2></div></div>
+   <div id="homeBosses" class="hint"></div>
+   <button class="home-secondary" onclick="showPage('battlePage',document.querySelectorAll('nav button')[4])">ACCÉDER AUX COMBATS</button>
+  </div>
  </div>
 </section>
 
@@ -1243,21 +1269,21 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 
 <section class="page" id="battlePage">
  <div class="panel">
-  <h2>⚔️ Arène des légendes</h2>
+  <h2> Arène des légendes</h2>
   <p class="hint">Choisis trois créatures de ton bestiaire. Affronte ensuite le boss du royaume actuel !</p>
   <div class="mission">
-   <b>🏅 Tes victoires contre les boss</b>
+   <b> Tes victoires contre les boss</b>
    <div id="bossProgress" class="hint"></div>
   </div>
-  <h3>🛡️ Ton équipe</h3>
+  <h3> Ton équipe</h3>
   <p class="hint">Il faut posséder au moins trois créatures différentes pour combattre.</p>
   <div class="team-grid">
-   <div class="team-slot"><div>1️⃣</div><div id="teamPreview0" class="emoji">❔</div><select id="team0" onchange="saveTeam()"></select></div>
-   <div class="team-slot"><div>2️⃣</div><div id="teamPreview1" class="emoji">❔</div><select id="team1" onchange="saveTeam()"></select></div>
-   <div class="team-slot"><div>3️⃣</div><div id="teamPreview2" class="emoji">❔</div><select id="team2" onchange="saveTeam()"></select></div>
+   <div class="team-slot"><div>1⃣</div><div id="teamPreview0" class="emoji"></div><select id="team0" onchange="saveTeam()"></select></div>
+   <div class="team-slot"><div>2⃣</div><div id="teamPreview1" class="emoji"></div><select id="team1" onchange="saveTeam()"></select></div>
+   <div class="team-slot"><div>3⃣</div><div id="teamPreview2" class="emoji"></div><select id="team2" onchange="saveTeam()"></select></div>
   </div>
   <div id="teamHint" class="hint" style="margin:12px 0"></div>
-  <button onclick="startBattle()">⚔️ LANCER LE COMBAT</button>
+  <button onclick="startBattle()"> LANCER LE COMBAT</button>
  </div>
 
  <div class="panel battle-panel" id="battlePanel" style="display:none">
@@ -1267,7 +1293,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
    <div class="battle-stage">
     <div class="battle-unit player-unit">
      <span class="unit-label">TON ÉQUIPE</span>
-     <div class="battle-art player-art" id="playerEmoji">🐉</div>
+     <div class="battle-art player-art" id="playerEmoji"></div>
      <h3 id="playerFighter">Ta créature</h3>
      <span class="unit-rarity" id="playerRarity">LÉGENDAIRE</span>
      <div class="battle-hp-meta"><b>PV</b><span id="playerHPText">100 / 100</span></div>
@@ -1277,7 +1303,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
     <div class="battle-vs"><span>VS</span><small>DUEL</small></div>
     <div class="battle-unit enemy-unit">
      <span class="unit-label">BOSS DU ROYAUME</span>
-     <div class="battle-art enemy-art" id="enemyEmoji">👹</div>
+     <div class="battle-art enemy-art" id="enemyEmoji"></div>
      <h3 id="enemyName">Boss</h3>
      <span class="unit-rarity boss-rarity">BOSS</span>
      <div class="battle-hp-meta"><b>PV</b><span id="enemyHPText">100 / 100</span></div>
@@ -1289,16 +1315,16 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
    <div class="battle-team-title">TON ÉQUIPE <span>Choisis qui combat</span></div>
    <div class="battle-lineup" id="battleLineup"></div>
    <div class="battle-controls">
-    <button id="attackBtn" class="battle-action attack-action" onclick="battleAction('attack')"><span>⚔️</span><b>ATTAQUER</b></button>
+    <button id="attackBtn" class="battle-action attack-action" onclick="battleAction('attack')"><span></span><b>ATTAQUER</b></button>
     <button id="specialBtn" class="battle-action special-action" onclick="battleAction('special')"><span>✦</span><b>ATTAQUE SPÉCIALE</b></button>
-    <button id="defendBtn" class="battle-action defend-action" onclick="battleAction('defend')"><span>🛡️</span><b>DÉFENDRE</b></button>
+    <button id="defendBtn" class="battle-action defend-action" onclick="battleAction('defend')"><span></span><b>DÉFENDRE</b></button>
    </div>
    <div class="battle-log-wrap"><div class="battle-log-title">JOURNAL DU COMBAT <span>DERNIÈRES ACTIONS</span></div><div class="battle-log" id="battleLog">Le combat va commencer...</div></div>
   </div>
  </div>
 
  <div class="panel">
-  <h2>👑 Les boss des royaumes</h2>
+  <h2> Les boss des royaumes</h2>
   <div id="bossList"></div>
  </div>
 </section>
@@ -1390,7 +1416,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
  </div>
  <div class="panel">
   <h2>PROFIL DU JOUEUR</h2>
-  <div style="font-size:50px">🧙</div>
+  <div style="font-size:50px"></div>
   <h3 id="playerName">Invocateur</h3>
   <span class="badge" id="title">Novice</span>
   <p id="levelText">Niveau 1</p>
@@ -1572,43 +1598,43 @@ onlineClient.auth.onAuthStateChange((_event,session)=>renderOnlineAuth(session?.
 /* ===== CRÉATURES ===== */
 
 const creatures=[
-{name:"Umbryx",emoji:"🟣",rarity:"Common",world:0,fragments:5,description:"Une mystérieuse créature des ombres."},
-{name:"Noxwing",emoji:"🐦‍⬛",rarity:"Rare",world:0,fragments:10,description:"Un oiseau qui voyage dans la nuit."},
-{name:"Abyssor",emoji:"🐍",rarity:"Mythic",world:0,fragments:80,description:"Une créature issue des profondeurs."},
-{name:"Vespera",emoji:"🦇",rarity:"Common",world:0,fragments:5,description:"Une chauve-souris mystérieuse née dans les ténèbres."},
-{name:"Noctyra",emoji:"🕷️",rarity:"Rare",world:0,fragments:10,description:"Une gardienne silencieuse des profondeurs."},
+{name:"Umbryx",emoji:"",rarity:"Common",world:0,fragments:5,description:"Une mystérieuse créature des ombres."},
+{name:"Noxwing",emoji:"",rarity:"Rare",world:0,fragments:10,description:"Un oiseau qui voyage dans la nuit."},
+{name:"Abyssor",emoji:"",rarity:"Mythic",world:0,fragments:80,description:"Une créature issue des profondeurs."},
+{name:"Vespera",emoji:"",rarity:"Common",world:0,fragments:5,description:"Une chauve-souris mystérieuse née dans les ténèbres."},
+{name:"Noctyra",emoji:"",rarity:"Rare",world:0,fragments:10,description:"Une gardienne silencieuse des profondeurs."},
 
-{name:"Frostfang",emoji:"🐺",rarity:"Rare",world:1,fragments:10,description:"Le gardien glacé des montagnes."},
-{name:"Cryzalis",emoji:"🐉",rarity:"Legendary",world:1,fragments:40,description:"Un dragon aux pouvoirs légendaires."},
-{name:"Glacelia",emoji:"🦌",rarity:"Rare",world:1,fragments:10,description:"Un esprit des forêts gelées."},
-{name:"Borealis",emoji:"🦊",rarity:"Rare",world:1,fragments:10,description:"Un renard magique venu des aurores."},
-{name:"Cryomor",emoji:"🐻‍❄️",rarity:"Legendary",world:1,fragments:40,description:"Un colosse qui contrôle les tempêtes de glace."},
+{name:"Frostfang",emoji:"",rarity:"Rare",world:1,fragments:10,description:"Le gardien glacé des montagnes."},
+{name:"Cryzalis",emoji:"",rarity:"Legendary",world:1,fragments:40,description:"Un dragon aux pouvoirs légendaires."},
+{name:"Glacelia",emoji:"",rarity:"Rare",world:1,fragments:10,description:"Un esprit des forêts gelées."},
+{name:"Borealis",emoji:"",rarity:"Rare",world:1,fragments:10,description:"Un renard magique venu des aurores."},
+{name:"Cryomor",emoji:"",rarity:"Legendary",world:1,fragments:40,description:"Un colosse qui contrôle les tempêtes de glace."},
 
-{name:"Ignaris",emoji:"🦎",rarity:"Epic",world:2,fragments:20,description:"Une créature née des flammes."},
-{name:"Varkhan",emoji:"👹",rarity:"Epic",world:2,fragments:20,description:"Un puissant protecteur du feu."},
-{name:"Pyroclast",emoji:"🦂",rarity:"Epic",world:2,fragments:20,description:"Un scorpion dont l'armure brûle sans cesse."},
-{name:"Cindrake",emoji:"🐉",rarity:"Epic",world:2,fragments:20,description:"Un dragon qui traverse les volcans."},
-{name:"Magmora",emoji:"🦁",rarity:"Epic",world:2,fragments:20,description:"Le lion royal des terres en fusion."},
+{name:"Ignaris",emoji:"",rarity:"Epic",world:2,fragments:20,description:"Une créature née des flammes."},
+{name:"Varkhan",emoji:"",rarity:"Epic",world:2,fragments:20,description:"Un puissant protecteur du feu."},
+{name:"Pyroclast",emoji:"",rarity:"Epic",world:2,fragments:20,description:"Un scorpion dont l'armure brûle sans cesse."},
+{name:"Cindrake",emoji:"",rarity:"Epic",world:2,fragments:20,description:"Un dragon qui traverse les volcans."},
+{name:"Magmora",emoji:"",rarity:"Epic",world:2,fragments:20,description:"Le lion royal des terres en fusion."},
 
-{name:"Solaryth",emoji:"🦅",rarity:"Legendary",world:3,fragments:40,description:"Un être lumineux venu des cieux."},
-{name:"Drakoryn",emoji:"🐲",rarity:"Divine",world:3,fragments:150,description:"Un dragon d'une puissance divine."},
-{name:"Eclypsor",emoji:"🌑",rarity:"Secret",world:3,fragments:300,description:"La légende la plus mystérieuse."},
-{name:"Aetherion",emoji:"🦄",rarity:"Legendary",world:3,fragments:40,description:"Un esprit céleste aux pouvoirs anciens."},
-{name:"Seraphyx",emoji:"🪽",rarity:"Divine",world:3,fragments:150,description:"Une créature divine qui veille sur les étoiles."},
+{name:"Solaryth",emoji:"",rarity:"Legendary",world:3,fragments:40,description:"Un être lumineux venu des cieux."},
+{name:"Drakoryn",emoji:"",rarity:"Divine",world:3,fragments:150,description:"Un dragon d'une puissance divine."},
+{name:"Eclypsor",emoji:"",rarity:"Secret",world:3,fragments:300,description:"La légende la plus mystérieuse."},
+{name:"Aetherion",emoji:"",rarity:"Legendary",world:3,fragments:40,description:"Un esprit céleste aux pouvoirs anciens."},
+{name:"Seraphyx",emoji:"",rarity:"Divine",world:3,fragments:150,description:"Une créature divine qui veille sur les étoiles."},
 
 /* ===== NOUVELLES CARTES ORIGINALES ===== */
-{name:"Solaria, Dieu Solaire",emoji:"☀️",rarity:"Divine",world:3,fragments:180,cardImage:"assets/cartes/Image ChatGPT 14 déc. 2026, 11_58_59.jpg",description:"Une divinité céleste qui soigne ses alliés et déchaîne le Soleil éternel."},
-{name:"Électro-Renard",emoji:"⚡",rarity:"Rare",world:1,fragments:12,cardImage:"assets/cartes/Image ChatGPT 14 déc. 2026, 11_59_01.jpg",description:"Un renard évolué qui maîtrise les éclairs et les tempêtes foudroyantes."},
-{name:"Pousse-Mousse",emoji:"🌿",rarity:"Common",world:0,fragments:5,cardImage:"assets/cartes/Image ChatGPT 14 déc. 2026, 11_59_03.jpg",description:"Une petite créature de flore qui grandit au cœur des forêts."},
-{name:"Léviathan des Abysses",emoji:"🌊",rarity:"Epic",world:0,fragments:22,cardImage:"assets/cartes/Image ChatGPT 14 déc. 2026, 11_59_07.jpg",description:"Une créature mythique des profondeurs qui commande les marées obscures."},
-{name:"Noxarion",emoji:"🐉",rarity:"Monarque",world:3,fragments:1000,cardImage:"assets/cartes/noxarion-monarque.webp",description:"Le Dragon des Éclats Obscurs, maître des éclats cosmiques noirs et rouges."},
-{name:"Astrélys",emoji:"🐉",rarity:"Monarque",world:3,fragments:1000,cardImage:"assets/cartes/astrelys-monarque.webp",description:"Le Dragon du Royaume Écarlate, gardien des étoiles roses et rouges."},
-{name:"Lion Solaire",emoji:"🦁",rarity:"Legendary",world:3,fragments:40,hp:320,cardImage:"assets/cartes/IMG_3589.jpeg",description:"Un lion majestueux baigné de lumière solaire. Il possède 320 points de vie."},
-{name:"Loup d'Émeraude",emoji:"🐺",rarity:"Rare",world:1,fragments:10,hp:85,cardImage:"assets/cartes/IMG_3590.jpeg",description:"Un loup mystique qui protège les forêts d'émeraude. Il possède 85 points de vie."},
-{name:"Golem de Roche",emoji:"🪨",rarity:"Common",world:0,fragments:5,hp:40,cardImage:"assets/cartes/IMG_3591.jpeg",description:"Un gardien de pierre robuste né au cœur des montagnes. Il possède 40 points de vie."},
-{name:"Aethelgard, Dieu Céleste",emoji:"🪽",rarity:"Divine",world:3,fragments:180,hp:750,cardImage:"assets/cartes/IMG_3593.jpeg",description:"Un dieu céleste qui veille sur les royaumes depuis les cieux. Il possède 750 points de vie."},
-{name:"Gardien du Secret",emoji:"🔮",rarity:"Secret",world:3,fragments:300,hp:500,cardImage:"assets/cartes/IMG_3594.jpeg",description:"Une entité mystérieuse qui protège un secret oublié. Il possède 500 points de vie."},
-{name:"Griffon de Cristal",emoji:"🪽",rarity:"Monarque",world:3,fragments:1000,hp:880,cardImage:"assets/cartes/IMG_3595.jpeg",description:"Un griffon céleste recouvert de cristaux irisés. Il possède 880 points de vie."}
+{name:"Solaria, Dieu Solaire",emoji:"",rarity:"Divine",world:3,fragments:180,cardImage:"assets/cartes/Image ChatGPT 14 déc. 2026, 11_58_59.jpg",description:"Une divinité céleste qui soigne ses alliés et déchaîne le Soleil éternel."},
+{name:"Électro-Renard",emoji:"",rarity:"Rare",world:1,fragments:12,cardImage:"assets/cartes/Image ChatGPT 14 déc. 2026, 11_59_01.jpg",description:"Un renard évolué qui maîtrise les éclairs et les tempêtes foudroyantes."},
+{name:"Pousse-Mousse",emoji:"",rarity:"Common",world:0,fragments:5,cardImage:"assets/cartes/Image ChatGPT 14 déc. 2026, 11_59_03.jpg",description:"Une petite créature de flore qui grandit au cœur des forêts."},
+{name:"Léviathan des Abysses",emoji:"",rarity:"Epic",world:0,fragments:22,cardImage:"assets/cartes/Image ChatGPT 14 déc. 2026, 11_59_07.jpg",description:"Une créature mythique des profondeurs qui commande les marées obscures."},
+{name:"Noxarion",emoji:"",rarity:"Monarque",world:3,fragments:1000,cardImage:"assets/cartes/noxarion-monarque.webp",description:"Le Dragon des Éclats Obscurs, maître des éclats cosmiques noirs et rouges."},
+{name:"Astrélys",emoji:"",rarity:"Monarque",world:3,fragments:1000,cardImage:"assets/cartes/astrelys-monarque.webp",description:"Le Dragon du Royaume Écarlate, gardien des étoiles roses et rouges."},
+{name:"Lion Solaire",emoji:"",rarity:"Legendary",world:3,fragments:40,hp:320,cardImage:"assets/cartes/IMG_3589.jpeg",description:"Un lion majestueux baigné de lumière solaire. Il possède 320 points de vie."},
+{name:"Loup d'Émeraude",emoji:"",rarity:"Rare",world:1,fragments:10,hp:85,cardImage:"assets/cartes/IMG_3590.jpeg",description:"Un loup mystique qui protège les forêts d'émeraude. Il possède 85 points de vie."},
+{name:"Golem de Roche",emoji:"",rarity:"Common",world:0,fragments:5,hp:40,cardImage:"assets/cartes/IMG_3591.jpeg",description:"Un gardien de pierre robuste né au cœur des montagnes. Il possède 40 points de vie."},
+{name:"Aethelgard, Dieu Céleste",emoji:"",rarity:"Divine",world:3,fragments:180,hp:750,cardImage:"assets/cartes/IMG_3593.jpeg",description:"Un dieu céleste qui veille sur les royaumes depuis les cieux. Il possède 750 points de vie."},
+{name:"Gardien du Secret",emoji:"",rarity:"Secret",world:3,fragments:300,hp:500,cardImage:"assets/cartes/IMG_3594.jpeg",description:"Une entité mystérieuse qui protège un secret oublié. Il possède 500 points de vie."},
+{name:"Griffon de Cristal",emoji:"",rarity:"Monarque",world:3,fragments:1000,hp:880,cardImage:"assets/cartes/IMG_3595.jpeg",description:"Un griffon céleste recouvert de cristaux irisés. Il possède 880 points de vie."}
 ];
 
 // Catalogue procédural : 2 560 créatures générées à partir de familles, noms et variantes.
@@ -1616,10 +1642,10 @@ const rarityOdds={Common:650000,Uncommon:250000,Rare:80000,Epic:18000,Legendary:
 const generatedPrefixes=["Umbra","Noct","Frost","Cryo","Pyro","Magma","Astra","Aether","Void","Luma","Thorn","Storm","Dread","Luna","Solar","Venom","Obsi","Rune","Vexa","Drako"];
 const generatedSuffixes=["lyn","gorn","thar","mora","dris","vex","zor","nix","rath","lith","myr","drax","sera","wyn","khan","tros","phage","rion","zeth","moth"];
 const familyData=[
- {family:"Ombre",emoji:["🐺","🦇","🕷️","🐍"],description:"Une entité née des brumes obscures."},
- {family:"Givre",emoji:["🐻‍❄️","🦊","🦌","🐉"],description:"Une créature façonnée par les glaces éternelles."},
- {family:"Flamme",emoji:["🦂","🦎","🦁","🐲"],description:"Une bête forgée dans les entrailles du volcan."},
- {family:"Céleste",emoji:["🦅","🦄","🪽","🐉"],description:"Un être mystérieux venu des confins stellaires."}
+ {family:"Ombre",emoji:["","","",""],description:"Une entité née des brumes obscures."},
+ {family:"Givre",emoji:["","","",""],description:"Une créature façonnée par les glaces éternelles."},
+ {family:"Flamme",emoji:["","","",""],description:"Une bête forgée dans les entrailles du volcan."},
+ {family:"Céleste",emoji:["","","",""],description:"Un être mystérieux venu des confins stellaires."}
 ];
 const rarityFragments={Common:5,Uncommon:7,Rare:12,Epic:22,Legendary:45,Mythic:90,Divine:180,Secret:350,Monarque:1000};
 const generatedCreatures=[];
@@ -1637,10 +1663,10 @@ for(let w=0;w<4;w++){
 creatures.push(...generatedCreatures);
 
 const worlds=[
-{name:"Royaume des Ombres",emoji:"🌑",level:1,boss:"Morvath",bossEmoji:"👹",hp:260,attack:18,defense:5},
-{name:"Royaume du Givre",emoji:"❄️",level:10,boss:"Glacior",bossEmoji:"🧊",hp:430,attack:27,defense:9},
-{name:"Royaume des Flammes",emoji:"🔥",level:25,boss:"Ignarok",bossEmoji:"🔥",hp:650,attack:38,defense:13},
-{name:"Royaume Céleste",emoji:"☀️",level:50,boss:"Astreon",bossEmoji:"🌟",hp:950,attack:50,defense:18}
+{name:"Royaume des Ombres",emoji:"",level:1,boss:"Morvath",bossEmoji:"",hp:260,attack:18,defense:5},
+{name:"Royaume du Givre",emoji:"",level:10,boss:"Glacior",bossEmoji:"",hp:430,attack:27,defense:9},
+{name:"Royaume des Flammes",emoji:"",level:25,boss:"Ignarok",bossEmoji:"",hp:650,attack:38,defense:13},
+{name:"Royaume Céleste",emoji:"",level:50,boss:"Astreon",bossEmoji:"",hp:950,attack:50,defense:18}
 ];
 
 const rarityStats={
@@ -2120,7 +2146,7 @@ function renderMissions(){
  document.getElementById("missions").innerHTML=tasks.map(t=>{
   let done=t[1]>=t[2];
   return `<div class="mission">
-   <div class="row"><b>${done?"✅":"🎯"} ${t[0]}</b><span>${Math.min(t[1],t[2])}/${t[2]}</span></div>
+   <div class="row"><b>${done?"":""} ${t[0]}</b><span>${Math.min(t[1],t[2])}/${t[2]}</span></div>
    <div class="progress"><div style="width:${Math.min(100,t[1]/t[2]*100)}%"></div></div>
    <small>${done?"Mission terminée !":"Continue pour terminer."}</small>
   </div>`;
@@ -2141,7 +2167,7 @@ function renderAchievements(){
   ["Grand collectionneur",Object.keys(data.owned).filter(n=>data.owned[n]>0).length>=20]
  ];
  document.getElementById("achievements").innerHTML=list.map(a=>
-  `<div class="mission">${a[1]?"🏆":"🔒"} ${a[0]} <small>${a[1]?"Débloqué":"À débloquer"}</small></div>`
+  `<div class="mission">${a[1]?"":""} ${a[0]} <small>${a[1]?"Débloqué":"À débloquer"}</small></div>`
  ).join("");
 }
 
@@ -2158,7 +2184,7 @@ function renderStatistics(){
 
 function renderBossProgress(){
  let html=worlds.map((w,i)=>
-  `${w.emoji} ${w.boss} : ${data.bossWins[i]?"🏆 Vaincu":"🔒 Pas encore vaincu"}`
+  `${w.emoji} ${w.boss} : ${data.bossWins[i]?" Vaincu":" Pas encore vaincu"}`
  ).join("<br>");
 
  document.getElementById("bossProgress").innerHTML=html;
@@ -2166,7 +2192,7 @@ function renderBossProgress(){
 
  document.getElementById("bossList").innerHTML=worlds.map((w,i)=>`
   <div class="mission">
-   <div class="row"><b>${w.bossEmoji} ${w.boss}</b><span>${data.bossWins[i]?"🏆 Vaincu":"⚔️ À affronter"}</span></div>
+   <div class="row"><b>${w.bossEmoji} ${w.boss}</b><span>${data.bossWins[i]?" Vaincu":" À affronter"}</span></div>
    <small>${w.name} · ${w.hp} PV · Niveau ${w.level} requis</small>
   </div>
  `).join("");
@@ -2297,7 +2323,7 @@ function addXP(amount){
  while(data.xp>=data.level*100){
   data.xp-=data.level*100;
   data.level++;
-  document.getElementById("message").textContent="🎉 Niveau supérieur ! Niveau "+data.level+" !";
+  document.getElementById("message").textContent=" Niveau supérieur ! Niveau "+data.level+" !";
  }
 }
 
@@ -2395,7 +2421,7 @@ function buyItem(item){
  if(item==="speed")data.speedUpgrade=true;
  if(item==="permanentLuck")data.permanentLuck++;
  save();
- document.getElementById("message").textContent="✨ Achat effectué !";
+ document.getElementById("message").textContent=" Achat effectué !";
 }
 
 /* ===== SYSTEME DE COMBAT ===== */
@@ -2444,7 +2470,7 @@ function updateTeamPreview(i){
  const preview=document.getElementById("teamPreview"+i);
  if(!preview)return;
  preview.classList.toggle("team-preview-card",!!c);
- preview.innerHTML=c?tradingCardMarkup(c):"❔";
+ preview.innerHTML=c?tradingCardMarkup(c):"";
 }
 
 function saveTeam(){
@@ -2505,7 +2531,7 @@ function startBattle(){
   },
   defending:false,
   finished:false,
-  log:["⚔️ Le combat commence ! "+w.boss+" apparaît !"]
+  log:[" Le combat commence ! "+w.boss+" apparaît !"]
  };
 
  document.getElementById("battlePanel").style.display="block";
@@ -2548,7 +2574,7 @@ function renderBattle(){
  let disabled=battle.finished;
  document.getElementById("attackBtn").disabled=disabled;
  document.getElementById("specialBtn").disabled=disabled||p.specialUsed;
- document.getElementById("specialBtn").textContent=p.specialUsed?"✨ Spéciale utilisée":"✨ Attaque spéciale";
+ document.getElementById("specialBtn").textContent=p.specialUsed?" Spéciale utilisée":" Attaque spéciale";
  document.getElementById("defendBtn").disabled=disabled;
 }
 
@@ -2568,10 +2594,10 @@ function battleAction(action){
   p.specialUsed=true;
   damage=Math.max(10,Math.round(p.attack*1.9+Math.random()*10)-e.defense);
   e.hp=Math.max(0,e.hp-damage);
-  battle.log.push("✨ "+p.name+" lance son attaque spéciale : "+damage+" dégâts !");
+  battle.log.push(" "+p.name+" lance son attaque spéciale : "+damage+" dégâts !");
  }else if(action==="defend"){
   battle.defending=true;
-  battle.log.push("🛡️ "+p.name+" se met en défense. Les dégâts reçus seront réduits !");
+  battle.log.push(" "+p.name+" se met en défense. Les dégâts reçus seront réduits !");
  }
 
  if(e.hp<=0){
@@ -2599,7 +2625,7 @@ function enemyTurn(){
  battle.log.push(e.name+" riposte et inflige "+damage+" dégâts à "+p.name+" !");
 
  if(p.hp<=0){
-  battle.log.push("💫 "+p.name+" ne peut plus continuer !");
+  battle.log.push(" "+p.name+" ne peut plus continuer !");
 
   let next=battle.team.findIndex((c,i)=>i>battle.active&&c.hp>0);
 
@@ -2609,10 +2635,10 @@ function enemyTurn(){
 
   if(next===-1){
    battle.finished=true;
-   battle.log.push("❌ Ton équipe a été vaincue. Tu peux retenter le combat !");
+   battle.log.push(" Ton équipe a été vaincue. Tu peux retenter le combat !");
   }else{
    battle.active=next;
-   battle.log.push("🔄 "+battle.team[next].name+" entre dans l'arène !");
+   battle.log.push(" "+battle.team[next].name+" entre dans l'arène !");
   }
  }
 
@@ -2624,7 +2650,7 @@ function chooseBattleFighter(choice){
  const member=battle.team[choice];
  if(!member||member.hp<=0)return;
  battle.active=choice;
- battle.log.push("🔄 Tu envoies "+member.name+" au combat !");
+ battle.log.push(" Tu envoies "+member.name+" au combat !");
  enemyTurn();
 }
 
@@ -2653,7 +2679,7 @@ function switchFighter(){
  }
 
  battle.active=choice;
- battle.log.push("🔄 Tu envoies "+battle.team[choice].name+" au combat !");
+ battle.log.push(" Tu envoies "+battle.team[choice].name+" au combat !");
  enemyTurn();
 }
 
@@ -2674,13 +2700,13 @@ function winBattle(){
 
  data.battleVictories++;
 
- battle.log.push("🏆 VICTOIRE ! "+battle.enemy.name+" est vaincu !");
- battle.log.push("🎁 Récompenses : +"+rewardFragments+" fragments et +"+rewardXP+" XP !");
+ battle.log.push(" VICTOIRE ! "+battle.enemy.name+" est vaincu !");
+ battle.log.push(" Récompenses : +"+rewardFragments+" fragments et +"+rewardXP+" XP !");
 
  renderBattle();
  save();
 
- document.getElementById("battleStatus").textContent="🏆 VICTOIRE ! Tu as remporté le combat !";
+ document.getElementById("battleStatus").textContent=" VICTOIRE ! Tu as remporté le combat !";
 }
 
 /* ===== INITIALISATION ===== */
