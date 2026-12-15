@@ -2300,7 +2300,12 @@ function tradingCardArt(c){
  const choices=variants[rarity];if(!choices)return "assets/cartes/image.jpg";
  return choices[seed%choices.length];
 }
-function tradingCardMarkup(c,count=0){return '<div class="tc-full-card"><img src="'+tradingCardArt(c)+'" alt="Carte originale" loading="lazy"></div>';}
+function tradingCardImageAttrs(c){
+ const primary=tradingCardArt(c);
+ const fallback=tradingCardArt(Object.assign({},c,{cardImage:null}));
+ return 'src="'+primary+'" data-card-fallback="'+fallback+'" onerror="if(this.dataset.cardFallback&&this.src!==this.dataset.cardFallback){this.onerror=null;this.src=this.dataset.cardFallback;}"';
+}
+function tradingCardMarkup(c,count=0){return '<div class="tc-full-card"><img '+tradingCardImageAttrs(c)+' alt="Illustration de '+String(c.name||"carte").replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" loading="lazy"></div>'}
 const uniqueCardCatalog=[];
 const cardByImage=new Map();
 for(const creature of creatures){const image=tradingCardArt(creature);if(!cardByImage.has(image)){cardByImage.set(image,creature);uniqueCardCatalog.push(creature);}}
@@ -2841,7 +2846,7 @@ function revealAllBoosterCards(){
  const results=activeBoosterReveal.results;
  const html=results.map((result,index)=>{
   const card=result.card,rarity=rarityClass(card.rarity),isDivine=String(card.rarity).toLowerCase()==='divine',isMonarque=String(card.rarity).toLowerCase()==='monarque';
-  return '<div class="booster-result-card '+rarity+(isDivine?' divine-pull':'')+(isMonarque?' monarque-pull monarque-burst':'')+'"><img src="'+tradingCardArt(card)+'" alt="Carte '+(index+1)+' : '+card.name+'" loading="eager"><strong>'+card.name+'</strong><small>'+String(card.rarity||'').toUpperCase()+'</small><small>'+(result.duplicate?'CARTE EN DOUBLE':'NOUVELLE CARTE')+'</small></div>';
+  return '<div class="booster-result-card '+rarity+(isDivine?' divine-pull':'')+(isMonarque?' monarque-pull monarque-burst':'')+'"><img '+tradingCardImageAttrs(card)+' alt="Carte '+(index+1)+' : '+card.name+'" loading="eager"><strong>'+card.name+'</strong><small>'+String(card.rarity||'').toUpperCase()+'</small><small>'+(result.duplicate?'CARTE EN DOUBLE':'NOUVELLE CARTE')+'</small></div>';
  }).join('');
  document.getElementById('resultReveal').innerHTML='<h3 class="booster-result-title">TES 5 CARTES</h3><div class="booster-card-grid">'+html+'</div><p class="hint booster-instruction">Toutes tes cartes ont été révélées ! Elles sont maintenant dans ton bestiaire.</p>';
  activeBoosterReveal.phase='complete';activeBoosterReveal=null;resetBoosterPack();renderBoosterStatus();
@@ -2852,7 +2857,7 @@ function revealNextBoosterCard(){
  const {card,duplicate}=result,reveal=document.getElementById('resultReveal');
  const rarity=rarityClass(card.rarity),isDivine=String(card.rarity).toLowerCase()==='divine',isMonarque=String(card.rarity).toLowerCase()==='monarque';
  const remaining=activeBoosterReveal.results.length-activeBoosterReveal.index-1;
- const cardHtml='<div class="booster-reveal-wrap '+(isDivine?'divine-pull':'')+(isMonarque?' monarque-pull monarque-burst':'')+'"><div class="booster-flip-card '+rarity+'"><div class="booster-card-back booster-card-back-face"><span>GEN</span><b>LEGENDS</b><i>✦</i></div><div class="booster-card-front" role="button" tabindex="0" aria-label="Voir les détails de '+card.name+'" onclick="event.stopPropagation();showCreatureDetails(\''+card.name+'\')"><img src="'+tradingCardArt(card)+'" alt="Carte révélée" loading="eager"><small>'+(duplicate?'CARTE EN DOUBLE':'NOUVELLE CARTE')+'</small><strong>'+String(card.rarity||'').toUpperCase()+'</strong></div></div></div>';
+ const cardHtml='<div class="booster-reveal-wrap '+(isDivine?'divine-pull':'')+(isMonarque?' monarque-pull monarque-burst':'')+'"><div class="booster-flip-card '+rarity+'"><div class="booster-card-back booster-card-back-face"><span>GEN</span><b>LEGENDS</b><i>✦</i></div><div class="booster-card-front" role="button" tabindex="0" aria-label="Voir les détails de '+card.name+'" onclick="event.stopPropagation();showCreatureDetails(\''+card.name+'\')"><img '+tradingCardImageAttrs(card)+' alt="Carte révélée" loading="eager"><small>'+(duplicate?'CARTE EN DOUBLE':'NOUVELLE CARTE')+'</small><strong>'+String(card.rarity||'').toUpperCase()+'</strong></div></div></div>';
  reveal.innerHTML='<h3 class="booster-result-title">CARTE '+(activeBoosterReveal.index+1)+' / 5</h3>'+cardHtml+'<p class="hint booster-instruction">'+(remaining?'Clique pour découvrir la suivante.':'Toutes tes cartes ont été révélées !')+'</p>'+(remaining?'<button onclick="event.stopPropagation();revealAllBoosterCards()">OUVRIR LES CARTES RESTANTES</button>':'');
  const flipCard=reveal.querySelector('.booster-flip-card');requestAnimationFrame(()=>flipCard.classList.add('is-flipped'));
  if(isDivine){const wrap=reveal.querySelector('.booster-reveal-wrap');wrap.classList.add('divine-burst');window.setTimeout(()=>wrap.classList.remove('divine-burst'),1800);}
@@ -3283,7 +3288,7 @@ function renderBulkBoosterPage(){
   const card=result.card,rarity=rarityClass(card.rarity);
   const isDivine=String(card.rarity).toLowerCase()==='divine',isMonarque=String(card.rarity).toLowerCase()==='monarque';
   const number=bulkBoosterOffset+index+1;
-  return '<div class="booster-result-card '+rarity+(isDivine?' divine-pull':'')+(isMonarque?' monarque-pull monarque-burst':'')+'"><img src="'+tradingCardArt(card)+'" alt="Carte '+number+' : '+card.name+'" loading="lazy" decoding="async"><strong>'+card.name+'</strong><small>'+String(card.rarity||'').toUpperCase()+'</small><small>'+(result.duplicate?'CARTE EN DOUBLE':'NOUVELLE CARTE')+'</small></div>';
+  return '<div class="booster-result-card '+rarity+(isDivine?' divine-pull':'')+(isMonarque?' monarque-pull monarque-burst':'')+'"><img '+tradingCardImageAttrs(card)+' alt="Carte '+number+' : '+card.name+'" loading="lazy" decoding="async"><strong>'+card.name+'</strong><small>'+String(card.rarity||'').toUpperCase()+'</small><small>'+(result.duplicate?'CARTE EN DOUBLE':'NOUVELLE CARTE')+'</small></div>';
  }).join('');
  const shown=Math.min(bulkBoosterOffset+page.length,bulkBoosterResults.length);
  const more=shown<bulkBoosterResults.length;
