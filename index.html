@@ -1221,6 +1221,12 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 @media(prefers-reduced-motion:reduce){
  .booster-stage.booster-opening .booster-pack,.booster-pack.is-opening,.booster-stage.booster-opening .booster-pack:after,.booster-pack.is-opening:after,.booster-reveal-wrap,.booster-card-front img{animation-duration:.01ms!important}
 }
+
+/* Geste tactile horizontal pour déchirer le booster */
+.booster-pack{touch-action:pan-y;cursor:grab}
+.booster-pack.is-dragging{cursor:grabbing;transition:none!important;filter:brightness(1.12)}
+.booster-pack.is-dragging:after{transform:translateX(calc(var(--tear-progress,0)*18px)) rotateZ(calc(var(--tear-progress,0)*-13deg))}
+.booster-tear-progress{font-style:normal;font-size:8px;letter-spacing:1.5px;font-weight:900;color:#fff4c4;opacity:.9}
 </style>
 </head>
 
@@ -1302,7 +1308,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
  <div class="panel booster-panel" style="text-align:center">
   <h2>BOOSTERS DE CARTES</h2>
   <p class="hint">Un booster gratuit toutes les 3 minutes. Tes boosters s'accumulent même quand tu ne joues pas.</p>
-  <div class="booster-stage"><div class="booster-pack" role="button" tabindex="0" aria-label="Ouvrir le booster" onclick="openFreeBooster()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFreeBooster();}"><span>GEN</span><b>LEGENDS</b><i>✦ ✧ ✦</i><small>5 CARTES</small><em class="booster-pack-hint">CLIQUER POUR OUVRIR</em></div></div>
+  <div class="booster-stage"><div class="booster-pack" role="button" tabindex="0" aria-label="Faire glisser de gauche à droite pour déchirer le booster" onpointerdown="startBoosterTear(event)" onpointermove="moveBoosterTear(event)" onpointerup="endBoosterTear(event)" onpointercancel="cancelBoosterTear(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFreeBooster();}"><span>GEN</span><b>LEGENDS</b><i>✦ ✧ ✦</i><small>5 CARTES</small><em class="booster-pack-hint">FAIRE GLISSER VERS LA DROITE</em><em class="booster-tear-progress">TIRE POUR DÉCHIRER</em></div></div>
   <div class="booster-count"><span>BOOSTERS DISPONIBLES</span><strong id="freeBoosterCount">0</strong></div>
 <button id="openAllBoostersBtn" onclick="openAllFreeBoosters()" style="display:block;width:min(100%,380px);margin:12px auto 16px;padding:14px 18px;font-weight:900;letter-spacing:1px">OUVRIR TOUS LES BOOSTERS</button>
 
@@ -2414,6 +2420,40 @@ let activeBoosterReveal=null;
 function boosterRarityRank(card){
  const rarity=String(card.rarity||'Common').toLowerCase();
  return ({common:0,uncommon:1,rare:2,epic:3,legendary:4,mythic:5,secret:6,divine:7,monarque:8})[rarity]??0;
+}
+
+let boosterTearGesture=null;
+function startBoosterTear(event){
+ if(activeBoosterReveal)return;
+ if(event.pointerType==='mouse'&&event.button!==0)return;
+ const pack=event.currentTarget;
+ boosterTearGesture={id:event.pointerId,startX:event.clientX,startY:event.clientY,pack};
+ try{pack.setPointerCapture(event.pointerId)}catch(e){}
+ pack.classList.add('is-dragging');event.preventDefault();
+}
+function moveBoosterTear(event){
+ const g=boosterTearGesture;if(!g||g.id!==event.pointerId)return;
+ const dx=event.clientX-g.startX;
+ const progress=Math.max(0,Math.min(1,dx/125));
+ if(dx>0){
+  g.pack.style.setProperty('--tear-progress',progress.toFixed(3));
+  g.pack.style.transform='translateX('+Math.min(dx,105)*.28+'px) rotate('+Math.min(dx,105)*.045+'deg) scale('+(1+progress*.025)+')';
+  const hint=g.pack.querySelector('.booster-tear-progress');
+  if(hint)hint.textContent=progress>=1?'RELÂCHE POUR DÉCHIRER':'GLISSE VERS LA DROITE';
+ }
+ event.preventDefault();
+}
+function endBoosterTear(event){
+ const g=boosterTearGesture;if(!g||g.id!==event.pointerId)return;
+ const dx=event.clientX-g.startX,dy=Math.abs(event.clientY-g.startY);
+ boosterTearGesture=null;g.pack.classList.remove('is-dragging');g.pack.style.transform='';
+ if(dx>=95&&dx>dy*1.25){g.pack.style.setProperty('--tear-progress','1');openFreeBooster();}
+ else{g.pack.style.setProperty('--tear-progress','0');const hint=g.pack.querySelector('.booster-tear-progress');if(hint)hint.textContent='TIRE POUR DÉCHIRER';}
+}
+function cancelBoosterTear(event){
+ const g=boosterTearGesture;if(!g||g.id!==event.pointerId)return;
+ boosterTearGesture=null;g.pack.classList.remove('is-dragging');g.pack.style.transform='';g.pack.style.setProperty('--tear-progress','0');
+ const hint=g.pack.querySelector('.booster-tear-progress');if(hint)hint.textContent='TIRE POUR DÉCHIRER';
 }
 function openFreeBooster(){
  if(activeBoosterReveal)return;
