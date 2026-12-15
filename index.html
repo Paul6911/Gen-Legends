@@ -214,7 +214,8 @@ select option{background:#292345;color:white}
 .divine{--rarity:#fff2a1}
 .uncommon{--rarity:#77d68a}
 .secret{--rarity:#ff626d}
-.monarque{--rarity:#ff263d;color:#fff0f2;border-color:#ff263d;box-shadow:0 0 18px #ff173c88,0 0 42px #050308}\n.éternel{--rarity:#b9a2ff;color:#fff;border-color:#c8b7ff;box-shadow:0 0 22px #a98cffaa,0 0 52px #5940a866}
+.monarque{--rarity:#ff263d;color:#fff0f2;border-color:#ff263d;box-shadow:0 0 18px #ff173c88,0 0 42px #050308}
+.éternel{--rarity:#b9a2ff;color:#fff;border-color:#c8b7ff;box-shadow:0 0 22px #a98cffaa,0 0 52px #5940a866}
 
 .battle-arena{
  background:radial-gradient(ellipse,#39245f,#15112e 70%);
@@ -314,8 +315,20 @@ footer{color:#667b9a;border-top:1px solid #1d2b42;max-width:1100px;margin:0 auto
 
 #socialPage .collection{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
 #giftCodeInput{width:min(100%,320px);text-transform:uppercase;letter-spacing:1px}
+.profile-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:14px}
+.profile-badge{position:relative;min-width:0;padding:14px;background:linear-gradient(145deg,#17263a,#101a29);border:1px solid #34445b;border-radius:12px;display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;align-items:center}
+.profile-badge.unlocked{border-color:#d6b85f;box-shadow:inset 0 0 20px #d6b85f12,0 0 14px #d6b85f18}
+.profile-badge.locked{opacity:.62;filter:saturate(.55)}
+.profile-badge-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#ffffff0b;font-size:25px}
+.profile-badge.unlocked .profile-badge-icon{background:#d6b85f20}
+.profile-badge strong{display:block;font-size:12px;color:#eef4ff}
+.profile-badge small{display:block;margin-top:4px;color:#9eafca;font-size:10px;line-height:1.45}
+.profile-badge .badge-progress{grid-column:1/-1;height:5px;background:#ffffff15;border-radius:9px;overflow:hidden}
+.profile-badge .badge-progress span{display:block;height:100%;background:linear-gradient(90deg,#d6b85f,#8ee5ee)}
+
 #shareStatus,#friendStatus,#codeStatus{margin-top:12px;overflow-wrap:anywhere}
-\n/* ===== GEN LEGENDS / RNG-INSPIRED GAME UI ===== */
+
+/* ===== GEN LEGENDS / RNG-INSPIRED GAME UI ===== */
 :root{--bg:#0b0e14;--panel:#131923;--panel2:#18212d;--stroke:#263342;--muted:#8795a7;--text:#e9eef5;--lime:#c8f36a;--cyan:#73dce5;--gold:#f3c86a}
 html{background:var(--bg)}
 body{margin:0;background:radial-gradient(ellipse at 68% -20%,#202c3b 0%,#0b0e14 55%);color:var(--text);font-family:Inter,Manrope,Arial,sans-serif;min-height:100vh}
@@ -1525,6 +1538,11 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
   <input id="pseudoInput" maxlength="18" placeholder="Ton pseudo">
   <button onclick="saveProfile()">Enregistrer</button>
  </div>
+ <div class="panel">
+  <div class="row"><h2>BADGES & ACHIEVEMENTS</h2><span class="badge" id="profileBadgeCount">0 / 0 débloqués</span></div>
+  <p class="hint">Débloque des badges en découvrant des cartes rares et en complétant des collections entières.</p>
+  <div id="profileBadges" class="profile-badges"></div>
+ </div>
  <div class="panel"><h2>STATISTIQUES</h2><div id="statistics" class="hint"></div></div>
 </section>
 
@@ -2056,6 +2074,7 @@ function update(){
  renderWorlds();
  renderMissions();
  renderAchievements();
+ renderProfileBadges();
  renderStatistics();
  renderBossProgress();
 }
@@ -2301,6 +2320,38 @@ function renderAchievements(){
  document.getElementById("achievements").innerHTML=list.map(a=>
   `<div class="mission">${a[1]?"":""} ${a[0]} <small>${a[1]?"Débloqué":"À débloquer"}</small></div>`
  ).join("");
+}
+
+function renderProfileBadges(){
+ const container=document.getElementById("profileBadges");
+ if(!container)return;
+ const rarities=[
+  {key:"Monarque",label:"Chasseur de Monarque",icon:"👑",kind:"one",desc:"Obtenir au moins une carte Monarque."},
+  {key:"Secret",label:"Collection secrète",icon:"🩸",kind:"all",desc:"Obtenir toutes les cartes Secret."},
+  {key:"Divine",label:"Collection divine",icon:"✨",kind:"all",desc:"Obtenir toutes les cartes Divines."},
+  {key:"Mythic",label:"Collection mythique",icon:"🌌",kind:"all",desc:"Obtenir toutes les cartes Mythiques."},
+  {key:"Legendary",label:"Collection légendaire",icon:"🏆",kind:"all",desc:"Obtenir toutes les cartes Légendaires."},
+  {key:"Epic",label:"Collection épique",icon:"🔮",kind:"all",desc:"Obtenir toutes les cartes Épiques."},
+  {key:"Rare",label:"Collection rare",icon:"💎",kind:"all",desc:"Obtenir toutes les cartes Rares."},
+  {key:"Uncommon",label:"Collection peu commune",icon:"🍀",kind:"all",desc:"Obtenir toutes les cartes Peu communes."},
+  {key:"Common",label:"Collection commune",icon:"🪨",kind:"all",desc:"Obtenir toutes les cartes Communes."},
+  {key:"Éternel",label:"Collection éternelle",icon:"♾️",kind:"all",desc:"Obtenir toutes les cartes Éternelles."}
+ ];
+ const stats=rarities.map(item=>{
+  const cards=uniqueCardCatalog.filter(card=>String(card.rarity||"").toLowerCase()===item.key.toLowerCase());
+  const owned=cards.filter(card=>(Number(data.owned[card.name])||0)>0).length;
+  const unlocked=item.kind==="one"?owned>0:(cards.length>0&&owned===cards.length);
+  const target=item.kind==="one"?1:cards.length;
+  return {...item,owned,total:target,progress:item.kind==="one"?Math.min(owned,1):owned,unlocked};
+ });
+ const unlocked=stats.filter(item=>item.unlocked).length;
+ const counter=document.getElementById("profileBadgeCount");
+ if(counter)counter.textContent=unlocked+" / "+stats.length+" débloqués";
+ container.innerHTML=stats.map(item=>{
+  const percent=item.total?Math.min(100,item.progress/item.total*100):0;
+  const status=item.unlocked?"BADGE DÉBLOQUÉ":(item.total?item.progress+" / "+item.total+" cartes":"Aucune carte dans cette rareté");
+  return '<article class="profile-badge '+(item.unlocked?"unlocked":"locked")+'"><div class="profile-badge-icon">'+(item.unlocked?item.icon:"🔒")+'</div><div><strong>'+item.label+'</strong><small>'+item.desc+'</small><small>'+status+'</small></div><div class="badge-progress"><span style="width:'+percent+'%"></span></div></article>';
+ }).join("");
 }
 
 function renderStatistics(){
