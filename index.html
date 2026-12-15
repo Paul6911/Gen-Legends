@@ -315,6 +315,10 @@ footer{color:#667b9a;border-top:1px solid #1d2b42;max-width:1100px;margin:0 auto
 
 #socialPage .collection{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
 #giftCodeInput{width:min(100%,320px);text-transform:uppercase;letter-spacing:1px}
+.profile-badge-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px}
+.profile-badge-actions button{padding:6px 9px;font-size:10px;white-space:nowrap}
+.profile-equipped{display:flex;align-items:center;gap:8px;padding:10px 12px;margin:10px 0;background:#d6b85f12;border:1px solid #d6b85f55;border-radius:10px;color:#f5d989;font-size:12px}
+.profile-equipped-icon{font-size:22px}
 .profile-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:14px}
 .profile-badge{position:relative;min-width:0;padding:14px;background:linear-gradient(145deg,#17263a,#101a29);border:1px solid #34445b;border-radius:12px;display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;align-items:center}
 .profile-badge.unlocked{border-color:#d6b85f;box-shadow:inset 0 0 20px #d6b85f12,0 0 14px #d6b85f18}
@@ -1541,6 +1545,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
  <div class="panel">
   <div class="row"><h2>BADGES & ACHIEVEMENTS</h2><span class="badge" id="profileBadgeCount">0 / 0 débloqués</span></div>
   <p class="hint">Débloque des badges en découvrant des cartes rares et en complétant des collections entières.</p>
+  <div id="profileEquippedBadge" class="profile-equipped"><span class="profile-equipped-icon">🏅</span><span>Aucun badge équipé</span></div>
   <div id="profileBadges" class="profile-badges"></div>
  </div>
  <div class="panel"><h2>STATISTIQUES</h2><div id="statistics" class="hint"></div></div>
@@ -1840,6 +1845,7 @@ data.owned=data.owned&&typeof data.owned==="object"?data.owned:{};
 data.xp=Number(data.xp)||0;
 data.level=Number(data.level)||1;
 data.pseudo=data.pseudo||"Invocateur";
+data.equippedProfileBadge=typeof data.equippedProfileBadge==="string"?data.equippedProfileBadge:"";
 data.friends=Array.isArray(data.friends)?data.friends:[];
 data.redeemedCodes=Array.isArray(data.redeemedCodes)?data.redeemedCodes:[];
 data.potion=Number(data.potion)||0;
@@ -2322,10 +2328,8 @@ function renderAchievements(){
  ).join("");
 }
 
-function renderProfileBadges(){
- const container=document.getElementById("profileBadges");
- if(!container)return;
- const rarities=[
+function profileBadgeDefinitions(){
+ return [
   {key:"Monarque",label:"Chasseur de Monarque",icon:"👑",kind:"one",desc:"Obtenir au moins une carte Monarque."},
   {key:"Secret",label:"Collection secrète",icon:"🩸",kind:"all",desc:"Obtenir toutes les cartes Secret."},
   {key:"Divine",label:"Collection divine",icon:"✨",kind:"all",desc:"Obtenir toutes les cartes Divines."},
@@ -2337,20 +2341,39 @@ function renderProfileBadges(){
   {key:"Common",label:"Collection commune",icon:"🪨",kind:"all",desc:"Obtenir toutes les cartes Communes."},
   {key:"Éternel",label:"Collection éternelle",icon:"♾️",kind:"all",desc:"Obtenir toutes les cartes Éternelles."}
  ];
- const stats=rarities.map(item=>{
-  const cards=uniqueCardCatalog.filter(card=>String(card.rarity||"").toLowerCase()===item.key.toLowerCase());
-  const owned=cards.filter(card=>(Number(data.owned[card.name])||0)>0).length;
-  const unlocked=item.kind==="one"?owned>0:(cards.length>0&&owned===cards.length);
-  const target=item.kind==="one"?1:cards.length;
-  return {...item,owned,total:target,progress:item.kind==="one"?Math.min(owned,1):owned,unlocked};
- });
+}
+function getProfileBadgeProgress(item){
+ const cards=uniqueCardCatalog.filter(card=>String(card.rarity||"").toLowerCase()===item.key.toLowerCase());
+ const owned=cards.filter(card=>(Number(data.owned[card.name])||0)>0).length;
+ const unlocked=item.kind==="one"?owned>0:(cards.length>0&&owned===cards.length);
+ const total=item.kind==="one"?1:cards.length;
+ return {...item,owned,total,progress:item.kind==="one"?Math.min(owned,1):owned,unlocked};
+}
+function equipProfileBadge(key){
+ const item=profileBadgeDefinitions().map(getProfileBadgeProgress).find(b=>b.key===key);
+ if(!item||!item.unlocked)return;
+ data.equippedProfileBadge=key;
+ save();
+ const status=document.getElementById("profileBadgeEquipStatus");
+ if(status)status.textContent="Badge équipé : "+item.label;
+}
+function renderProfileBadges(){
+ const container=document.getElementById("profileBadges");
+ if(!container)return;
+ const stats=profileBadgeDefinitions().map(getProfileBadgeProgress);
  const unlocked=stats.filter(item=>item.unlocked).length;
+ if(!stats.some(item=>item.key===data.equippedProfileBadge&&item.unlocked))data.equippedProfileBadge="";
+ const equipped=stats.find(item=>item.key===data.equippedProfileBadge);
  const counter=document.getElementById("profileBadgeCount");
  if(counter)counter.textContent=unlocked+" / "+stats.length+" débloqués";
+ const equippedBox=document.getElementById("profileEquippedBadge");
+ if(equippedBox)equippedBox.innerHTML=equipped?'<span class="profile-equipped-icon">'+equipped.icon+'</span><span>Badge équipé : <strong>'+equipped.label+'</strong></span>':'<span class="profile-equipped-icon">🏅</span><span>Aucun badge équipé</span>';
  container.innerHTML=stats.map(item=>{
   const percent=item.total?Math.min(100,item.progress/item.total*100):0;
   const status=item.unlocked?"BADGE DÉBLOQUÉ":(item.total?item.progress+" / "+item.total+" cartes":"Aucune carte dans cette rareté");
-  return '<article class="profile-badge '+(item.unlocked?"unlocked":"locked")+'"><div class="profile-badge-icon">'+(item.unlocked?item.icon:"🔒")+'</div><div><strong>'+item.label+'</strong><small>'+item.desc+'</small><small>'+status+'</small></div><div class="badge-progress"><span style="width:'+percent+'%"></span></div></article>';
+  const isEquipped=item.key===data.equippedProfileBadge;
+  const action=item.unlocked?'<div class="profile-badge-actions"><small>'+(isEquipped?"Badge actuellement équipé":"")+'</small><button type="button" '+(isEquipped?'disabled':'')+' onclick="equipProfileBadge(\''+item.key+'\')">'+(isEquipped?"Équipé":"Équiper")+'</button></div>':'';
+  return '<article class="profile-badge '+(item.unlocked?"unlocked":"locked")+'"><div class="profile-badge-icon">'+(item.unlocked?item.icon:"🔒")+'</div><div><strong>'+item.label+'</strong><small>'+item.desc+'</small><small>'+status+'</small></div><div class="badge-progress"><span style="width:'+percent+'%"></span></div>'+action+'</article>';
  }).join("");
 }
 
