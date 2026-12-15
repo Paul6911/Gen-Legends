@@ -1163,6 +1163,22 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 .battle-special-flash{mix-blend-mode:screen}
 .battle-member.active{border-color:#d6e7ff;box-shadow:0 0 18px #65d9e866}
 #specialBtn:disabled{opacity:.42}
+
+/* ===== COMBAT CINEMATIQUE : IMPACTS, AURAS ET ULTIMES ===== */
+.battle-stage{position:relative;isolation:isolate}
+.battle-fx-layer{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:visible;--fx-hue:200}
+.battle-fx-ring{position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;border:3px solid hsl(var(--fx-hue) 100% 72%);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 18px hsl(var(--fx-hue) 100% 65%),inset 0 0 18px hsl(var(--fx-hue) 100% 65%);animation:battleRingBurst 720ms cubic-bezier(.12,.7,.2,1) forwards}
+.battle-fx-core{position:absolute;left:50%;top:50%;width:10%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 0%,hsl(var(--fx-hue) 100% 75%) 25%,transparent 72%);transform:translate(-50%,-50%);animation:battleCoreFlash 520ms ease-out forwards}
+.battle-fx-layer i{position:absolute;left:50%;top:50%;width:var(--size);height:var(--size);border-radius:2px;background:hsl(var(--fx-hue) 100% 75%);box-shadow:0 0 12px hsl(var(--fx-hue) 100% 65%);animation:battleParticle 700ms ease-out var(--delay) forwards}
+.battle-fx-layer.is-ultimate .battle-fx-ring{width:24%;border-width:5px;animation-duration:1250ms}
+.battle-fx-layer.is-ultimate .battle-fx-core{width:20%;animation-duration:900ms}
+.battle-fx-layer.is-ultimate i{width:calc(var(--size)*1.5);height:calc(var(--size)*1.5);animation-duration:1200ms}
+.battle-ultimate-title{position:absolute;z-index:9;left:50%;top:14%;width:90%;text-align:center;color:#fff;font:900 clamp(11px,2.4vw,20px) Cinzel,serif;text-shadow:0 0 8px hsl(var(--fx-hue) 100% 65%),0 0 24px hsl(var(--fx-hue) 100% 55%),2px 3px 4px #000;pointer-events:none}
+.battle-shake{animation:battleArenaShake 480ms ease-out}
+@keyframes battleRingBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(0)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(5.5) rotate(130deg)}}
+@keyframes battleCoreFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(4)}}
+@keyframes battleParticle{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0)}20%{opacity:1}100%{opacity:0;left:var(--x);top:var(--y);transform:translate(-50%,-50%) scale(0) rotate(240deg)}}
+@keyframes battleArenaShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(3px,2px)}}
 </style>
 </head>
 
@@ -1672,7 +1688,7 @@ const worlds=[
 {name:"Royaume des Ombres",emoji:"",level:1,boss:"Morvath",bossEmoji:"",hp:260,attack:18,defense:5},
 {name:"Royaume du Givre",emoji:"",level:10,boss:"Glacior",bossEmoji:"",hp:430,attack:27,defense:9},
 {name:"Royaume des Flammes",emoji:"",level:25,boss:"Ignarok",bossEmoji:"",hp:650,attack:38,defense:13},
-{name:"Royaume Céleste",emoji:"",level:50,boss:"Astreon",bossEmoji:"",hp:950,attack:50,defense:18}
+{name:"Royaume Céleste",emoji:"",level:50,boss:"Astreon",bossEmoji:"",hp:820,attack:39,defense:12}
 ];
 
 const rarityStats={
@@ -2441,10 +2457,10 @@ function getStats(c){
  let levelBonus=Math.floor((data.level-1)*0.7);
  const monarch=String(c.rarity).toLowerCase()==="monarque";
  return {
-  hp:Math.round((c.hp||s.hp)*(monarch?2.35:1)+levelBonus*3),
-  attack:Math.round(s.attack*(monarch?2.8:1)+levelBonus),
-  defense:Math.round(s.defense*(monarch?2.05:1)+Math.floor(levelBonus/2)),
-  speed:s.speed+(monarch?8:0)
+  hp:Math.round((c.hp||s.hp)*(monarch?5.5:1)+levelBonus*3),
+  attack:Math.round(s.attack*(monarch?6:1)+levelBonus),
+  defense:Math.round(s.defense*(monarch?4:1)+Math.floor(levelBonus/2)),
+  speed:s.speed+(monarch?20:0)
  };
 }
 
@@ -2516,7 +2532,7 @@ function startBattle(){
   return;
  }
 
- let bossScale=1+Math.max(0,data.level-w.level)*0.025;
+ let bossScale=1+Math.min(0.12,Math.max(0,data.level-w.level)*0.006);
 
  battle={
   world:data.world,
@@ -2589,27 +2605,88 @@ function battleCardSeed(name){
  let seed=0;for(const ch of String(name||""))seed=(seed*31+ch.charCodeAt(0))>>>0;
  return seed;
 }
+function battleElement(name){
+ const n=String(name||"").toLowerCase();
+ if(/flam|ign|fire|pyro|sol|drak/.test(n))return {hue:18,word:"FLAMMES",shape:"burst"};
+ if(/glac|frost|cry|ice|snow/.test(n))return {hue:190,word:"GIVRE",shape:"shard"};
+ if(/ombre|abyss|noct|umb|dark|shadow/.test(n))return {hue:275,word:"OMBRE",shape:"void"};
+ if(/ciel|solar|lumi|astra|angel/.test(n))return {hue:48,word:"LUMIÈRE",shape:"halo"};
+ return {hue:battleCardSeed(name)%360,word:"ÉNERGIE",shape:"arc"};
+}
+function battleFx(arena,kind,hue,seed){
+ if(!arena)return;
+ const layer=document.createElement("div");
+ layer.className="battle-fx-layer";
+ layer.setAttribute("aria-hidden","true");
+ const count=kind==="special"?22:10;
+ let html="";
+ for(let i=0;i<count;i++){
+  const angle=(Math.PI*2*i/count)+(seed%10)*.08;
+  const distance=(kind==="special"?90:58)+(seed+i*13)%48;
+  const x=50+Math.cos(angle)*distance/3.2;
+  const y=50+Math.sin(angle)*distance/2.1;
+  html+='<i style="--x:'+x+'%;--y:'+y+'%;--delay:'+(i*12)+'ms;--size:'+((seed+i*7)%7+4)+'px"></i>';
+ }
+ layer.innerHTML='<div class="battle-fx-ring"></div><div class="battle-fx-core"></div>'+html;
+ layer.style.setProperty("--fx-hue",hue);
+ arena.appendChild(layer);
+ layer.classList.add(kind==="special"?"is-ultimate":"is-strike");
+ window.setTimeout(()=>layer.remove(),kind==="special"?1500:850);
+}
 function playBattleAnimation(action,card){
  return new Promise(resolve=>{
   const player=document.getElementById("playerEmoji");
   const enemy=document.getElementById("enemyEmoji");
-  const arena=document.querySelector(".battle-arena-pro")||document.querySelector(".battle-arena");
+  const arena=document.querySelector(".battle-arena-pro");
+  const stage=document.querySelector(".battle-stage");
   if(!player||!enemy||!player.animate){resolve();return;}
-  const seed=battleCardSeed(card.name),tilt=((seed%17)-8),hue=seed%360;
-  const duration=action==="special"?1050:650;
+  const seed=battleCardSeed(card.name),element=battleElement(card.name);
+  const hue=element.hue,sign=seed%2?1:-1;
   const art=player.querySelector(".tc-full-card")||player;
-  const playerFrames=action==="special"
-   ?[{transform:"translateY(0) scale(1) rotate(0deg)",filter:"drop-shadow(0 0 0 transparent)"},{transform:"translateY(-13px) scale(1.13) rotate("+tilt+"deg)",filter:"drop-shadow(0 0 24px hsl("+hue+" 95% 65%))"},{transform:"translateY(0) scale(1.04)",filter:"drop-shadow(0 0 34px hsl("+hue+" 100% 65%))"},{transform:"translateY(0) scale(1)",filter:"none"}]
-   :[{transform:"translateX(0) rotate(0deg) scale(1)"},{transform:"translateX("+((seed%2?1:-1)*34)+"px) rotate("+tilt+"deg) scale(1.12)"},{transform:"translateX(0) rotate(0deg) scale(1)"}];
-  art.animate(playerFrames,{duration,easing:"cubic-bezier(.2,.8,.2,1)"});
-  enemy.animate([{transform:"translateX(0) scale(1)",filter:"brightness(1)"},{transform:"translateX(-7px) scale(.96)",filter:"brightness(2) saturate(1.5)"},{transform:"translateX(6px) scale(1.02)",filter:"brightness(1.5)"},{transform:"translateX(0) scale(1)",filter:"brightness(1)"}],{duration:action==="special"?700:420,easing:"ease-out"});
-  if(action==="special"&&arena){
-   arena.style.position="relative";
-   const flash=document.createElement("div");
-   flash.className="battle-special-flash";
-   flash.style.cssText="position:absolute;inset:12% 8%;z-index:5;pointer-events:none;border:3px solid hsl("+hue+" 100% 72%);border-radius:50%;box-shadow:0 0 35px hsl("+hue+" 100% 65%),inset 0 0 35px hsl("+hue+" 100% 65%);";
-   arena.appendChild(flash);
-   flash.animate([{opacity:0,transform:"scale(.25) rotate(0deg)"},{opacity:1,transform:"scale(1.08) rotate("+tilt+"deg)"},{opacity:0,transform:"scale(1.35) rotate("+(tilt*2)+"deg)"}],{duration:850,easing:"ease-out"}).onfinish=()=>flash.remove();
+  const special=action==="special";
+  const duration=special?1650:1000;
+  if(stage){
+   stage.classList.remove("battle-shake");
+   void stage.offsetWidth;
+   stage.classList.add("battle-shake");
+   window.setTimeout(()=>stage.classList.remove("battle-shake"),520);
+  }
+  if(special){
+   art.animate([
+    {transform:"translateY(0) scale(1) rotate(0)",filter:"brightness(1) drop-shadow(0 0 0 transparent)"},
+    {transform:"translateY(-12px) scale(1.08) rotate("+(sign*3)+"deg)",filter:"brightness(1.5) drop-shadow(0 0 18px hsl("+hue+" 100% 65%))",offset:.25},
+    {transform:"translateY(-23px) scale(1.2) rotate("+(sign*-5)+"deg)",filter:"brightness(1.9) drop-shadow(0 0 36px hsl("+hue+" 100% 70%))",offset:.58},
+    {transform:"translateY(0) scale(1.02) rotate(0)",filter:"brightness(1.25) drop-shadow(0 0 24px hsl("+hue+" 100% 65%))"},
+    {transform:"translateY(0) scale(1)",filter:"none"}
+   ],{duration,easing:"cubic-bezier(.16,.85,.25,1)"});
+   battleFx(arena,"special",hue,seed);
+   if(arena){
+    const title=document.createElement("div");
+    title.className="battle-ultimate-title";
+    title.textContent=element.word+" · "+String(card.name).toUpperCase();
+    arena.appendChild(title);
+    title.animate([{opacity:0,transform:"translate(-50%,18px) scale(.7)",letterSpacing:"2px"},{opacity:1,transform:"translate(-50%,0) scale(1)",letterSpacing:"4px",offset:.3},{opacity:0,transform:"translate(-50%,-20px) scale(1.12)"}],{duration:1350,easing:"ease-out"}).onfinish=()=>title.remove();
+   }
+   enemy.animate([
+    {transform:"scale(1) rotate(0)",filter:"brightness(1)"},
+    {transform:"scale(.9) rotate("+(sign*5)+"deg)",filter:"brightness(2.4) saturate(1.8)",offset:.35},
+    {transform:"scale(1.12) rotate("+(sign*-4)+"deg)",filter:"brightness(1.8)"},
+    {transform:"scale(1) rotate(0)",filter:"brightness(1)"}
+   ],{duration:850,easing:"ease-out"});
+  }else{
+   art.animate([
+    {transform:"translateX(0) translateY(0) scale(1) rotate(0)"},
+    {transform:"translateX("+(sign*18)+"px) translateY(-8px) scale(1.08) rotate("+(sign*4)+"deg)",offset:.35},
+    {transform:"translateX("+(sign*52)+"px) translateY(2px) scale(1.13) rotate("+(sign*9)+"deg)",offset:.62},
+    {transform:"translateX(0) translateY(0) scale(1) rotate(0)"}
+   ],{duration,easing:"cubic-bezier(.2,.8,.2,1)"});
+   battleFx(arena,"attack",hue,seed);
+   enemy.animate([
+    {transform:"translateX(0) scale(1)"},
+    {transform:"translateX("+(sign*-13)+"px) scale(.93)",filter:"brightness(2)",offset:.35},
+    {transform:"translateX("+(sign*8)+"px) scale(1.04)",filter:"brightness(1.5)"},
+    {transform:"translateX(0) scale(1)",filter:"brightness(1)"}
+   ],{duration:600,easing:"ease-out"});
   }
   window.setTimeout(resolve,duration);
  });
@@ -2619,14 +2696,14 @@ function battleAction(action){
  let p=battle.team[battle.active],e=battle.enemy,damage=0;
  if(action==="attack"){
   const monarch=String(p.rarity).toLowerCase()==="monarque";
-  damage=Math.max(monarch?45:5,p.attack+Math.floor(Math.random()*9)-e.defense+(monarch?35:0));
+  damage=Math.max(monarch?420:5,p.attack+Math.floor(Math.random()*9)-e.defense+(monarch?320:0));
   e.hp=Math.max(0,e.hp-damage);
   battle.log.push(p.name+" attaque "+e.name+" et inflige "+damage+" dégâts !");
  }else if(action==="special"){
   if(p.specialUsed)return;
   p.specialUsed=true;
   const monarch=String(p.rarity).toLowerCase()==="monarque";
-  damage=Math.max(monarch?150:10,Math.round(p.attack*(monarch?3.15:1.9)+Math.random()*10)-e.defense+(monarch?90:0));
+  damage=Math.max(monarch?1250:10,Math.round(p.attack*(monarch?7.5:1.9)+Math.random()*20)-e.defense+(monarch?950:0));
   e.hp=Math.max(0,e.hp-damage);
   battle.log.push(p.name+" déclenche son pouvoir spécial : "+damage+" dégâts !");
  }else if(action==="defend"){
@@ -2645,7 +2722,7 @@ function battleAction(action){
 }
 
 function enemyTurn(){
- if(!battle||battle.finished)return;
+ if(!battle||battle.finished||battle.animating)return;
 
  let p=battle.team[battle.active];
  let e=battle.enemy;
@@ -2682,7 +2759,7 @@ function enemyTurn(){
 }
 
 function chooseBattleFighter(choice){
- if(!battle||battle.finished||choice===battle.active)return;
+ if(!battle||battle.finished||battle.animating||choice===battle.active)return;
  const member=battle.team[choice];
  if(!member||member.hp<=0)return;
  battle.active=choice;
@@ -2691,7 +2768,7 @@ function chooseBattleFighter(choice){
 }
 
 function switchFighter(){
- if(!battle||battle.finished)return;
+ if(!battle||battle.finished||battle.animating)return;
 
  let options=battle.team.map((c,i)=>c.hp>0&&i!==battle.active?i:-1).filter(i=>i>=0);
 
