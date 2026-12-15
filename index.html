@@ -2561,7 +2561,7 @@ function renderGlobalChatMessages(rows){
   const badge=publicEquippedBadgeMarkup(profile?.equipped_badge);
   const date=new Date(row.created_at);
   const time=Number.isNaN(date.getTime())?"":date.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
-  return '<article class="chat-message"><div class="chat-message-head"><strong>'+escapeSocialText(profile?.username||"Joueur")+'</strong>'+badge+'<time>'+time+'</time></div><div class="chat-message-body">'+escapeSocialText(row.message)+'</div></article>';
+  return '<article class="chat-message" data-chat-id="'+Number(row.id)+'"><div class="chat-message-head"><strong>'+escapeSocialText(profile?.username||"Joueur")+'</strong>'+badge+'<time>'+time+'</time></div><div class="chat-message-body">'+escapeSocialText(row.message)+'</div></article>';
  }).join("");
  box.scrollTop=box.scrollHeight;
 }
@@ -2639,7 +2639,7 @@ async function searchPublicPlayers(){
  }
  if(onlineUser)rows=rows.filter(p=>p.id!==onlineUser.id);
  status.textContent=rows.length?rows.length+" joueur(s) trouvé(s).":"Aucun joueur trouvé. Vérifie le pseudo ou l'identifiant.";
- results.innerHTML=rows.map(p=>'<article class="creature-card"><strong>'+escapeSocialText(p.username)+'</strong><small>'+escapeSocialText(p.player_tag)+' · NIVEAU '+Number(p.level||1)+'</small><p class="hint">'+Number(p.creatures_count||0)+' créatures · '+Number(p.rolls||0)+' invocations<br>'+Number(p.boss_wins||0)+' victoires contre les boss</p><button onclick="viewPublicProfile(\''+p.id+'\')">VOIR LE PROFIL</button><button class="secondary" onclick="addPublicPlayerToFriends(\''+p.id+'\')">AJOUTER</button></article>').join("");
+ results.innerHTML=rows.map(p=>'<article class="creature-card"><strong>'+escapeSocialText(p.username)+'</strong>'+publicEquippedBadgeMarkup(p.equipped_badge)+'<small>'+escapeSocialText(p.player_tag)+' · NIVEAU '+Number(p.level||1)+'</small><p class="hint">'+Number(p.creatures_count||0)+' créatures · '+Number(p.rolls||0)+' invocations<br>'+Number(p.boss_wins||0)+' victoires contre les boss</p><button onclick="viewPublicProfile(\''+p.id+'\')">VOIR LE PROFIL</button><button class="secondary" onclick="addPublicPlayerToFriends(\''+p.id+'\')">AJOUTER</button></article>').join("");
 }
 async function viewPublicProfile(playerId){
  const box=document.getElementById("publicProfilePreview");
