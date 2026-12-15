@@ -2698,7 +2698,7 @@ async function redeemGiftCode(){
   const {data:granted,error}=await onlineClient.rpc("redeem_owner_badge",{p_code:code});
   if(error||!granted){status.textContent=error?"Impossible de valider le code. Vérifie que la migration OWNER a été exécutée dans Supabase.":"Code invalide.";return;}
   data.hasOwnerBadge=true;data.equippedProfileBadge="owner";
-  if(input)input.value="";save();renderProfileBadges();
+  if(input)input.value="";save();renderProfileBadges();await publishOnlineProfile(true);
   status.textContent="Code validé ! Le badge OWNER a été débloqué et équipé.";
   return;
  }
