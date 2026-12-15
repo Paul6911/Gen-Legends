@@ -1885,7 +1885,7 @@ function showPage(id,button){
  if(button)button.classList.add("active");
  window.scrollTo({top:0,behavior:"smooth"});
  if(id==="battlePage")renderTeamSelectors();
- if(id==="shopPage"){showShopTab("upgrades",document.querySelector('.shop-tab[data-shop-tab="upgrades"]'));document.getElementById("shopFragments").textContent=data.fragments+" gemmes";document.getElementById("shopTopBalance").textContent=data.fragments+" gemmes";}
+ if(id==="shopPage"){showShopTab("upgrades",document.querySelector('.shop-tab[data-shop-tab="upgrades"]'));document.getElementById("shopFragments").textContent=data.fragments;document.getElementById("shopTopBalance").textContent=data.fragments+" gemmes";}
 }
 
 function rarityClass(r){return r.toLowerCase()}
@@ -2412,7 +2412,7 @@ async function viewPublicProfile(playerId){
  box.textContent="Chargement du profil…";
  const {data:p,error}=await onlineClient.from("profiles").select("id,player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins,created_at,updated_at").eq("id",playerId).maybeSingle();
  if(error||!p){box.textContent="Profil introuvable ou indisponible.";return;}
- box.innerHTML='<div class="row"><div><h3 style="margin:0">'+escapeSocialText(p.username)+'</h3><span class="badge">'+escapeSocialText(p.player_tag)+'</span></div><span class="badge">NIVEAU '+Number(p.level||1)+'</span></div><div class="collection"><div class="mission"><b>'+Number(p.creatures_count||0)+'</b><br><small>CRÉATURES</small></div><div class="mission"><b>'+Number(p.rolls||0)+'</b><br><small>INVOCATIONS</small></div><div class="mission"><b>'+Number(p.boss_wins||0)+'</b><br><small>VICTOIRES BOSS</small></div><div class="mission"><b>'+Number(p.fragments||0)+'</b><br><small>FRAGMENTS</small></div></div><p class="hint">Membre depuis le '+new Date(p.created_at).toLocaleDateString("fr-FR")+' · Profil actualisé le '+new Date(p.updated_at).toLocaleDateString("fr-FR")+'</p><button class="secondary" onclick="addPublicPlayerToFriends(\''+p.id+'\')">AJOUTER À MES JOUEURS</button>';
+ box.innerHTML='<div class="row"><div><h3 style="margin:0">'+escapeSocialText(p.username)+'</h3><span class="badge">'+escapeSocialText(p.player_tag)+'</span></div><span class="badge">NIVEAU '+Number(p.level||1)+'</span></div><div class="collection"><div class="mission"><b>'+Number(p.creatures_count||0)+'</b><br><small>CRÉATURES</small></div><div class="mission"><b>'+Number(p.rolls||0)+'</b><br><small>INVOCATIONS</small></div><div class="mission"><b>'+Number(p.boss_wins||0)+'</b><br><small>VICTOIRES BOSS</small></div><div class="mission"><b>'+Number(p.fragments||0)+'</b><br><small>GEMMES</small></div></div><p class="hint">Membre depuis le '+new Date(p.created_at).toLocaleDateString("fr-FR")+' · Profil actualisé le '+new Date(p.updated_at).toLocaleDateString("fr-FR")+'</p><button class="secondary" onclick="addPublicPlayerToFriends(\''+p.id+'\')">AJOUTER À MES JOUEURS</button>';
 }
 function addPublicPlayerToFriends(playerId){
  const status=document.getElementById("playerSearchStatus")||document.getElementById("friendStatus");
