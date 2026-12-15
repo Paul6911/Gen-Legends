@@ -1154,7 +1154,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
  <div class="side-label">NAVIGATION</div>
  <nav>
  <button class="active" onclick="showPage('home',this)">⌂ <span>Accueil</span></button>
- <button onclick="showPage('summonPage',this)">✧ <span>Invocation</span></button>
+ <button onclick="showPage('summonPage',this)">✧ <span>Booster</span></button>
  <button onclick="showPage('bestiaryPage',this)">♧ <span>Bestiaire</span></button>
  <button onclick="showPage('worldPage',this)">◈ <span>Royaumes</span></button>
  <button onclick="showPage('battlePage',this)">⚔ <span>Combats de boss</span></button>
@@ -1170,7 +1170,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 <header><div><h1>GEN LEGENDS</h1><div class="subtitle">COLLECTION · INVOCATION · COMBAT</div></div>
 <div class="stats">
  <div class="stat"><span>GEMMES</span><b id="fragments">0</b></div>
- <div class="stat"><span>ROLLS</span><b id="rolls">0</b></div>
+ <div class="stat"><span>PACKS OUVERTS</span><b id="rolls">0</b></div>
  <div class="stat"><span>DISCOVERED</span><b id="discovered">0/20</b></div>
 </div></header>
 
@@ -1192,7 +1192,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
   <div class="hint" id="homeXpText">0 / 100 XP</div>
   <div class="row" style="margin-top:15px">
    <span>🐉 Créatures : <b id="homeCreatures">0</b></span>
-   <span>✨ Tirages : <b id="homeRolls">0</b></span>
+   <span>📦 Boosters ouverts : <b id="homeRolls">0</b></span>
   </div>
  </div>
 
@@ -1667,6 +1667,7 @@ try{data=JSON.parse(localStorage.getItem("genLegends")||"null")}catch(e){data=nu
 if(!data||typeof data!=="object")data={};
 
 data.rolls=Number(data.rolls)||0;
+data.boostersOpened=Number.isFinite(Number(data.boostersOpened))?Math.max(0,Math.floor(Number(data.boostersOpened))):Math.floor(data.rolls/5);
 data.fragments=Number(data.fragments)||0;
 data.owned=data.owned&&typeof data.owned==="object"?data.owned:{};
 data.xp=Number(data.xp)||0;
@@ -1867,7 +1868,7 @@ function getTitle(){
 
 function update(){
  document.getElementById("fragments").textContent=data.fragments;
- document.getElementById("rolls").textContent=data.rolls;
+ document.getElementById("rolls").textContent=data.boostersOpened;
  document.getElementById("discovered").textContent=Object.keys(data.owned).filter(n=>data.owned[n]>0).length;
  document.getElementById("dexCount").textContent=Object.keys(data.owned).filter(n=>data.owned[n]>0).length+" créatures découvertes";
  document.getElementById("playerName").textContent=data.pseudo;
@@ -1885,7 +1886,7 @@ function update(){
  document.getElementById("homeXpBar").style.width=percent+"%";
  document.getElementById("homeXpText").textContent=data.xp+" / "+needed+" XP";
  document.getElementById("homeCreatures").textContent=Object.keys(data.owned).filter(n=>data.owned[n]>0).length;
- document.getElementById("homeRolls").textContent=data.rolls;
+ document.getElementById("homeRolls").textContent=data.boostersOpened;
  document.getElementById("homeWorld").textContent=worlds[data.world].emoji+" "+worlds[data.world].name;
  renderBoosterStatus();
  document.getElementById("shopFragments").textContent=data.fragments+" gemmes";
@@ -2309,6 +2310,7 @@ function openFreeBooster(){
  if(activeBoosterReveal)return;
  accrueFreeBoosters();if(data.freeBoosterCount<=0){renderBoosterStatus();return;}
  data.freeBoosterCount--;
+ data.boostersOpened++;
  const cards=drawFiveUniqueCards(),results=[];
  cards.forEach(card=>{const duplicate=!!data.owned[card.name];data.owned[card.name]=(data.owned[card.name]||0)+1;if(duplicate)data.totalDuplicates++;else data.daily.discoveries++;results.push({card,duplicate,reward:0});if(['Rare','Epic','Legendary','Mythic','Divine','Secret','Monarque'].includes(card.rarity))data.daily.rare++;});
  results.sort((a,b)=>boosterRarityRank(a.card)-boosterRarityRank(b.card));
@@ -2717,6 +2719,7 @@ async function openAllFreeBoosters(){
    const batch=Math.min(BULK_BOOSTER_BATCH,data.freeBoosterCount);
    for(let packIndex=0;packIndex<batch;packIndex++){
     data.freeBoosterCount--;
+    data.boostersOpened++;
     opened++;
     const cards=drawFiveUniqueCards();
     cards.forEach(card=>{
