@@ -2193,10 +2193,17 @@ function sellSelectedCards(){
 }
 function renderCollection(){
  let html="";
- const rarityOrder={"Éternel":0,Monarque:1,Secret:2,Divine:3,Mythic:4,Legendary:5,Epic:6,Rare:7,Uncommon:8,Common:9};
+ const rarityOrder=["Éternel","Monarque","Secret","Divine","Mythic","Legendary","Epic","Rare","Uncommon","Common"];
+ const rarityRank=rarity=>{
+  const value=String(rarity||"").trim().toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+  const aliases={eternel:"Éternel",monarque:"Monarque",secret:"Secret",divine:"Divine",mythic:"Mythic",legendary:"Legendary",epic:"Epic",rare:"Rare",uncommon:"Uncommon",common:"Common",commun:"Common"};
+  const canonical=aliases[value]||rarity;
+  const rank=rarityOrder.indexOf(canonical);
+  return rank<0?rarityOrder.length:rank;
+ };
  const ownedCards=uniqueCardCatalog
   .filter(c=>(Number(data.owned[c.name])||0)>0)
-  .sort((a,b)=>(rarityOrder[a.rarity]??99)-(rarityOrder[b.rarity]??99));
+  .sort((a,b)=>rarityRank(a.rarity)-rarityRank(b.rarity));
  ownedCards.forEach(c=>{
   const owned=Number(data.owned[c.name])||0;
   const price=cardSalePrice(c);
