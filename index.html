@@ -1423,8 +1423,9 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 <section class="page" id="codesPage">
  <div class="panel">
   <h2>CODES CADEAUX</h2>
-  <p class="hint">Tous les anciens codes ont été désactivés. Aucun code cadeau n'est disponible pour le moment.</p>
-  <div id="codeStatus" class="hint" aria-live="polite">Les codes cadeaux sont actuellement désactivés.</div>
+  <p class="hint">Entre un code cadeau pour récupérer des cartes spéciales.</p>
+  <div class="row"><input id="giftCodeInput" type="text" placeholder="Entre ton code cadeau" autocomplete="off"><button type="button" onclick="redeemGiftCode()">VALIDER</button></div>
+  <div id="codeStatus" class="hint" aria-live="polite">Un nouveau code est disponible !</div>
  </div>
 </section>
 
@@ -2274,8 +2275,21 @@ function loadSharedProfile(){
 function redeemGiftCode(){
  const status=document.getElementById("codeStatus");
  const input=document.getElementById("giftCodeInput");
+ const code=String(input?.value||"").trim().toUpperCase();
+ if(!code){status.textContent="Entre un code cadeau.";return;}
+ const giftKey="GENLEGENDS_CARTES_2026";
+ if(code!=="GENCARTES2026"){status.textContent="Code invalide.";return;}
+ if(data.redeemedCodes.includes(giftKey)){status.textContent="Tu as déjà utilisé ce code sur cette sauvegarde.";return;}
+ const rewards=["Lion Solaire","Loup d'Émeraude","Golem de Roche","Aethelgard, Dieu Céleste","Gardien du Secret","Griffon de Cristal"];
+ const missing=rewards.filter(name=>!creatures.some(c=>c.name===name));
+ if(missing.length){status.textContent="Erreur : certaines cartes sont introuvables dans le catalogue.";return;}
+ rewards.forEach(name=>{data.owned[name]=(Number(data.owned[name])||0)+1;});
+ data.redeemedCodes.push(giftKey);
  if(input)input.value="";
- status.textContent="Tous les codes cadeaux ont été désactivés. Aucun code n'est actuellement disponible.";
+ save();
+ renderCollection();
+ renderTeamSelectors();
+ status.textContent="Code validé ! Tu as reçu les 6 nouvelles cartes : "+rewards.join(", ")+".";
 }
 
 function addXP(amount){
