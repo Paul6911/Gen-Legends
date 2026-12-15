@@ -44,3 +44,12 @@ Codes créés :
 - `GENLUCKDIV30` : divise la chance par 30.
 
 Chaque code ne peut être utilisé qu'une fois par compte. L'effet reste enregistré dans le profil Supabase, même après déconnexion ou changement d'appareil. Les deux effets se cumulent si un joueur utilise les deux codes.
+
+
+## 5. Badges publics et chat entre joueurs
+
+Après avoir exécuté les migrations précédentes, ouvre **SQL Editor**, colle le contenu de `supabase/social-chat-and-badges.sql`, puis exécute-le. Cette migration ajoute le badge équipé au profil public et crée le chat global en temps réel.
+
+- Le badge équipé apparaît sur le profil public et dans les messages du chat.
+- Le chat est réservé aux joueurs connectés ; les messages sont limités à 300 caractères et un délai anti-spam est appliqué côté serveur.
+- Les messages sont visibles par les autres joueurs connectés. Ne partage jamais d'informations personnelles dans le chat.
