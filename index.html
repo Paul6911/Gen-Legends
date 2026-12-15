@@ -2633,7 +2633,7 @@ async function searchPublicPlayers(){
  if(error){status.textContent="Recherche impossible : "+error.message;return;}
  let rows=byName||[];
  if(/^GL-/i.test(term)){
-  const {data:byTag,error:tagError}=await onlineClient.from("profiles").select("id,player_tag,username,level,rolls,creatures_count,boss_wins,updated_at").ilike("player_tag",term).limit(1);
+  const {data:byTag,error:tagError}=await onlineClient.from("profiles").select("id,player_tag,username,level,rolls,creatures_count,boss_wins,equipped_badge,updated_at").ilike("player_tag",term).limit(1);
   if(tagError){status.textContent="Recherche impossible : "+tagError.message;return;}
   rows=[...(byTag||[]),...rows.filter(p=>p.id!==byTag?.[0]?.id)];
  }
