@@ -2483,6 +2483,20 @@ function renderBoosterCardStack(){
  const remaining=activeBoosterReveal.results.length-activeBoosterReveal.index;
  reveal.innerHTML='<h3 class="booster-result-title">TES CARTES SONT PRÊTES</h3><p class="hint booster-instruction">Les cartes défilent une par une. Clique sur la carte pour passer à la suivante.</p><div class="booster-deck" role="button" tabindex="0" aria-label="Retourner la prochaine carte" onclick="revealNextBoosterCard()">'+Array.from({length:remaining},(_,i)=>'<div class="booster-card-back" style="--stack-index:'+i+'"><span>GEN</span><b>LEGENDS</b><i>✦</i></div>').join('')+'</div><button onclick="event.stopPropagation();revealAllBoosterCards()">OUVRIR LES 5 CARTES EN MÊME TEMPS</button>';
 }
+function resetBoosterPack(){
+ const stage=document.querySelector('.booster-stage');
+ const pack=document.querySelector('.booster-pack');
+ if(stage)stage.classList.remove('is-opened','booster-opening');
+ if(pack){
+  pack.classList.remove('is-opening','is-dragging');
+  pack.style.opacity='';
+  pack.style.transform='';
+  pack.style.pointerEvents='';
+  pack.style.removeProperty('--tear-progress');
+  const hint=pack.querySelector('.booster-tear-progress');
+  if(hint)hint.textContent='TIRE POUR DÉCHIRER';
+ }
+}
 function revealAllBoosterCards(){
  if(!activeBoosterReveal||activeBoosterReveal.phase!=='revealing')return;
  const results=activeBoosterReveal.results;
@@ -2491,7 +2505,7 @@ function revealAllBoosterCards(){
   return '<div class="booster-result-card '+rarity+(isDivine?' divine-pull':'')+(isMonarque?' monarque-pull monarque-burst':'')+'"><img src="'+tradingCardArt(card)+'" alt="Carte '+(index+1)+' : '+card.name+'" loading="eager"><strong>'+card.name+'</strong><small>'+String(card.rarity||'').toUpperCase()+'</small><small>'+(result.duplicate?'CARTE EN DOUBLE':'NOUVELLE CARTE')+'</small></div>';
  }).join('');
  document.getElementById('resultReveal').innerHTML='<h3 class="booster-result-title">TES 5 CARTES</h3><div class="booster-card-grid">'+html+'</div><p class="hint booster-instruction">Toutes tes cartes ont été révélées ! Elles sont maintenant dans ton bestiaire.</p>';
- activeBoosterReveal.phase='complete';activeBoosterReveal=null;renderBoosterStatus();
+ activeBoosterReveal.phase='complete';activeBoosterReveal=null;resetBoosterPack();renderBoosterStatus();
 }
 function revealNextBoosterCard(){
  if(!activeBoosterReveal||activeBoosterReveal.phase!=='revealing')return;
