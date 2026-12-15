@@ -2001,7 +2001,7 @@ function update(){
  document.getElementById("fragments").textContent=data.fragments;
  document.getElementById("rolls").textContent=data.boostersOpened;
  document.getElementById("discovered").textContent=Object.keys(data.owned).filter(n=>data.owned[n]>0).length;
- document.getElementById("dexCount").textContent=Object.keys(data.owned).filter(n=>data.owned[n]>0).length+" créatures découvertes";
+ document.getElementById("dexCount").textContent=Object.keys(data.owned).filter(n=>data.owned[n]>0).length+" / "+uniqueCardCatalog.length+" monstres découverts";
  document.getElementById("playerName").textContent=data.pseudo;
  renderSocial();
  document.getElementById("levelText").textContent="Niveau "+data.level;
