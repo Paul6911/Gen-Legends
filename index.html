@@ -1179,6 +1179,48 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 @keyframes battleCoreFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(4)}}
 @keyframes battleParticle{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0)}20%{opacity:1}100%{opacity:0;left:var(--x);top:var(--y);transform:translate(-50%,-50%) scale(0) rotate(240deg)}}
 @keyframes battleArenaShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(3px,2px)}}
+
+/* ===== OUVERTURE PHYSIQUE DU BOOSTER + DEFILEMENT DES CARTES ===== */
+.booster-pack{transform-style:preserve-3d;perspective:700px}
+.booster-pack:after{
+ content:"";position:absolute;z-index:3;left:-2%;top:-2%;width:104%;height:27%;
+ background:linear-gradient(180deg,#ffffff55,#dce8f5 45%,#8396b5 100%);
+ border:2px solid #e8f4ff;border-bottom:0;
+ clip-path:polygon(0 0,100% 0,100% 78%,92% 70%,85% 84%,77% 70%,69% 86%,60% 72%,51% 88%,42% 72%,33% 85%,24% 70%,15% 84%,7% 72%,0 82%);
+ transform-origin:top center;backface-visibility:visible;
+ box-shadow:0 7px 16px #0008;
+}
+.booster-stage.booster-opening .booster-pack:after,.booster-pack.is-opening:after{
+ animation:boosterTearFlap .95s cubic-bezier(.2,.8,.2,1) both;
+}
+.booster-stage.booster-opening .booster-pack,.booster-pack.is-opening{
+ animation:boosterTearBody .95s ease-in-out both;
+}
+.booster-stage.is-opened .booster-pack{opacity:0;transform:translateY(12px) scale(.82);pointer-events:none}
+@keyframes boosterTearFlap{
+ 0%{transform:rotateX(0) translateY(0);filter:brightness(1)}
+ 24%{transform:rotateX(-12deg) translateY(-3px)}
+ 48%{transform:rotateX(-105deg) translateY(-16px);filter:brightness(1.7)}
+ 72%{transform:rotateX(-145deg) translateY(-25px)}
+ 100%{transform:rotateX(-165deg) translateY(-34px);opacity:0}
+}
+@keyframes boosterTearBody{
+ 0%,20%{transform:rotate(-4deg) scale(1)}
+ 34%{transform:rotate(3deg) scale(1.04) translateY(2px)}
+ 52%{transform:rotate(-2deg) scale(1.02)}
+ 78%{transform:rotate(0) scale(.96);filter:brightness(1.5)}
+ 100%{transform:rotate(0) scale(.88);opacity:0}
+}
+.booster-reveal-wrap{animation:boosterCardSlideIn .48s cubic-bezier(.18,.8,.25,1) both}
+@keyframes boosterCardSlideIn{
+ from{opacity:0;transform:translateX(65px) rotateY(-18deg) scale(.9);filter:blur(5px)}
+ to{opacity:1;transform:translateX(0) rotateY(0) scale(1);filter:blur(0)}
+}
+.booster-card-front img{animation:boosterCardSettle .55s .12s both}
+@keyframes boosterCardSettle{from{transform:translateY(15px) scale(.94);opacity:.5}to{transform:translateY(0) scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ .booster-stage.booster-opening .booster-pack,.booster-pack.is-opening,.booster-stage.booster-opening .booster-pack:after,.booster-pack.is-opening:after,.booster-reveal-wrap,.booster-card-front img{animation-duration:.01ms!important}
+}
 </style>
 </head>
 
@@ -2384,14 +2426,14 @@ function openFreeBooster(){
  data.rolls+=5;data.daily.rolls+=5;if(data.potion>0)data.potion=Math.max(0,data.potion-5);if(data.luckCharges>0)data.luckCharges=Math.max(0,data.luckCharges-5);addXP(50);
  activeBoosterReveal={results,index:0,phase:'opening'};
  const stage=document.querySelector('.booster-stage'),pack=document.querySelector('.booster-pack'),reveal=document.getElementById('resultReveal');
- stage.classList.add('booster-opening');pack.classList.add('is-opening');
+ stage.classList.remove('is-opened');stage.classList.add('booster-opening');pack.classList.add('is-opening');
  reveal.innerHTML='<div class="booster-opening-caption">LE BOOSTER S’OUVRE…</div>';
  document.getElementById('message').textContent='Prépare-toi à découvrir tes 5 cartes !';
  save();renderBoosterStatus();
  window.setTimeout(()=>{
   if(!activeBoosterReveal)return;
   activeBoosterReveal.phase='revealing';
-  stage.classList.remove('booster-opening');pack.classList.remove('is-opening');
+  stage.classList.remove('booster-opening');stage.classList.add('is-opened');pack.classList.remove('is-opening');
   renderBoosterCardStack();
  },950);
 }
@@ -2399,7 +2441,7 @@ function openFreeBooster(){
 function renderBoosterCardStack(){
  const reveal=document.getElementById('resultReveal');
  const remaining=activeBoosterReveal.results.length-activeBoosterReveal.index;
- reveal.innerHTML='<h3 class="booster-result-title">TES CARTES SONT PRÊTES</h3><p class="hint booster-instruction">Retourne les cartes une par une ou affiche les 5 d’un seul coup.</p><div class="booster-deck" role="button" tabindex="0" aria-label="Retourner la prochaine carte" onclick="revealNextBoosterCard()">'+Array.from({length:remaining},(_,i)=>'<div class="booster-card-back" style="--stack-index:'+i+'"><span>GEN</span><b>LEGENDS</b><i>✦</i></div>').join('')+'</div><button onclick="event.stopPropagation();revealAllBoosterCards()">OUVRIR LES 5 CARTES EN MÊME TEMPS</button>';
+ reveal.innerHTML='<h3 class="booster-result-title">TES CARTES SONT PRÊTES</h3><p class="hint booster-instruction">Les cartes défilent une par une. Clique sur la carte pour passer à la suivante.</p><div class="booster-deck" role="button" tabindex="0" aria-label="Retourner la prochaine carte" onclick="revealNextBoosterCard()">'+Array.from({length:remaining},(_,i)=>'<div class="booster-card-back" style="--stack-index:'+i+'"><span>GEN</span><b>LEGENDS</b><i>✦</i></div>').join('')+'</div><button onclick="event.stopPropagation();revealAllBoosterCards()">OUVRIR LES 5 CARTES EN MÊME TEMPS</button>';
 }
 function revealAllBoosterCards(){
  if(!activeBoosterReveal||activeBoosterReveal.phase!=='revealing')return;
@@ -2869,7 +2911,7 @@ async function openAllFreeBoosters(){
  const message=document.getElementById('message');
  const stage=document.querySelector('.booster-stage');
  const pack=document.querySelector('.booster-pack');
- if(stage)stage.classList.remove('booster-opening');
+ if(stage)stage.classList.remove('booster-opening','is-opened');
  if(pack)pack.classList.remove('is-opening');
  let opened=0;
  try{
