@@ -651,11 +651,11 @@ img,svg,video{max-width:100%}
 .creature-card strong{font-size:11px;line-height:1.35;text-align:center;letter-spacing:.7px;margin:4px 0 5px;overflow-wrap:anywhere}
 .creature-card small{font-size:8px;letter-spacing:1.5px;font-weight:950;padding:4px 8px;border:1px solid color-mix(in srgb,var(--rarity) 55%,transparent);border-radius:3px;background:color-mix(in srgb,var(--rarity) 13%,#0b1118)}
 .creature-card .card-tap{margin-top:auto;padding-top:9px;color:#aab5ac;font-size:8px;letter-spacing:1.2px;font-weight:800}
-.creature-card.common{--rarity:#b8b8c8}.creature-card.uncommon{--rarity:#77d68a}.creature-card.rare{--rarity:#63c8ff}.creature-card.epic{--rarity:#bd83ff}.creature-card.legendary{--rarity:#ffd166}.creature-card.mythic{--rarity:#ff75c8}.creature-card.divine{--rarity:#fff2a1}.creature-card.secret{--rarity:#ff626d}
+.creature-card.common{--rarity:#b8b8c8}.creature-card.uncommon{--rarity:#77d68a}.creature-card.rare{--rarity:#63c8ff}.creature-card.epic{--rarity:#bd83ff}.creature-card.legendary{--rarity:#ffd166}.creature-card.mythic{--rarity:#ff75c8}.creature-card.divine{--rarity:#fff2a1}.creature-card.secret{--rarity:#ff626d}.creature-card.éternel{--rarity:#c7b5ff}
 #creatureDetailModal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:18px;background:#020609d9;backdrop-filter:blur(8px)}
 #creatureDetailModal[hidden]{display:none}
 .creature-detail{--rarity:#b8b8c8;width:min(100%,430px);max-height:min(90vh,760px);overflow:auto;position:relative;padding:22px;border:1px solid var(--rarity);border-radius:12px;background:linear-gradient(155deg,color-mix(in srgb,var(--rarity) 16%,#172019),#10161d 48%,#0b1016);box-shadow:0 18px 70px #000b,0 0 32px color-mix(in srgb,var(--rarity) 25%,transparent);text-align:center}
-.creature-detail.common{--rarity:#b8b8c8}.creature-detail.uncommon{--rarity:#77d68a}.creature-detail.rare{--rarity:#63c8ff}.creature-detail.epic{--rarity:#bd83ff}.creature-detail.legendary{--rarity:#ffd166}.creature-detail.mythic{--rarity:#ff75c8}.creature-detail.divine{--rarity:#fff2a1}.creature-detail.secret{--rarity:#ff626d}
+.creature-detail.common{--rarity:#b8b8c8}.creature-detail.uncommon{--rarity:#77d68a}.creature-detail.rare{--rarity:#63c8ff}.creature-detail.epic{--rarity:#bd83ff}.creature-detail.legendary{--rarity:#ffd166}.creature-detail.mythic{--rarity:#ff75c8}.creature-detail.divine{--rarity:#fff2a1}.creature-detail.secret{--rarity:#ff626d}.creature-detail.éternel{--rarity:#c7b5ff}
 .creature-detail .detail-close{position:absolute;right:9px;top:9px;padding:7px 10px;background:#202a33;color:#fff;border:1px solid #48545e}
 .creature-detail .detail-art{height:185px;display:grid;place-items:center;margin:15px 0;background:radial-gradient(ellipse,color-mix(in srgb,var(--rarity) 23%,transparent),transparent 70%)}
 .creature-detail .detail-art .creature-art{height:100%;max-width:205px;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--rarity) 55%,transparent))}
@@ -695,7 +695,7 @@ img,svg,video{max-width:100%}
 #collection .tc-stats{display:flex;justify-content:flex-end;gap:15px;padding:4px 6px;border-top:2px solid #6f4d2c;color:#24180f;font:900 10px Georgia,serif}
 #collection .tc-stats b{font-size:12px}
 #collection .tc-footer{display:flex;justify-content:space-between;padding:3px 4px 0;border-top:1px solid #8a6746;color:#4b3521;font:700 6px Georgia,serif;letter-spacing:.7px}
-#collection .creature-card.common{--rarity:#c5c8ce}#collection .creature-card.uncommon{--rarity:#78c878}#collection .creature-card.rare{--rarity:#65cafa}#collection .creature-card.epic{--rarity:#b58aff}#collection .creature-card.legendary{--rarity:#ffd36d}#collection .creature-card.mythic{--rarity:#ff79c7}#collection .creature-card.divine{--rarity:#fff0a0}#collection .creature-card.secret{--rarity:#ff646b}
+#collection .creature-card.common{--rarity:#c5c8ce}#collection .creature-card.uncommon{--rarity:#78c878}#collection .creature-card.rare{--rarity:#65cafa}#collection .creature-card.epic{--rarity:#b58aff}#collection .creature-card.legendary{--rarity:#ffd36d}#collection .creature-card.mythic{--rarity:#ff79c7}#collection .creature-card.divine{--rarity:#fff0a0}#collection .creature-card.secret{--rarity:#ff646b}#collection .creature-card.éternel{--rarity:#c7b5ff}
 #collection .creature-card .card-tap{display:block;position:relative;z-index:2;margin:5px 1px 0;padding:4px 0 0;text-align:center;color:#e3e9ee;font-size:7px;letter-spacing:.8px;font-weight:900}
 .creature-detail{width:min(100%,470px);padding:20px}
 .detail-card-preview{width:min(100%,260px);margin:10px auto 16px}
@@ -1728,15 +1728,15 @@ const creatures=[
 ,{name:"Serpent d'Or",emoji:"",rarity:"Legendary",world:3,fragments:40,cardImage:"assets/cartes/fantasy-collectible-trading-card-4 (1).jpg",description:"Un serpent légendaire dont les écailles brillent comme l'or."}
 ,{name:"Spectre Écarlate",emoji:"",rarity:"Secret",world:3,fragments:300,cardImage:"assets/cartes/fantasy-collectible-trading-card-2 (2).jpg",description:"Un spectre secret venu des profondeurs écarlates."}
 ,{name:"Titan Céleste",emoji:"",rarity:"Legendary",world:3,fragments:40,cardImage:"assets/cartes/fantasy-collectible-trading-card-3 (1).jpg",description:"Un titan légendaire gardien des royaumes célestes."}
-,{name:"Dragon Astral Éternel",emoji:"",rarity:"Éternel",world:3,fragments:2000,hp:1000,cardImage:"assets/cartes/dragon-astral-eternel.webp",description:"Un dragon cosmique éternel qui règne sur les galaxies. Il possède 1 000 points de vie."}
-,{name:"Crapaud Moussu",emoji:"",rarity:"Common",world:0,fragments:5,hp:45,cardImage:"assets/cartes/crapaud-moussu.webp",description:"Un gardien paisible des marais et des forêts. Il possède 45 points de vie."}
-,{name:"Salamandre de Braise",emoji:"",rarity:"Rare",world:2,fragments:12,hp:135,cardImage:"assets/cartes/salamandre-de-braise.webp",description:"Une salamandre qui puise sa force dans les flammes. Elle possède 135 points de vie."}
-,{name:"Chimère des Tempêtes",emoji:"",rarity:"Legendary",world:3,fragments:45,hp:520,cardImage:"assets/cartes/chimere-des-tempetes.webp",description:"Une chimère céleste qui maîtrise les vents et la foudre. Elle possède 520 points de vie."}
-,{name:"Monarque du Cosmos Éternel",emoji:"",rarity:"Monarque",world:3,fragments:1000,hp:1000,cardImage:"assets/cartes/monarque-du-cosmos-eternel.webp",description:"Un monarque cosmique éternel doté de 1 000 points de vie."}
+,{name:"Dragon Astral Éternel",emoji:"",rarity:"Éternel",world:3,fragments:2000,hp:1000,cardImage:"assets/cartes/IMG_3599.jpeg",description:"Un dragon cosmique éternel qui règne sur les galaxies. Il possède 1 000 points de vie."}
+,{name:"Crapaud Moussu",emoji:"",rarity:"Common",world:0,fragments:5,hp:45,cardImage:"assets/cartes/IMG_3600.jpeg",description:"Un gardien paisible des marais et des forêts. Il possède 45 points de vie."}
+,{name:"Salamandre de Braise",emoji:"",rarity:"Rare",world:2,fragments:12,hp:135,cardImage:"assets/cartes/IMG_3601.jpeg",description:"Une salamandre qui puise sa force dans les flammes. Elle possède 135 points de vie."}
+,{name:"Chimère des Tempêtes",emoji:"",rarity:"Legendary",world:3,fragments:45,hp:520,cardImage:"assets/cartes/IMG_3602.jpeg",description:"Une chimère céleste qui maîtrise les vents et la foudre. Elle possède 520 points de vie."}
+,{name:"Monarque du Cosmos Éternel",emoji:"",rarity:"Éternel",world:3,fragments:2000,hp:1000,cardImage:"assets/cartes/IMG_3603.jpeg",description:"Un monarque cosmique éternel doté de 1 000 points de vie."}
 ];
 
 // Catalogue procédural : 2 560 créatures générées à partir de familles, noms et variantes.
-const rarityOdds={Common:650000,Uncommon:250000,Rare:80000,Epic:18000,Legendary:1800,Mythic:180,Divine:18,Secret:1,Monarque:0.01};
+const rarityOdds={Common:650000,Uncommon:250000,Rare:80000,Epic:18000,Legendary:1800,Mythic:180,Divine:18,Secret:1,Monarque:0.01,"Éternel":0.05};
 const generatedPrefixes=["Umbra","Noct","Frost","Cryo","Pyro","Magma","Astra","Aether","Void","Luma","Thorn","Storm","Dread","Luna","Solar","Venom","Obsi","Rune","Vexa","Drako"];
 const generatedSuffixes=["lyn","gorn","thar","mora","dris","vex","zor","nix","rath","lith","myr","drax","sera","wyn","khan","tros","phage","rion","zeth","moth"];
 const familyData=[
@@ -1745,10 +1745,10 @@ const familyData=[
  {family:"Flamme",emoji:["","","",""],description:"Une bête forgée dans les entrailles du volcan."},
  {family:"Céleste",emoji:["","","",""],description:"Un être mystérieux venu des confins stellaires."}
 ];
-const rarityFragments={Common:5,Uncommon:7,Rare:12,Epic:22,Legendary:45,Mythic:90,Divine:180,Secret:350,Monarque:1000};
+const rarityFragments={Common:5,Uncommon:7,Rare:12,Epic:22,Legendary:45,Mythic:90,Divine:180,Secret:350,Monarque:1000,"Éternel":2000};
 const generatedCreatures=[];
 for(let w=0;w<4;w++){
- for(const [ri,rarity] of Object.keys(rarityOdds).entries()){
+ for(const [ri,rarity] of Object.keys(rarityOdds).filter(rarity=>rarity!=="Éternel").entries()){
   for(let i=0;i<80;i++){
    let prefix=generatedPrefixes[(i*7+ri*3+w*5)%generatedPrefixes.length];
    let suffix=generatedSuffixes[(i*11+w*5+ri*2)%generatedSuffixes.length];
@@ -2147,7 +2147,7 @@ function tradingCardArt(c){
   mythic:["assets/cartes/carte-de-monstre-style-7.jpg"],
   secret:["assets/cartes/pok%C3%A9mon-style-trading-card-vertical-4.jpg"],
   divine:["assets/cartes/pok%C3%A9mon-style-trading-card-vertical-5.jpg"],
-  monarque:["assets/cartes/noxarion-monarque.webp","assets/cartes/astrelys-monarque.webp"],éternel:["assets/cartes/dragon-astral-eternel.webp"]
+  monarque:["assets/cartes/noxarion-monarque.webp","assets/cartes/astrelys-monarque.webp"],éternel:["assets/cartes/IMG_3599.jpeg","assets/cartes/IMG_3603.jpeg"]
  };
  const choices=variants[rarity];if(!choices)return "assets/cartes/image.jpg";
  return choices[seed%choices.length];
