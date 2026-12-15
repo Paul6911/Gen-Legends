@@ -2425,9 +2425,16 @@ function addPublicPlayerToFriends(playerId){
 function removeFriend(index){data.friends.splice(index,1);save();renderSocial();}
 function loadSharedProfile(){
  if(!location.hash.includes("genprofile="))return;
+ const preview=document.getElementById("publicProfilePreview");
+ if(!preview)return;
  try{
   const p=decodeProfile(location.href);
-  document.getElementById("publicProfilePreview").innerHTML='<b>'+escapeSocialText(p.pseudo)+'</b> · Niveau '+(Number(p.level)||1)+'<br>'+escapeSocialText(p.title||"Invocateur")+'<br>'+Number(p.creatures||0)+' créatures · '+Number(p.rolls||0)+' invocations · '+Numberfunction redeemGiftCode(){
+  preview.innerHTML='<b>'+escapeSocialText(p.pseudo)+'</b> · Niveau '+(Number(p.level)||1)+'<br>'+escapeSocialText(p.title||"Invocateur")+'<br>'+Number(p.creatures||0)+' créatures · '+Number(p.rolls||0)+' invocations · '+Number(p.battleVictories||0)+' victoires · '+Number(p.fragments||0)+' gemmes';
+ }catch(error){
+  preview.textContent="Le lien de profil partagé est invalide ou expiré.";
+ }
+}
+function redeemGiftCode(){
  const status=document.getElementById("codeStatus");
  const input=document.getElementById("giftCodeInput");
  const code=String(input?.value||"").trim().toUpperCase();
