@@ -2518,7 +2518,7 @@ function revealNextBoosterCard(){
  const flipCard=reveal.querySelector('.booster-flip-card');requestAnimationFrame(()=>flipCard.classList.add('is-flipped'));
  if(isDivine){const wrap=reveal.querySelector('.booster-reveal-wrap');wrap.classList.add('divine-burst');window.setTimeout(()=>wrap.classList.remove('divine-burst'),1800);}
  activeBoosterReveal.index++;
- if(activeBoosterReveal.index>=activeBoosterReveal.results.length){activeBoosterReveal.phase='complete';activeBoosterReveal=null;renderBoosterStatus();}
+ if(activeBoosterReveal.index>=activeBoosterReveal.results.length){activeBoosterReveal.phase='complete';activeBoosterReveal=null;resetBoosterPack();renderBoosterStatus();}
  else{activeBoosterReveal.phase='revealing';reveal.onclick=()=>{reveal.onclick=null;revealNextBoosterCard();};}
 }
 /* ===== BOUTIQUE ===== */
