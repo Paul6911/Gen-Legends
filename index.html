@@ -1255,6 +1255,13 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 .tiktok-gift-copy small b{color:#fff}
 .tiktok-gift-arrow{margin-left:auto;color:#73dce5;font-size:23px}
 @media(max-width:600px){.tiktok-gift-banner{padding:13px;gap:10px}.tiktok-gift-icon{flex-basis:36px;width:36px;height:36px}.tiktok-gift-copy small{font-size:10px}}
+
+.online-visitors-panel{display:flex;align-items:center;justify-content:center;gap:13px;text-align:left;padding:17px 20px;margin-top:14px;background:linear-gradient(120deg,#102b32,#111d30);border-color:#3b7c7b66}
+.online-visitors-indicator{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:50%;background:#35d39918}
+.online-visitors-dot{width:12px;height:12px;border-radius:50%;background:#48e0a1;box-shadow:0 0 0 5px #48e0a122,0 0 16px #48e0a1;animation:onlinePulse 1.8s infinite}
+.online-visitors-copy strong{display:block;color:#e8fff6;font-size:14px}
+.online-visitors-copy small{display:block;color:#91b9b0;font-size:11px;margin-top:4px}
+@keyframes onlinePulse{50%{opacity:.55;box-shadow:0 0 0 8px #48e0a10d,0 0 8px #48e0a1}}
 </style>
 </head>
 
@@ -1335,6 +1342,10 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
    <div id="homeBosses" class="hint"></div>
    <button class="home-secondary" onclick="showPage('battlePage',document.querySelectorAll('nav button')[4])">ACCÉDER AUX COMBATS</button>
   </div>
+ </div>
+ <div class="panel online-visitors-panel" aria-live="polite">
+  <div class="online-visitors-indicator"><span class="online-visitors-dot"></span></div>
+  <div class="online-visitors-copy"><strong><span id="onlineVisitorsCount">—</span> personne(s) en ligne</strong><small id="onlineVisitorsStatus">Connexion au compteur en temps réel…</small></div>
  </div>
 </section>
 
@@ -1594,6 +1605,51 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 const SUPABASE_URL = "https://gldtqlapuhcreqargrzf.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_hrCsqrvHzgKMLVFNggPANw_sk_-RoXE";
 const onlineClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+/* ===== COMPTEUR DES VISITEURS EN LIGNE ===== */
+let onlineVisitorsChannel = null;
+function startOnlineVisitorsCounter(){
+ const countEl=document.getElementById("onlineVisitorsCount");
+ const statusEl=document.getElementById("onlineVisitorsStatus");
+ if(!countEl||!statusEl||!window.supabase?.createClient)return;
+ let visitorKey="";
+ try{
+  visitorKey=sessionStorage.getItem("genLegendsPresenceKey")||"";
+  if(!visitorKey){
+   visitorKey="visitor-"+(window.crypto?.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));
+   sessionStorage.setItem("genLegendsPresenceKey",visitorKey);
+  }
+ }catch(e){
+  visitorKey="visitor-"+(window.crypto?.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));
+ }
+ const channel=onlineClient.channel("gen-legends-online-visitors",{config:{presence:{key:visitorKey}}});
+ onlineVisitorsChannel=channel;
+ const updateCount=()=>{
+  const presence=channel.presenceState();
+  const total=Object.keys(presence).length;
+  countEl.textContent=String(total);
+  statusEl.textContent="Mis à jour en temps réel";
+ };
+ channel.on("presence",{event:"sync"},updateCount)
+  .subscribe(async status=>{
+   if(status==="SUBSCRIBED"){
+    try{
+     await channel.track({connected_at:new Date().toISOString()});
+     updateCount();
+     statusEl.textContent="Mis à jour en temps réel";
+    }catch(error){
+     statusEl.textContent="Compteur temporairement indisponible";
+     console.warn("Présence GEN LEGENDS indisponible",error);
+    }
+   }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
+    statusEl.textContent="Connexion au compteur interrompue";
+   }
+  });
+ window.addEventListener("pagehide",()=>{
+  if(onlineVisitorsChannel)onlineVisitorsChannel.untrack();
+ },{once:true});
+}
+startOnlineVisitorsCounter();
+
 let onlineUser = null;
 
 function authMessage(message, isError=false){
