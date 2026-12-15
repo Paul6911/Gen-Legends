@@ -1264,8 +1264,11 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 @keyframes onlinePulse{50%{opacity:.55;box-shadow:0 0 0 8px #48e0a10d,0 0 8px #48e0a1}}
 
 /* ===== PROFILS PUBLICS ET CHAT ===== */
-.public-equipped-badge{display:inline-flex;align-items:center;gap:5px;margin:6px 0;padding:5px 9px;border:1px solid #d6b85f77;border-radius:20px;background:#d6b85f15;color:#f5d989;font-size:11px;font-weight:800}
+.public-equipped-badge{display:inline-flex;align-items:center;gap:5px;margin:0 3px;padding:3px 7px;border:1px solid #d6b85f77;border-radius:20px;background:#d6b85f15;color:#f5d989;font-size:11px;font-weight:800;vertical-align:middle}
 .public-equipped-badge .public-badge-icon{font-size:16px}
+.owner-name-badge{display:inline-flex;align-items:center;gap:4px;margin-left:7px;padding:2px 7px;border:1px solid #ff263d;border-radius:7px;background:#330812;color:#ff3048;font:900 11px Manrope,Arial,sans-serif;letter-spacing:1px;vertical-align:middle;box-shadow:0 0 12px #ff263d55}
+.owner-name-badge img{width:20px;height:20px;object-fit:contain;display:inline-block}
+.profile-badge-icon img,.profile-equipped-icon img{width:36px;height:36px;object-fit:contain;display:block}
 #globalChatMessages{display:flex;flex-direction:column;gap:9px;max-height:430px;overflow-y:auto;padding:12px;background:#091321;border:1px solid #2b3c58;border-radius:12px}
 .chat-message{padding:9px 11px;background:#142239;border:1px solid #2a3e5b;border-radius:10px;overflow-wrap:anywhere}
 .chat-message-head{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:5px}
@@ -1613,6 +1616,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
    <b>🎁 GEN20BOOSTERS</b>
    <p class="hint">Récompense : 20 boosters gratuits · Utilisable une seule fois par joueur.</p>
   </div>
+  <div class="mission"><b style="color:#ff3048">👑 CODE OWNER</b><p class="hint">Débloque le badge OWNER exclusif. Nécessite un compte connecté.</p></div>
   <div class="row"><input id="giftCodeInput" type="text" placeholder="Entre ton code cadeau" autocomplete="off"><button type="button" onclick="redeemGiftCode()">VALIDER</button></div>
   <div id="codeStatus" class="hint" aria-live="polite">Un nouveau code est disponible !</div>
  </div>
@@ -1728,9 +1732,9 @@ async function logoutOnline(){
 }
 async function loadOnlineProfile(){
  if(!onlineUser)return;
- const {data:profile,error}=await onlineClient.from("profiles").select("player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins").eq("id",onlineUser.id).maybeSingle();
+ const {data:profile,error}=await onlineClient.from("profiles").select("player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins,owner_badge").eq("id",onlineUser.id).maybeSingle();
  if(error){authMessage("Connecté, mais profil en ligne indisponible : "+error.message,true);return;}
- if(profile){document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;renderMyPublicProfile();}
+ if(profile){data.hasOwnerBadge=!!profile.owner_badge;try{localStorage.setItem("genLegends",JSON.stringify(data));}catch(e){}renderProfileBadges();document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;renderMyPublicProfile();}
 }
 async function inspectCloudSave(){
  if(!onlineUser)return;
@@ -1939,6 +1943,7 @@ data.xp=Number(data.xp)||0;
 data.level=Number(data.level)||1;
 data.pseudo=data.pseudo||"Invocateur";
 data.equippedProfileBadge=typeof data.equippedProfileBadge==="string"?data.equippedProfileBadge:"";
+data.hasOwnerBadge=!!data.hasOwnerBadge;
 data.friends=Array.isArray(data.friends)?data.friends:[];
 data.redeemedCodes=Array.isArray(data.redeemedCodes)?data.redeemedCodes:[];
 data.potion=Number(data.potion)||0;
@@ -2137,7 +2142,7 @@ function update(){
  document.getElementById("rolls").textContent=data.boostersOpened;
  document.getElementById("discovered").textContent=Object.keys(data.owned).filter(n=>data.owned[n]>0).length;
  document.getElementById("dexCount").textContent=Object.keys(data.owned).filter(n=>data.owned[n]>0).length+" / "+uniqueCardCatalog.length+" monstres découverts";
- document.getElementById("playerName").textContent=data.pseudo;
+ document.getElementById("playerName").innerHTML=escapeSocialText(data.pseudo)+publicEquippedBadgeMarkup(data.equippedProfileBadge);
  renderSocial();
  document.getElementById("levelText").textContent="Niveau "+data.level;
  document.getElementById("title").textContent=getTitle();
@@ -2423,6 +2428,7 @@ function renderAchievements(){
 
 function profileBadgeDefinitions(){
  return [
+  {key:"owner",label:"OWNER",icon:'<img src="assets/cartes/Emblème de couronne OWNER rouge et noir.png" alt="OWNER">',kind:"owner",desc:"Badge exclusif obtenu avec un code spécial."},
   {key:"Monarque",label:"Chasseur de Monarque",icon:"👑",kind:"one",desc:"Obtenir au moins une carte Monarque."},
   {key:"Secret",label:"Collection secrète",icon:"🩸",kind:"all",desc:"Obtenir toutes les cartes Secret."},
   {key:"Divine",label:"Collection divine",icon:"✨",kind:"all",desc:"Obtenir toutes les cartes Divines."},
@@ -2438,9 +2444,10 @@ function profileBadgeDefinitions(){
 function getProfileBadgeProgress(item){
  const cards=uniqueCardCatalog.filter(card=>String(card.rarity||"").toLowerCase()===item.key.toLowerCase());
  const owned=cards.filter(card=>(Number(data.owned[card.name])||0)>0).length;
- const unlocked=item.kind==="one"?owned>0:(cards.length>0&&owned===cards.length);
- const total=item.kind==="one"?1:cards.length;
- return {...item,owned,total,progress:item.kind==="one"?Math.min(owned,1):owned,unlocked};
+ const unlocked=item.kind==="owner"?!!data.hasOwnerBadge:(item.kind==="one"?owned>0:(cards.length>0&&owned===cards.length));
+ const total=item.kind==="owner"?1:(item.kind==="one"?1:cards.length);
+ const progress=item.kind==="owner"?(unlocked?1:0):(item.kind==="one"?Math.min(owned,1):owned);
+ return {...item,owned,total,progress,unlocked};
 }
 function equipProfileBadge(key){
  const item=profileBadgeDefinitions().map(getProfileBadgeProgress).find(b=>b.key===key);
@@ -2551,9 +2558,10 @@ function escapeSocialText(value){return String(value||"").replace(/[&<>"']/g,c=>
 
 function publicEquippedBadgeMarkup(key){
  if(!key)return "";
+ if(key==="owner")return '<span class="owner-name-badge"><img src="assets/cartes/Emblème de couronne OWNER rouge et noir.png" alt="OWNER"><span>OWNER</span></span>';
  const badge=profileBadgeDefinitions().find(item=>item.key===key);
  if(!badge)return "";
- return '<div class="public-equipped-badge"><span class="public-badge-icon">'+badge.icon+'</span><span>'+escapeSocialText(badge.label)+'</span></div>';
+ return '<span class="public-equipped-badge"><span class="public-badge-icon">'+badge.icon+'</span><span>'+escapeSocialText(badge.label)+'</span></span>';
 }
 
 /* ===== CHAT GLOBAL EN TEMPS RÉEL ===== */
@@ -2677,12 +2685,23 @@ function loadSharedProfile(){
   preview.textContent="Le lien de profil partagé est invalide ou expiré.";
  }
 }
-function redeemGiftCode(){
+async function redeemGiftCode(){
  const status=document.getElementById("codeStatus");
  const input=document.getElementById("giftCodeInput");
  const code=String(input?.value||"").trim().toUpperCase();
  if(!code){status.textContent="Entre un code cadeau.";return;}
  data.redeemedCodes=Array.isArray(data.redeemedCodes)?data.redeemedCodes:[];
+ if(code==="GL-OWNER-7F3K-92QX-2026"){
+  if(!onlineUser){status.textContent="Connecte-toi à ton compte pour utiliser ce code OWNER.";return;}
+  if(data.hasOwnerBadge){status.textContent="Tu possèdes déjà le badge OWNER sur ce compte.";return;}
+  status.textContent="Vérification du code OWNER…";
+  const {data:granted,error}=await onlineClient.rpc("redeem_owner_badge",{p_code:code});
+  if(error||!granted){status.textContent=error?"Impossible de valider le code. Vérifie que la migration OWNER a été exécutée dans Supabase.":"Code invalide.";return;}
+  data.hasOwnerBadge=true;data.equippedProfileBadge="owner";
+  if(input)input.value="";save();renderProfileBadges();
+  status.textContent="Code validé ! Le badge OWNER a été débloqué et équipé.";
+  return;
+ }
  if(code==="GEN20BOOSTERS"){
   if(data.redeemedCodes.includes(code)){status.textContent="Tu as déjà utilisé ce code cadeau.";return;}
   data.freeBoosterCount=Math.max(0,Math.floor(Number(data.freeBoosterCount)||0))+20;
