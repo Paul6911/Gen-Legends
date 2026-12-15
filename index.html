@@ -1424,7 +1424,6 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
   <div class="shop-tabs" role="tablist" aria-label="Catégories de la boutique">
    <button class="shop-tab active" data-shop-tab="upgrades" onclick="showShopTab('upgrades',this)">Bonus</button>
    <button class="shop-tab" data-shop-tab="fonts" onclick="showShopTab('fonts',this)">Polices</button>
-   <button class="shop-tab" data-shop-tab="portals" onclick="showShopTab('portals',this)">Portails</button>
    <button class="shop-tab" data-shop-tab="boosters" onclick="showShopTab('boosters',this)">Boosters</button>
    <button class="shop-tab" data-shop-tab="wallet" onclick="showShopTab('wallet',this)">Gemmes</button>
   </div>
@@ -1466,11 +1465,6 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
    <div class="shop-section-title">POLICES</div>
    <p class="hint">Change la typographie de l'interface. Les polices achetées restent dans ta collection.</p>
    <div id="fontSkins" class="skin-grid"></div>
-  </div>
-  <div class="shop-tab-panel" id="shopTab-portals">
-   <div class="shop-section-title">APPARENCES DES PORTAILS</div>
-   <p class="hint">Personnalise le portail d'invocation. Achète chaque apparence une seule fois, puis équipe-la quand tu veux.</p>
-   <div id="portalSkins" class="skin-grid"></div>
   </div>
   <div class="shop-tab-panel" id="shopTab-boosters">
    <div class="shop-section-title">DÉCORS DE BOOSTERS</div>
@@ -1874,7 +1868,7 @@ function save(){
 function showShopTab(tab,button){
  document.querySelectorAll(".shop-tab").forEach(el=>el.classList.toggle("active",el===button));
  document.querySelectorAll(".shop-tab-panel").forEach(el=>el.classList.toggle("active",el.id==="shopTab-"+tab));
- if(tab==="fonts"||tab==="portals"||tab==="boosters")renderShopSkins();
+ if(tab==="fonts"||tab==="boosters")renderShopSkins();
  if(tab==="wallet")document.getElementById("shopFragments").textContent=data.fragments;
 }
 
@@ -2113,7 +2107,6 @@ function renderShopSkins(){
   });
  }
  render(fontSkins,"ownedFontSkins","equippedFont","fontSkins");
- render(portalSkins,"ownedPortalSkins","equippedPortal","portalSkins");
  render(boosterSkins,"ownedBoosterSkins","equippedBoosterSkin","boosterSkins");
 }
 function buyOrEquipSkin(type,id){
