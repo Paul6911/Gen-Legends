@@ -2486,7 +2486,7 @@ function migrateOwnedCards(){
 migrateOwnedCards();
 function cardSalePrice(card){
  const rarity=String(card.rarity||"common").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
- const prices={common:1,uncommon:2,rare:5,epic:10,legendary:25,mythic:50,divine:100,secret:500,monarque:1000,eternel:5000};
+ const prices={common:1,uncommon:2,rare:5,epic:10,legendary:25,mythic:50,divine:100,secret:500,monarque:1000,eternel:5000,éternel:5000};
  return prices[rarity]||0;
 }
 function updateSaleSummary(){
