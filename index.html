@@ -3226,6 +3226,7 @@ async function startPvpQueue(){
  if(!onlineUser){pvpSetStatus("Connecte-toi à ton compte pour jouer en PvP.",true);return;}
  let team;try{team=pvpSelectedTeam();}catch(e){pvpSetStatus(e.message,true);return;}
  const button=document.getElementById("pvpQueueButton");if(button)button.disabled=true;pvpSetStatus("Recherche d'un adversaire…");
+ await publishOnlineProfile(true);
  const {error:saveError}=await onlineClient.from("game_saves").upsert({user_id:onlineUser.id,save_data:JSON.parse(JSON.stringify(data)),updated_at:new Date().toISOString()},{onConflict:"user_id"});if(saveError){if(button)button.disabled=false;pvpSetStatus("Impossible de vérifier ta collection : "+saveError.message,true);return;}
  const {data:match,error}=await onlineClient.rpc("pvp_queue",{p_team:team});if(button)button.disabled=false;
  if(error){pvpSetStatus("Impossible de rejoindre l'arène : "+error.message,true);return;}
