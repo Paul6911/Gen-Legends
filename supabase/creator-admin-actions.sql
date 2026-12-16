@@ -24,6 +24,26 @@ create table if not exists public.creator_admin_audit (
  created_at timestamptz not null default now()
 );
 alter table public.creator_admin_audit enable row level security;
+
+create table if not exists public.admin_gift_notifications (
+ id bigint generated always as identity primary key,
+ recipient_id uuid not null references public.profiles(id) on delete cascade,
+ message text not null,
+ created_at timestamptz not null default now()
+);
+create index if not exists admin_gift_notifications_recipient_created_idx on public.admin_gift_notifications(recipient_id,created_at desc);
+alter table public.admin_gift_notifications enable row level security;
+revoke all on public.admin_gift_notifications from anon,authenticated;
+grant select on public.admin_gift_notifications to authenticated;
+drop policy if exists "Players read their admin gift notifications" on public.admin_gift_notifications;
+create policy "Players read their admin gift notifications" on public.admin_gift_notifications for select to authenticated using (recipient_id=auth.uid());
+
+do $
+begin
+ if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='admin_gift_notifications') then
+  alter publication supabase_realtime add table public.admin_gift_notifications;
+ end if;
+end $;
 revoke all on public.creator_admin_audit from anon,authenticated;
 
 create or replace function public.validate_gen_legends_chat_message()
@@ -43,7 +63,7 @@ create or replace function public.creator_admin_reward(p_player_tag text,p_actio
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
  v_admin uuid:=auth.uid();v_target public.profiles%rowtype;v_save jsonb;v_owned jsonb;v_cards jsonb;
- v_new_level integer;v_new_xp integer;v_new_fragments integer;v_boosters integer;v_count integer;v_luck_multiplier numeric;
+ v_new_level integer;v_new_xp integer;v_new_fragments integer;v_boosters integer;v_count integer;v_luck_multiplier numeric;v_notification text;
  v_action text:=lower(btrim(coalesce(p_action,'')));v_rarity text:=lower(btrim(coalesce(p_card_rarity,'')));
 begin
  if v_admin is null or not exists(select 1 from public.profiles where id=v_admin and creator_role=true) then raise exception 'CREATOR_ONLY'; end if;
@@ -90,6 +110,16 @@ begin
  else raise exception 'INVALID_ACTION';end if;
  insert into public.game_saves(user_id,save_data,updated_at) values(v_target.id,v_save,now()) on conflict(user_id) do update set save_data=excluded.save_data,updated_at=now();
  update public.profiles set updated_at=now() where id=v_target.id;
+ v_notification:=case v_action
+  when 'gems' then p_amount::text||' gemmes'
+  when 'boosters' then p_amount::text||' boosters'
+  when 'xp' then p_amount::text||' points d’XP'
+  when 'level' then 'un changement de niveau : niveau '||p_amount
+  when 'card' then p_amount::text||' exemplaire(s) de la carte '||p_card_name
+  when 'luck' then 'un boost de chance permanent ×'||v_luck_multiplier::text
+  else 'une récompense'
+ end;
+ insert into public.admin_gift_notifications(recipient_id,message) values(v_target.id,v_notification);
  insert into public.creator_admin_audit(creator_id,target_id,action,details) values(v_admin,v_target.id,v_action,jsonb_build_object('amount',p_amount,'card_name',p_card_name,'card_rarity',p_card_rarity));
  select level,xp,fragments into v_new_level,v_new_xp,v_new_fragments from public.profiles where id=v_target.id;
  return jsonb_build_object('success',true,'player_tag',v_target.player_tag,'level',v_new_level,'xp',v_new_xp,'fragments',v_new_fragments,'free_boosters',v_boosters,'luck_multiplier',v_luck_multiplier);

@@ -1271,6 +1271,11 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 .creator-name-title{display:inline-flex;align-items:center;gap:4px;margin-left:7px;padding:3px 8px;border:1px solid #e8c66a;border-radius:8px;background:linear-gradient(100deg,#38270b,#5a4210);color:#ffe49a;font:900 10px Manrope,Arial,sans-serif;letter-spacing:.7px;vertical-align:middle;box-shadow:0 0 12px #e8c66a55}
 .creator-name-title span{color:#fff1b8;font-size:13px}
 .profile-badge-icon img,.profile-equipped-icon img{width:36px;height:36px;object-fit:contain;display:block}
+.admin-gift-notifications{display:grid;gap:10px;margin:12px 0}
+.admin-gift-notice{padding:13px 15px;border:1px solid #e8c66a;border-radius:12px;background:linear-gradient(120deg,#241b0b,#38290d 55%,#191a20);color:#ffe7a0;box-shadow:0 0 16px #e8c66a22;overflow-wrap:anywhere}
+.admin-gift-notice strong{display:block;color:#ffdc72;font-weight:900;margin-bottom:5px;text-shadow:0 0 8px #e8c66a33}
+.admin-gift-notice p{margin:0;color:#fff0bf}
+.admin-gift-notice time{display:block;margin-top:7px;color:#c9ae68;font-size:11px}
 #globalChatMessages{display:flex;flex-direction:column;gap:9px;max-height:430px;overflow-y:auto;padding:12px;background:#091321;border:1px solid #2b3c58;border-radius:12px}
 .chat-message{padding:9px 11px;background:#142239;border:1px solid #2a3e5b;border-radius:10px;overflow-wrap:anywhere}
 .chat-message-head{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:5px}
@@ -1621,6 +1626,11 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
   <div id="creatorAdminStatus" class="creator-admin-status" aria-live="polite"></div>
   <div class="hint">Pour modérer le chat, utilise les boutons « Supprimer » et « Mute 1 h » sous les messages.</div>
  </div>
+ <div class="panel" id="adminGiftNotificationsPanel">
+  <h2>CADEAUX DE L’ADMINISTRATION</h2>
+  <p class="hint">Les récompenses envoyées par les administrateurs apparaissent ici.</p>
+  <div id="adminGiftNotifications" class="admin-gift-notifications" aria-live="polite"><p class="hint">Connecte-toi pour voir tes cadeaux.</p></div>
+ </div>
  <div class="panel" id="globalChatPanel">
   <h2>CHAT DES JOUEURS</h2>
   <p class="hint">Discute avec les autres joueurs en direct. Reste respectueux et ne partage jamais d'informations personnelles (nom complet, adresse, téléphone ou mot de passe). Les messages sont visibles par les joueurs connectés.</p>
@@ -1767,7 +1777,7 @@ async function loadOnlineProfile(){
  if(!onlineUser)return;
  const {data:profile,error}=await onlineClient.from("profiles").select("player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins,owner_badge,creator_role,luck_multiplier").eq("id",onlineUser.id).maybeSingle();
  if(error){authMessage("Connecté, mais profil en ligne indisponible : "+error.message,true);return;}
- if(profile){data.hasOwnerBadge=!!profile.owner_badge;data.isCreatorRole=!!profile.creator_role;data.luckCodeMultiplier=Math.max(0.000001,Number(profile.luck_multiplier)||1);try{localStorage.setItem("genLegends",JSON.stringify(data));}catch(e){}renderProfileBadges();document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;renderMyPublicProfile();renderCreatorAdminPanel();applyCreatorChatControls();await publishOnlineProfile(true);}
+ if(profile){data.hasOwnerBadge=!!profile.owner_badge;data.isCreatorRole=!!profile.creator_role;data.luckCodeMultiplier=Math.max(0.000001,Number(profile.luck_multiplier)||1);try{localStorage.setItem("genLegends",JSON.stringify(data));}catch(e){}renderProfileBadges();document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;renderMyPublicProfile();renderCreatorAdminPanel();applyCreatorChatControls();await startAdminGiftNotifications();await publishOnlineProfile(true);}
 }
 async function inspectCloudSave(){
  if(!onlineUser)return;
@@ -2611,6 +2621,40 @@ function publicEquippedBadgeMarkup(key){
 
 /* ===== CHAT GLOBAL EN TEMPS RÉEL ===== */
 let globalChatChannel=null,globalChatUserId=null,globalChatLoading=false;
+let adminGiftChannel=null,adminGiftUserId=null;
+function renderAdminGiftNotifications(rows){
+ const box=document.getElementById("adminGiftNotifications");if(!box)return;
+ if(!onlineUser){box.innerHTML='<p class="hint">Connecte-toi pour voir tes cadeaux.</p>';return;}
+ if(!rows||!rows.length){box.innerHTML='<p class="hint">Aucun cadeau reçu pour le moment.</p>';return;}
+ box.innerHTML=rows.map(row=>{
+  const date=new Date(row.created_at),time=Number.isNaN(date.getTime())?"":date.toLocaleString("fr-FR");
+  return '<article class="admin-gift-notice" data-gift-id="'+Number(row.id)+'"><strong>L’administrateur vous a envoyé :</strong><p>'+escapeSocialText(row.message)+'</p><time>'+escapeSocialText(time)+'</time></article>';
+ }).join("");
+}
+async function startAdminGiftNotifications(){
+ const box=document.getElementById("adminGiftNotifications");if(!box)return;
+ if(!onlineUser){renderAdminGiftNotifications([]);return;}
+ if(adminGiftChannel&&adminGiftUserId===onlineUser.id)return;
+ if(adminGiftChannel){try{await onlineClient.removeChannel(adminGiftChannel);}catch(e){}adminGiftChannel=null;}
+ adminGiftUserId=onlineUser.id;
+ const {data:rows,error}=await onlineClient.from("admin_gift_notifications").select("id,message,created_at").eq("recipient_id",onlineUser.id).order("created_at",{ascending:false}).limit(30);
+ if(error){box.innerHTML='<p class="hint">Notifications indisponibles. Exécute la version mise à jour de creator-admin-actions.sql dans Supabase.</p>';return;}
+ renderAdminGiftNotifications(rows||[]);
+ const channel=onlineClient.channel("admin-gifts-"+onlineUser.id);
+ adminGiftChannel=channel;
+ channel.on("postgres_changes",{event:"INSERT",schema:"public",table:"admin_gift_notifications",filter:"recipient_id=eq."+onlineUser.id},payload=>{
+  const current=Array.from(box.querySelectorAll("[data-gift-id]")).map(el=>Number(el.dataset.giftId));
+  if(current.includes(Number(payload.new.id)))return;
+  const rowsNow=[{id:payload.new.id,message:payload.new.message,created_at:payload.new.created_at},...Array.from(box.querySelectorAll(".admin-gift-notice")).map((el)=>({message:el.querySelector("p")?.textContent||"",created_at:el.querySelector("time")?.dateTime||new Date().toISOString()}))];
+  const article=document.createElement("article");article.className="admin-gift-notice";article.dataset.giftId=payload.new.id;
+  const strong=document.createElement("strong");strong.textContent="L’administrateur vous a envoyé :";
+  const p=document.createElement("p");p.textContent=payload.new.message;
+  const time=document.createElement("time");time.textContent=new Date(payload.new.created_at).toLocaleString("fr-FR");
+  article.append(strong,p,time);box.prepend(article);
+  while(box.querySelectorAll(".admin-gift-notice").length>30)box.lastElementChild.remove();
+ });
+ channel.subscribe();
+}
 function renderGlobalChatMessages(rows){
  const box=document.getElementById("globalChatMessages");if(!box)return;
  if(!rows||!rows.length){box.innerHTML='<p class="hint">Aucun message pour le moment. Lance la conversation !</p>';return;}
