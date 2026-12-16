@@ -1421,6 +1421,24 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 #arcadeQuiz button{margin:5px 3px}
 .arcade-footnote{text-align:center;margin:18px 0}
 @media(max-width:560px){.wheel-odds span{font-size:9px}.wheel-panel{padding:16px}.arcade-games{grid-template-columns:1fr}}
+
+/* Arcade chance games: free daily attempts, no wagering. */
+.wheel-result-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;min-height:44px;margin:18px auto 4px;color:#dce8f8;font-size:13px}
+.wheel-reveal{width:min(100%,290px);padding:16px;border-radius:15px;background:linear-gradient(145deg,#1d2b45,#0b1424);border:1px solid #d8bd72;box-shadow:0 0 30px #e8c66b44;animation:appear .5s;text-align:center}
+.wheel-reveal .tc-full-card{width:min(100%,220px);margin:0 auto 12px}
+.wheel-reveal .tc-full-card img{display:block;width:100%;height:auto;object-fit:contain;border-radius:9px}
+.wheel-reveal h3{margin:8px 0 4px;font:700 20px Cinzel}
+.wheel-reveal .wheel-rarity{font-size:11px;font-weight:900;letter-spacing:1.5px;color:#ffdf91}
+.luck-games-panel{background:linear-gradient(145deg,#17263b,#101827)}
+.luck-game{text-align:center;background:linear-gradient(145deg,#192a43,#101a2b);border-color:#344b68}
+.luck-odds{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0}
+.luck-odds span{padding:6px 8px;border:1px solid #344b68;border-radius:7px;background:#0b1525;color:#b9c9df;font-size:10px}
+.luck-result{display:grid;place-items:center;min-height:76px;margin:12px 0;padding:12px;border:1px solid #526783;border-radius:12px;background:radial-gradient(circle,#29415f,#101827 72%);font:800 28px Cinzel;color:#ffe29a}
+.rune-choices{display:flex;justify-content:center;gap:10px;margin:18px 0}
+.rune-choice{width:64px;height:68px;margin:0;padding:0;font-size:26px;border:1px solid #7d8db2;background:linear-gradient(145deg,#34496d,#151f34);color:#e6d8ff}
+.rune-choice:disabled{opacity:.55;filter:grayscale(.6)}
+.luck-game button:disabled{opacity:.45}
+
 </style>
 </head>
 
@@ -1627,7 +1645,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
    <span><i class="odds-dot monarch-dot"></i>Monarque <b>0,5 %</b></span>
   </div>
   <button id="spinLegendWheel" onclick="spinLegendWheel()">TOURNER GRATUITEMENT</button>
-  <p class="hint" id="wheelResult" aria-live="polite">La roue t'attend !</p>
+  <div class="wheel-result-wrap" id="wheelResult" aria-live="polite">La roue t'attend !</div>
  </div>
  <div class="arcade-games">
   <div class="panel arcade-game">
@@ -1649,7 +1667,32 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
    <div id="arcadeQuiz"><button onclick="startArcadeQuiz()">COMMENCER LE QUIZ</button></div>
   </div>
  </div>
- <p class="hint arcade-footnote">Rejoue autant de fois que tu veux : chaque partie réussie peut rapporter des gemmes selon ton score. La roue reste limitée à un tour gratuit par jour.</p>
+ <div class="panel luck-games-panel">
+  <div class="arcade-kicker">TIRAGES GRATUITS · RÉSULTATS ALÉATOIRES</div><h2>JEUX DE CHANCE</h2>
+  <p class="hint">Une tentative gratuite par jeu et par jour. Aucun achat, aucune mise et aucune gemme ne peut être perdue.</p>
+  <div class="arcade-games">
+   <div class="panel arcade-game luck-game">
+    <div class="arcade-game-icon">🎲</div><h2>DÉ DU DESTIN</h2><p class="hint">Lance le dé. Les résultats les plus rares rapportent davantage.</p>
+    <div class="luck-odds"><span>1–3 : 0</span><span>4–5 : 5</span><span>6 : 20 gemmes</span></div>
+    <div class="luck-result" id="destinyDiceResult">?</div><button id="destinyDiceButton" onclick="playLuckGame('dice')">LANCER LE DÉ</button>
+    <p class="hint" id="destinyDiceStatus">1 tentative gratuite aujourd'hui.</p>
+   </div>
+   <div class="panel arcade-game luck-game">
+    <div class="arcade-game-icon">🔮</div><h2>LES 3 RUNES</h2><p class="hint">Choisis une rune cachée pour découvrir ta récompense.</p>
+    <div class="rune-choices">
+     <button class="rune-choice" onclick="playLuckGame('rune',0)">✦</button><button class="rune-choice" onclick="playLuckGame('rune',1)">✧</button><button class="rune-choice" onclick="playLuckGame('rune',2)">✥</button>
+    </div><p class="hint" id="runeStatus">1 choix gratuit aujourd'hui.</p>
+   </div>
+   <div class="panel arcade-game luck-game">
+    <div class="arcade-game-icon">🗝️</div><h2>COFFRE MYSTÈRE</h2><p class="hint">Ouvre le coffre et découvre son contenu aléatoire.</p>
+    <div class="luck-result" id="mysteryChestResult">COFFRE FERMÉ</div>
+    <div class="luck-odds"><span>75 % : 0</span><span>20 % : 3</span><span>4 % : 10</span><span>1 % : 40 gemmes</span></div>
+    <button id="mysteryChestButton" onclick="playLuckGame('chest')">OUVRIR LE COFFRE</button>
+    <p class="hint" id="mysteryChestStatus">1 ouverture gratuite aujourd'hui.</p>
+   </div>
+  </div>
+ </div>
+ <p class="hint arcade-footnote">Les récompenses des mini-jeux sont limitées à une tentative par jeu et par jour. La roue reste limitée à un tour gratuit quotidien.</p>
 </section>
 
 <section class="page" id="shopPage">
@@ -3873,10 +3916,18 @@ function arcadeToday(){return new Date().toLocaleDateString("fr-FR");}
 function arcadeRewardKey(game){return game+"_"+arcadeToday();}
 function arcadeAlreadyClaimed(game){return data.arcadeRewards&&data.arcadeRewards[arcadeRewardKey(game)];}
 function arcadePay(game,amount,label){
- data.fragments=(Number(data.fragments)||0)+amount;
+ data.arcadeRewards=data.arcadeRewards||{};
+ const key=arcadeRewardKey(game);
+ if(data.arcadeRewards[key]){
+  const status=document.getElementById(game==="memory"?"memoryStatus":game==="reaction"?"reactionStatus":"arcadeQuiz");
+  if(status&&game!=="quiz")status.textContent="Récompense quotidienne déjà récupérée. Reviens demain !";
+  return false;
+ }
+ data.arcadeRewards[key]=true;
+ data.fragments=(Number(data.fragments)||0)+Math.max(0,Number(amount)||0);
  save();renderArcade();
  const status=document.getElementById(game==="memory"?"memoryStatus":game==="reaction"?"reactionStatus":"arcadeQuiz");
- if(status&&game!=="quiz")status.textContent=label+" : +"+amount+" gemmes ! Tu peux rejouer autant que tu veux.";
+ if(status&&game!=="quiz")status.textContent=label+" : +"+amount+" gemmes ! Récompense quotidienne récupérée.";
  return true;
 }
 function renderArcade(){
@@ -3885,25 +3936,32 @@ function renderArcade(){
  const used=data.dailyWheelDate===arcadeToday();
  if(status)status.textContent=used?"Tour déjà utilisé aujourd'hui":"1 tour quotidien";
  if(button){button.disabled=used||!!data.wheelSpinning;button.textContent=used?"REVIENS DEMAIN":"TOURNER GRATUITEMENT";}
+ refreshLuckGames();
+}
+function wheelRarityKey(value){
+ const key=String(value||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+ const aliases={legendaire:"legendary",legendary:"legendary",mythique:"mythic",mythic:"mythic",divine:"divine",secret:"secret",monarque:"monarque"};
+ return aliases[key]||key;
 }
 function spinLegendWheel(){
  if(data.dailyWheelDate===arcadeToday()||data.wheelSpinning)return;
  const wheel=document.getElementById("legendWheel"),button=document.getElementById("spinLegendWheel"),result=document.getElementById("wheelResult");
- if(!wheel||!button)return;
- data.wheelSpinning=true;button.disabled=true;result.textContent="La roue tourne…";
+ if(!wheel||!button||!result)return;
+ data.wheelSpinning=true;button.disabled=true;result.innerHTML="La roue tourne…";
  const roll=Math.random()*100;
  const rarity=roll<60?"Legendary":roll<85?"Mythic":roll<95?"Divine":roll<99.5?"Secret":"Monarque";
- const candidates=uniqueCardCatalog.filter(card=>String(card.rarity||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")===rarity.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""));
- if(!candidates.length){data.wheelSpinning=false;button.disabled=false;result.textContent="Aucune carte de cette rareté n'est disponible pour le moment. Réessaie plus tard.";return;}
+ const candidates=uniqueCardCatalog.filter(card=>wheelRarityKey(card.rarity)===wheelRarityKey(rarity));
+ if(!candidates.length){data.wheelSpinning=false;button.disabled=false;result.textContent="Aucune carte de cette rareté n'est disponible. Aucun tour n'a été consommé.";return;}
  const card=candidates[Math.floor(Math.random()*candidates.length)];
- const spin=360*6+Math.floor(Math.random()*360);wheel.style.transform="rotate("+spin+"deg)";
+ wheel.style.transform="rotate("+(360*6+360-roll*3.6)+"deg)";
  window.setTimeout(()=>{
   data.dailyWheelDate=arcadeToday();data.wheelSpinning=false;
   data.owned[card.name]=(Number(data.owned[card.name])||0)+1;
   save();renderArcade();renderBestiary();
-  result.innerHTML="✦ Tu as obtenu <b>"+escapeSocialText(card.name)+"</b> — "+escapeSocialText(String(card.rarity).toUpperCase())+" !";
-  const reveal=document.createElement("div");reveal.className="result-card "+rarityClass(card.rarity);reveal.style.margin="12px auto";reveal.innerHTML=tradingCardMarkup(card)+'<h3>'+escapeSocialText(card.name)+'</h3><p>'+escapeSocialText(String(card.rarity).toUpperCase())+'</p>';
-  result.appendChild(reveal);
+  result.innerHTML="";
+  const reveal=document.createElement("div");reveal.className="wheel-reveal "+rarityClass(card.rarity);
+  reveal.innerHTML=tradingCardMarkup(card)+'<h3>'+escapeSocialText(card.name)+'</h3><div class="wheel-rarity">'+escapeSocialText(String(card.rarity).toUpperCase())+'</div><p class="hint">Carte ajoutée à ton bestiaire !</p>';
+  result.appendChild(document.createTextNode("✦ RÉCOMPENSE OBTENUE"));result.appendChild(reveal);
  },4100);
 }
 function startMemoryGame(){
@@ -3940,6 +3998,44 @@ function reactionClick(){
   const reward=ms<250?100:ms<400?70:ms<600?45:25;
   if(arcadePay("reaction",reward,"Réflexes : "+ms+" ms"))document.getElementById("reactionStatus").textContent="Excellent ! +"+reward+" gemmes.";
  }
+}
+function luckGameClaimed(game){
+ data.arcadeLuckDaily=data.arcadeLuckDaily||{};
+ return data.arcadeLuckDaily.date===arcadeToday()&&!!data.arcadeLuckDaily[game];
+}
+function markLuckGameClaimed(game){
+ data.arcadeLuckDaily=data.arcadeLuckDaily||{};
+ if(data.arcadeLuckDaily.date!==arcadeToday())data.arcadeLuckDaily={date:arcadeToday()};
+ data.arcadeLuckDaily[game]=true;
+}
+function refreshLuckGames(){
+ [["dice","destinyDiceButton","destinyDiceStatus"],["rune",null,"runeStatus"],["chest","mysteryChestButton","mysteryChestStatus"]].forEach(([key,buttonId,statusId])=>{
+  const used=luckGameClaimed(key),button=buttonId?document.getElementById(buttonId):null,status=document.getElementById(statusId);
+  if(button)button.disabled=used;
+  if(status&&used)status.textContent="Tu as déjà joué à ce jeu aujourd'hui. Reviens demain !";
+ });
+ document.querySelectorAll(".rune-choice").forEach(button=>button.disabled=luckGameClaimed("rune"));
+}
+function playLuckGame(game,choice){
+ if(luckGameClaimed(game))return;
+ let reward=0,message="";
+ if(game==="dice"){
+  const roll=1+Math.floor(Math.random()*6);reward=roll===6?20:roll>=4?5:0;
+  const result=document.getElementById("destinyDiceResult");if(result)result.textContent="🎲 "+roll;
+  message=roll===6?"Excellent lancer ! +20 gemmes.":roll>=4?"Bien joué ! +5 gemmes.":"Pas de gemmes cette fois. Reviens demain !";
+ }else if(game==="rune"){
+  const roll=Math.random()*100;reward=roll<70?0:roll<92?5:roll<99?15:50;
+  document.querySelectorAll(".rune-choice").forEach((button,index)=>{button.disabled=true;button.textContent=index===choice?(reward?"✦":"×"):"·";});
+  message=reward?"Rune découverte : +"+reward+" gemmes !":"La rune était vide. Reviens demain !";
+ }else if(game==="chest"){
+  const roll=Math.random()*100;reward=roll<75?0:roll<95?3:roll<99?10:40;
+  const result=document.getElementById("mysteryChestResult");if(result)result.textContent=reward?"+"+reward+" GEMMES":"VIDE";
+  message=reward?"Le coffre contenait "+reward+" gemmes !":"Le coffre était vide. Reviens demain !";
+ }else return;
+ markLuckGameClaimed(game);data.fragments=(Number(data.fragments)||0)+reward;
+ save();renderArcade();refreshLuckGames();
+ const status=document.getElementById(game==="dice"?"destinyDiceStatus":game==="rune"?"runeStatus":"mysteryChestStatus");
+ if(status)status.textContent=message;
 }
 const arcadeQuestions=[
  {q:"Quelle rareté est la plus élevée ?",a:["Rare","Monarque","Épique"],c:1},
