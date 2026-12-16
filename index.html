@@ -1281,6 +1281,17 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 .chat-compose input{flex:1;min-width:0}
 .chat-compose button{flex:0 0 auto}
 @media(max-width:520px){.chat-compose{flex-direction:column}.chat-compose button{width:100%;margin:0}}
+
+/* ===== OUTILS ADMIN CRÉATEURS ===== */
+.creator-admin-panel{border:1px solid #d6b85f88;background:linear-gradient(145deg,#2b2415,#101a29);box-shadow:0 0 24px #d6b85f18}
+.creator-admin-panel h2{color:#f5d989}
+.creator-admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
+.creator-admin-grid label{display:grid;gap:6px;color:#c5d2e6;font-size:11px;font-weight:800}
+.creator-admin-grid input,.creator-admin-grid select{width:100%;min-width:0}
+.creator-admin-status{min-height:22px;color:#a8e8c2;font-size:12px;margin-top:8px;overflow-wrap:anywhere}
+.creator-chat-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.creator-chat-tools button{padding:5px 9px;font-size:9px;margin:0}
+.creator-chat-tools .danger{background:#5b202b;color:#ffe0e4;border:1px solid #a34a58}
 </style>
 </head>
 
@@ -1595,6 +1606,21 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
   <div class="leaderboard-tabs"><button class="active" data-rank="level" onclick="loadLeaderboard('level',this)">NIVEAUX</button><button data-rank="rare_cards_count" onclick="loadLeaderboard('rare_cards_count',this)">CARTES RARES</button><button data-rank="monarque_count" onclick="loadLeaderboard('monarque_count',this)">MONARQUES</button><button data-rank="creatures_count" onclick="loadLeaderboard('creatures_count',this)">COLLECTIONS</button></div>
   <div id="leaderboardStatus" class="hint" aria-live="polite">Chargement du classement…</div><div id="leaderboardList" class="leaderboard-list"></div>
  </div>
+ <div class="panel creator-admin-panel" id="creatorAdminPanel" style="display:none">
+  <h2>✦ CENTRE D’ADMINISTRATION DES CRÉATEURS</h2>
+  <p class="hint">Outils réservés aux comptes créateurs Poumblo et Pako27. Chaque action est contrôlée par Supabase.</p>
+  <form onsubmit="runCreatorAdminAction(event)">
+   <div class="creator-admin-grid">
+    <label>Identifiant du joueur<input id="creatorAdminTarget" type="text" maxlength="24" placeholder="GL-XXXXXXXX" required></label>
+    <label>Action<select id="creatorAdminAction" onchange="toggleCreatorAdminCard()"><option value="gems">Donner des gemmes</option><option value="boosters">Donner des boosters</option><option value="xp">Ajouter de l’XP</option><option value="level">Modifier le niveau</option><option value="card">Donner une carte</option></select></label>
+    <label id="creatorAdminAmountLabel">Quantité<input id="creatorAdminAmount" type="number" min="1" max="100000" value="100" required></label>
+    <label id="creatorAdminCardLabel" style="display:none">Carte à donner<select id="creatorAdminCard"></select></label>
+   </div>
+   <button type="submit">EXÉCUTER L’ACTION</button>
+  </form>
+  <div id="creatorAdminStatus" class="creator-admin-status" aria-live="polite"></div>
+  <div class="hint">Pour modérer le chat, utilise les boutons « Supprimer » et « Mute 1 h » sous les messages.</div>
+ </div>
  <div class="panel" id="globalChatPanel">
   <h2>CHAT DES JOUEURS</h2>
   <p class="hint">Discute avec les autres joueurs en direct. Reste respectueux et ne partage jamais d'informations personnelles (nom complet, adresse, téléphone ou mot de passe). Les messages sont visibles par les joueurs connectés.</p>
@@ -1741,7 +1767,7 @@ async function loadOnlineProfile(){
  if(!onlineUser)return;
  const {data:profile,error}=await onlineClient.from("profiles").select("player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins,owner_badge,creator_role").eq("id",onlineUser.id).maybeSingle();
  if(error){authMessage("Connecté, mais profil en ligne indisponible : "+error.message,true);return;}
- if(profile){data.hasOwnerBadge=!!profile.owner_badge;data.isCreatorRole=!!profile.creator_role;try{localStorage.setItem("genLegends",JSON.stringify(data));}catch(e){}renderProfileBadges();document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;renderMyPublicProfile();await publishOnlineProfile(true);}
+ if(profile){data.hasOwnerBadge=!!profile.owner_badge;data.isCreatorRole=!!profile.creator_role;try{localStorage.setItem("genLegends",JSON.stringify(data));}catch(e){}renderProfileBadges();document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;renderMyPublicProfile();renderCreatorAdminPanel();applyCreatorChatControls();await publishOnlineProfile(true);}
 }
 async function inspectCloudSave(){
  if(!onlineUser)return;
@@ -2586,19 +2612,39 @@ function publicEquippedBadgeMarkup(key){
 /* ===== CHAT GLOBAL EN TEMPS RÉEL ===== */
 let globalChatChannel=null,globalChatUserId=null,globalChatLoading=false;
 function renderGlobalChatMessages(rows){
- const box=document.getElementById("globalChatMessages");
- if(!box)return;
+ const box=document.getElementById("globalChatMessages");if(!box)return;
  if(!rows||!rows.length){box.innerHTML='<p class="hint">Aucun message pour le moment. Lance la conversation !</p>';return;}
  box.innerHTML=rows.map(row=>{
   const profile=Array.isArray(row.profiles)?row.profiles[0]:row.profiles;
-  const badge=publicEquippedBadgeMarkup(profile?.equipped_badge);
-  const creatorTitle=publicCreatorTitleMarkup(profile?.creator_role);
-  const date=new Date(row.created_at);
-  const time=Number.isNaN(date.getTime())?"":date.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
-  return '<article class="chat-message" data-chat-id="'+Number(row.id)+'"><div class="chat-message-head"><button type="button" class="chat-player-link" onclick="viewPublicProfile(\''+row.user_id+'\')">'+escapeSocialText(profile?.username||"Joueur")+'</button>'+badge+creatorTitle+'<time>'+time+'</time></div><div class="chat-message-body">'+escapeSocialText(row.message)+'</div></article>';
- }).join("");
- box.scrollTop=box.scrollHeight;
+  const badge=publicEquippedBadgeMarkup(profile?.equipped_badge),creatorTitle=publicCreatorTitleMarkup(profile?.creator_role);
+  const date=new Date(row.created_at),time=Number.isNaN(date.getTime())?"":date.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  return '<article class="chat-message" data-chat-id="'+Number(row.id)+'" data-chat-user="'+escapeSocialText(row.user_id||"")+'" data-chat-tag="'+escapeSocialText(profile?.player_tag||"")+'"><div class="chat-message-head"><button type="button" class="chat-player-link" onclick="viewPublicProfile(\''+row.user_id+'\')">'+escapeSocialText(profile?.username||"Joueur")+'</button>'+badge+creatorTitle+'<time>'+time+'</time></div><div class="chat-message-body">'+escapeSocialText(row.message)+'</div></article>';
+ }).join("");applyCreatorChatControls();box.scrollTop=box.scrollHeight;
 }
+function applyCreatorChatControls(){
+ if(!data.isCreatorRole)return;
+ document.querySelectorAll("#globalChatMessages .chat-message").forEach(article=>{
+  if(article.querySelector(".creator-chat-tools"))return;
+  const tag=article.dataset.chatTag||"",tools=document.createElement("div");tools.className="creator-chat-tools";
+  const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="Supprimer";remove.addEventListener("click",()=>creatorDeleteChatMessage(Number(article.dataset.chatId)));tools.appendChild(remove);
+  if(tag){const mute=document.createElement("button");mute.type="button";mute.className="secondary";mute.textContent="Mute 1 h";mute.addEventListener("click",()=>creatorMuteChatPlayer(tag));tools.appendChild(mute);}
+  article.appendChild(tools);
+ });
+}
+async function creatorDeleteChatMessage(messageId){
+ if(!data.isCreatorRole||!Number.isSafeInteger(messageId))return;
+ if(!confirm("Supprimer définitivement ce message du chat ?"))return;
+ const {error}=await onlineClient.rpc("creator_admin_delete_chat_message",{p_message_id:messageId});
+ const status=document.getElementById("globalChatStatus");if(error){if(status)status.textContent="Suppression refusée : "+error.message;return;}
+ document.querySelector('#globalChatMessages [data-chat-id="'+messageId+'"]')?.remove();if(status)status.textContent="Message supprimé par un créateur.";
+}
+async function creatorMuteChatPlayer(playerTag){
+ if(!data.isCreatorRole||!playerTag)return;
+ if(!confirm("Empêcher "+playerTag+" d’écrire dans le chat pendant 1 heure ?"))return;
+ const {error}=await onlineClient.rpc("creator_admin_mute_player",{p_player_tag:playerTag,p_muted:true,p_minutes:60});
+ const status=document.getElementById("globalChatStatus");if(status)status.textContent=error?"Mute impossible : "+error.message:playerTag+" ne peut plus écrire pendant 1 heure.";
+}
+
 async function startGlobalChat(){
  const status=document.getElementById("globalChatStatus"),input=document.getElementById("globalChatInput"),send=document.getElementById("globalChatSend");
  if(!status||!input||!send)return;
@@ -2612,6 +2658,7 @@ async function startGlobalChat(){
  renderGlobalChatMessages((rows||[]).reverse());
  const channel=onlineClient.channel("gen-legends-global-chat");
  globalChatChannel=channel;
+ channel.on("postgres_changes",{event:"DELETE",schema:"public",table:"chat_messages"},payload=>{const id=Number(payload.old?.id);if(id)document.querySelector('#globalChatMessages [data-chat-id="'+id+'"]')?.remove();});
  channel.on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages"},async payload=>{
   const {data:row}=await onlineClient.from("chat_messages").select("id,user_id,message,created_at,profiles(username,player_tag,equipped_badge)").eq("id",payload.new.id).maybeSingle();
   if(!row)return;
@@ -2630,7 +2677,7 @@ async function startGlobalChat(){
   if(creatorTitle){const creatorWrap=document.createElement("span");creatorWrap.innerHTML=creatorTitle;head.appendChild(creatorWrap);}
   const stamp=document.createElement("time");stamp.textContent=time;head.appendChild(stamp);
   const body=document.createElement("div");body.className="chat-message-body";body.textContent=row.message;
-  article.append(head,body);if(box){const empty=box.querySelector("p.hint");if(empty)box.innerHTML="";box.appendChild(article);box.scrollTop=box.scrollHeight;}
+  article.dataset.chatTag=profile?.player_tag||"";article.append(head,body);if(box){const empty=box.querySelector("p.hint");if(empty)box.innerHTML="";box.appendChild(article);applyCreatorChatControls();box.scrollTop=box.scrollHeight;}
  });
  channel.subscribe(state=>{
   if(state==="SUBSCRIBED"){status.textContent="Connecté au chat en direct.";input.disabled=false;send.disabled=false;input.focus();}
@@ -2653,6 +2700,31 @@ async function sendGlobalChatMessage(event){
  input?.focus();
 }
 
+function renderCreatorAdminPanel(){
+ const panel=document.getElementById("creatorAdminPanel");if(!panel)return;
+ panel.style.display=data.isCreatorRole?"block":"none";if(!data.isCreatorRole)return;
+ const select=document.getElementById("creatorAdminCard");if(select&&!select.dataset.ready){select.innerHTML=uniqueCardCatalog.map(card=>'<option value="'+escapeSocialText(card.name)+'">'+escapeSocialText(card.name)+' — '+escapeSocialText(card.rarity)+'</option>').join("");select.dataset.ready="1";}
+ toggleCreatorAdminCard();
+}
+function toggleCreatorAdminCard(){
+ const action=document.getElementById("creatorAdminAction")?.value,cardLabel=document.getElementById("creatorAdminCardLabel"),amountLabel=document.getElementById("creatorAdminAmountLabel");
+ if(cardLabel)cardLabel.style.display=action==="card"?"grid":"none";
+ if(amountLabel){const input=document.getElementById("creatorAdminAmount");amountLabel.firstChild.textContent=action==="level"?"Nouveau niveau":"Quantité";if(input){input.max=action==="level"?"10000":"100000";input.value=action==="level"?"1":action==="card"?"1":"100";}}
+}
+async function runCreatorAdminAction(event){
+ event?.preventDefault();const status=document.getElementById("creatorAdminStatus");
+ if(!data.isCreatorRole||!onlineUser){if(status)status.textContent="Cette fonction est réservée aux créateurs connectés.";return;}
+ const target=document.getElementById("creatorAdminTarget").value.trim().toUpperCase(),action=document.getElementById("creatorAdminAction").value,amount=Math.floor(Number(document.getElementById("creatorAdminAmount").value)),cardName=document.getElementById("creatorAdminCard").value;
+ if(!/^GL-[A-Z0-9]{8}$/.test(target)){if(status)status.textContent="Entre un identifiant joueur valide au format GL-XXXXXXXX.";return;}
+ if(!Number.isInteger(amount)||amount<1||amount>(action==="level"?10000:100000)){if(status)status.textContent="Quantité ou niveau invalide.";return;}
+ const card=action==="card"?uniqueCardCatalog.find(item=>item.name===cardName):null;if(action==="card"&&!card){if(status)status.textContent="Choisis une carte valide.";return;}
+ status.textContent="Action en cours…";
+ const {data:result,error}=await onlineClient.rpc("creator_admin_reward",{p_player_tag:target,p_action:action,p_amount:amount,p_card_name:card?.name||null,p_card_rarity:card?.rarity||null});
+ if(error){status.textContent="Action refusée : "+error.message;return;}
+ status.textContent="Succès ! "+target+" · "+({gems:"gemmes ajoutées",boosters:"boosters ajoutés",xp:"XP ajoutée",level:"niveau modifié",card:"carte(s) ajoutée(s)"}[action]||"action effectuée")+". Niveau : "+result.level+" · Gemmes : "+result.fragments+".";
+ const ownTag=(document.getElementById("authPlayerTag")?.textContent.match(/GL-[A-Z0-9]{8}/)||[])[0];
+ if(target===ownTag){data.level=Number(result.level)||data.level;data.xp=Number(result.xp)||0;data.fragments=Number(result.fragments)||data.fragments;data.freeBoosterCount=Number(result.free_boosters)||data.freeBoosterCount;if(action==="card"&&card)data.owned[card.name]=(Number(data.owned[card.name])||0)+amount;save();renderProfileBadges();renderBoosterStatus();await publishOnlineProfile(true);}
+}
 function renderMyPublicProfile(){
  const box=document.getElementById("myPublicProfile");
  if(!box)return;
