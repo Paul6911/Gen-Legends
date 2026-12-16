@@ -58,3 +58,13 @@ Après avoir exécuté les migrations précédentes, ouvre **SQL Editor**, colle
 ## 6. Débloquer le badge OWNER
 
 Après les migrations précédentes, ouvre **SQL Editor**, colle le contenu de `supabase/owner-badge.sql`, puis exécute-le. Le code OWNER est vérifié côté serveur et n'est pas stocké en clair dans le site. Il faut être connecté pour le réclamer. Le badge est ensuite permanent et peut être équipé dans Profil → Badges & Achievements.
+
+
+## 7. Classements et collections publiques
+
+Après avoir exécuté les migrations précédentes, ouvre **SQL Editor**, colle le contenu de `supabase/leaderboard-public-collections.sql`, puis exécute-le.
+
+- Les profils publient la liste des cartes possédées et leurs quantités, ainsi que les nombres de cartes rares et de Monarques.
+- L'onglet Joueurs affiche les classements par niveau, cartes rares, Monarques et cartes découvertes.
+- Un clic sur le pseudo dans le classement ou le chat ouvre le profil public détaillé avec les cartes et badges débloqués.
+- Les cartes et statistiques d'un joueur déjà inscrit seront publiées lors de sa prochaine connexion au jeu.
