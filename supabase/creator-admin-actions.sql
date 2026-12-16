@@ -1,6 +1,8 @@
 -- GEN LEGENDS — Secure creator administration
 -- Run after creator-accounts.sql, social-chat-and-badges.sql and leaderboard-public-collections.sql.
 
+alter table public.profiles add column if not exists luck_multiplier numeric not null default 1 check (luck_multiplier > 0 and luck_multiplier <= 1000000);
+
 update public.profiles set creator_role=true,updated_at=now() where upper(player_tag) in ('GL-C04E2936','GL-03F8A32A');
 
 create table if not exists public.chat_mutes (
@@ -41,7 +43,7 @@ create or replace function public.creator_admin_reward(p_player_tag text,p_actio
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
  v_admin uuid:=auth.uid();v_target public.profiles%rowtype;v_save jsonb;v_owned jsonb;v_cards jsonb;
- v_new_level integer;v_new_xp integer;v_new_fragments integer;v_boosters integer;v_count integer;
+ v_new_level integer;v_new_xp integer;v_new_fragments integer;v_boosters integer;v_count integer;v_luck_multiplier numeric;
  v_action text:=lower(btrim(coalesce(p_action,'')));v_rarity text:=lower(btrim(coalesce(p_card_rarity,'')));
 begin
  if v_admin is null or not exists(select 1 from public.profiles where id=v_admin and creator_role=true) then raise exception 'CREATOR_ONLY'; end if;
@@ -51,6 +53,7 @@ begin
  select save_data into v_save from public.game_saves where user_id=v_target.id for update;
  v_save:=coalesce(v_save,'{}'::jsonb);v_new_level:=v_target.level;v_new_xp:=v_target.xp;v_new_fragments:=v_target.fragments;
  v_boosters:=greatest(0,coalesce((v_save->>'freeBoosterCount')::integer,0));
+ v_luck_multiplier:=greatest(0.000001,coalesce(v_target.luck_multiplier,1));
  if v_action='gems' then
   v_new_fragments:=v_target.fragments+p_amount;v_save:=jsonb_set(v_save,'{fragments}',to_jsonb(v_new_fragments),true);
   update public.profiles set fragments=v_new_fragments where id=v_target.id;
@@ -64,6 +67,12 @@ begin
   if p_amount>10000 then raise exception 'INVALID_LEVEL';end if;v_new_level:=p_amount;v_new_xp:=0;
   update public.profiles set level=v_new_level,xp=0 where id=v_target.id;
   v_save:=jsonb_set(jsonb_set(v_save,'{level}',to_jsonb(v_new_level),true),'{xp}',to_jsonb(0),true);
+ elsif v_action='luck' then
+  if p_amount>1000 then raise exception 'INVALID_LUCK_FACTOR';end if;
+  v_luck_multiplier:=v_luck_multiplier*p_amount;
+  if v_luck_multiplier>1000000 then raise exception 'LUCK_MULTIPLIER_LIMIT';end if;
+  update public.profiles set luck_multiplier=v_luck_multiplier where id=v_target.id;
+  v_save:=jsonb_set(v_save,'{luckCodeMultiplier}',to_jsonb(v_luck_multiplier),true);
  elsif v_action='card' then
   if p_card_name is null or length(btrim(p_card_name))<1 or length(p_card_name)>100 then raise exception 'INVALID_CARD';end if;
   if v_rarity not in ('common','uncommon','rare','epic','legendary','mythic','divine','secret','monarque','éternel') then raise exception 'INVALID_RARITY';end if;
@@ -83,7 +92,7 @@ begin
  update public.profiles set updated_at=now() where id=v_target.id;
  insert into public.creator_admin_audit(creator_id,target_id,action,details) values(v_admin,v_target.id,v_action,jsonb_build_object('amount',p_amount,'card_name',p_card_name,'card_rarity',p_card_rarity));
  select level,xp,fragments into v_new_level,v_new_xp,v_new_fragments from public.profiles where id=v_target.id;
- return jsonb_build_object('success',true,'player_tag',v_target.player_tag,'level',v_new_level,'xp',v_new_xp,'fragments',v_new_fragments,'free_boosters',v_boosters);
+ return jsonb_build_object('success',true,'player_tag',v_target.player_tag,'level',v_new_level,'xp',v_new_xp,'fragments',v_new_fragments,'free_boosters',v_boosters,'luck_multiplier',v_luck_multiplier);
 end;
 $$;
 
