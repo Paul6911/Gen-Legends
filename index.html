@@ -1297,6 +1297,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 .creator-chat-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .creator-chat-tools button{padding:5px 9px;font-size:9px;margin:0}
 .creator-chat-tools .danger{background:#5b202b;color:#ffe0e4;border:1px solid #a34a58}
+/* ARENE PVP MULTIJOUEUR */ .pvp-arena{background:#10233a;border:1px solid #4c9ab4;border-radius:15px;padding:18px;margin:12px 0}.pvp-status{padding:12px;border-radius:10px;background:#0b1422;margin:12px 0}.pvp-teams{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pvp-side{background:#101d30;border:1px solid #304762;border-radius:12px;padding:12px}.pvp-card{display:grid;grid-template-columns:54px 1fr;gap:9px;padding:8px;margin:7px 0;background:#ffffff08;border-radius:9px}.pvp-card-art{width:54px;height:76px;overflow:hidden}.pvp-card-art img{width:100%;height:100%;object-fit:contain}.pvp-hp{height:8px;background:#293b52;border-radius:10px;overflow:hidden;margin:6px 0}.pvp-hp span{display:block;height:100%;background:#35d99a}.pvp-attacks{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.pvp-log{padding:10px;background:#09111e;border-radius:9px;white-space:pre-line}@media(max-width:560px){.pvp-teams{grid-template-columns:1fr}}
 </style>
 </head>
 
@@ -1436,6 +1437,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
   <button onclick="startBattle()"> LANCER LE COMBAT</button>
  </div>
 
+<div class="panel pvp-arena" id="pvpArena"><h2>⚔ ARÈNE PvP — DUEL ENTRE JOUEURS</h2><p class="hint">Choisis tes 3 cartes dans ton équipe ci-dessous, puis trouve un adversaire. Chaque joueur joue une attaque à son tour. La rareté détermine les PV et les dégâts.</p><div class="row"><button id="pvpQueueButton" onclick="startPvpQueue()">TROUVER UN ADVERSAIRE</button><button class="secondary" id="pvpCancelButton" onclick="cancelPvpQueue()" style="display:none">ANNULER LA RECHERCHE</button><button class="secondary" onclick="pvpFindMyMatch()">ACTUALISER</button></div><div class="pvp-status" id="pvpStatus">Connecte-toi pour rejoindre l'arène PvP.</div><div id="pvpMatchView" style="display:none"><div class="row"><strong id="pvpTurnText">En attente…</strong><span class="badge" id="pvpMatchState">DUEL</span></div><div class="pvp-teams"><div class="pvp-side"><h3 id="pvpMyTeamTitle">TON ÉQUIPE</h3><div id="pvpMyTeam"></div></div><div class="pvp-side"><h3 id="pvpEnemyTeamTitle">ADVERSAIRE</h3><div id="pvpEnemyTeam"></div></div></div><p class="hint">Choisis quelle carte de ton équipe attaque. Elle frappe la première carte adverse encore en vie.</p><div class="pvp-attacks" id="pvpAttackChoices"></div><div class="pvp-log" id="pvpLog">Le duel va commencer…</div></div></div>
  <div class="panel battle-panel" id="battlePanel" style="display:none">
   <div class="battle-heading"><div><span class="battle-kicker">GEN LEGENDS · MODE COMBAT</span><h2>ARÈNE DES LÉGENDES</h2></div><span class="badge" id="battleWorld">Royaume</span></div>
   <div class="battle-arena battle-arena-pro">
@@ -2028,6 +2030,7 @@ let autoRunning=false;
 let cooldownInterval=null;
 let autoTimeout=null;
 let battle=null;
+let pvpMatchId=null,pvpPollTimer=null,pvpMatchChannel=null,pvpActionBusy=false;
 
 /* ===== NAVIGATION ===== */
 
@@ -2057,7 +2060,7 @@ function showPage(id,button){
  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
  if(button)button.classList.add("active");
  window.scrollTo({top:0,behavior:"smooth"});
- if(id==="battlePage")renderTeamSelectors();
+ if(id==="battlePage"){renderTeamSelectors();pvpFindMyMatch();}
  if(id==="socialPage")loadLeaderboard();
  if(id==="shopPage"){showShopTab("upgrades",document.querySelector('.shop-tab[data-shop-tab="upgrades"]'));document.getElementById("shopFragments").textContent=data.fragments;document.getElementById("shopTopBalance").textContent=data.fragments+" gemmes";}
 }
@@ -3209,6 +3212,82 @@ function startBattle(){
  document.getElementById("battlePanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
+
+/* ===== ARENE PVP MULTIJOUEUR ===== */
+function pvpSetStatus(message,isError=false){const el=document.getElementById("pvpStatus");if(el){el.textContent=message;el.style.color=isError?"#ffaaaa":"#c6e8f4";}}
+function pvpSelectedTeam(){
+ const names=[0,1,2].map(i=>document.getElementById("team"+i)?.value||"");
+ if(names.some(n=>!n)||new Set(names).size!==3)throw new Error("Choisis trois cartes différentes dans ton équipe.");
+ const cards=names.map(name=>uniqueCardCatalog.find(c=>c.name===name));
+ if(cards.some(c=>!c||(Number(data.owned[c.name])||0)<1))throw new Error("Tu dois posséder les trois cartes sélectionnées.");
+ return cards.map(c=>({name:c.name,rarity:c.rarity}));
+}
+async function startPvpQueue(){
+ if(!onlineUser){pvpSetStatus("Connecte-toi à ton compte pour jouer en PvP.",true);return;}
+ let team;try{team=pvpSelectedTeam();}catch(e){pvpSetStatus(e.message,true);return;}
+ const button=document.getElementById("pvpQueueButton");if(button)button.disabled=true;pvpSetStatus("Recherche d'un adversaire…");
+ const {data:match,error}=await onlineClient.rpc("pvp_queue",{p_team:team});if(button)button.disabled=false;
+ if(error){pvpSetStatus("Impossible de rejoindre l'arène : "+error.message,true);return;}
+ pvpMatchId=match?.id||null;if(!pvpMatchId){pvpSetStatus("Aucun duel n'a pu être créé. Réessaie.",true);return;}
+ document.getElementById("pvpCancelButton").style.display=match.status==="waiting"?"inline-block":"none";
+ pvpSetStatus(match.status==="waiting"?"Recherche en cours… Tu seras associé à un joueur dès qu'il rejoint.":"Adversaire trouvé ! Le duel commence.");
+ pvpWatchMatch();pvpRenderMatch(match);
+}
+async function pvpFindMyMatch(){
+ if(!onlineUser)return;
+ const {data:match,error}=await onlineClient.from("pvp_matches").select("*").or("player1_id.eq."+onlineUser.id+",player2_id.eq."+onlineUser.id).in("status",["waiting","active"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
+ if(error){if(!String(error.message||"").includes("does not exist"))pvpSetStatus("Arène indisponible : "+error.message,true);return;}
+ if(!match){pvpMatchId=null;document.getElementById("pvpMatchView").style.display="none";document.getElementById("pvpCancelButton").style.display="none";return;}
+ pvpMatchId=match.id;document.getElementById("pvpCancelButton").style.display=match.status==="waiting"?"inline-block":"none";pvpWatchMatch();pvpRenderMatch(match);
+}
+function pvpWatchMatch(){
+ if(pvpPollTimer)clearInterval(pvpPollTimer);pvpPollTimer=setInterval(pvpRefreshMatch,3000);
+ if(pvpMatchChannel){onlineClient.removeChannel(pvpMatchChannel);pvpMatchChannel=null;}
+ if(pvpMatchId)pvpMatchChannel=onlineClient.channel("pvp-match-"+pvpMatchId).on("postgres_changes",{event:"UPDATE",schema:"public",table:"pvp_matches",filter:"id=eq."+pvpMatchId},payload=>pvpRenderMatch(payload.new)).subscribe();
+}
+async function pvpRefreshMatch(){
+ if(!onlineUser||!pvpMatchId)return;
+ const {data:match,error}=await onlineClient.from("pvp_matches").select("*").eq("id",pvpMatchId).maybeSingle();
+ if(error){pvpSetStatus("Connexion au duel interrompue : "+error.message,true);return;}
+ if(match)pvpRenderMatch(match);else{pvpSetStatus("Ce duel n'est plus disponible.",true);pvpStopWatch();}
+}
+function pvpStopWatch(){if(pvpPollTimer)clearInterval(pvpPollTimer);pvpPollTimer=null;if(pvpMatchChannel){onlineClient.removeChannel(pvpMatchChannel);pvpMatchChannel=null;}}
+async function cancelPvpQueue(){
+ if(!pvpMatchId)return;const {error}=await onlineClient.rpc("pvp_cancel_queue",{p_match_id:pvpMatchId});
+ if(error){pvpSetStatus("Impossible d'annuler : "+error.message,true);return;}
+ pvpMatchId=null;pvpStopWatch();document.getElementById("pvpMatchView").style.display="none";document.getElementById("pvpCancelButton").style.display="none";pvpSetStatus("Recherche annulée.");
+}
+function pvpRenderTeam(containerId,team){
+ const box=document.getElementById(containerId);if(!box)return;
+ if(!Array.isArray(team)||!team.length){box.innerHTML='<p class="hint">En attente des cartes…</p>';return;}
+ box.innerHTML=team.map(card=>{
+  const hp=Math.max(0,Number(card.hp)||0),max=Math.max(1,Number(card.max_hp)||1),percent=Math.max(0,Math.min(100,hp/max*100));
+  const source=uniqueCardCatalog.find(c=>c.name===card.name),art=source?tradingCardMarkup(source):'<div class="tc-full-card"></div>';
+  return '<div class="pvp-card"><div class="pvp-card-art">'+art+'</div><div><strong>'+escapeSocialText(card.name)+'</strong><small>'+escapeSocialText(card.rarity)+' · '+hp+'/'+max+' PV · ATQ '+Number(card.attack||0)+'</small><div class="pvp-hp"><span style="width:'+percent+'%;background:'+(hp>0?'#35d99a':'#6d3540')+'"></span></div></div></div>';
+ }).join("");
+}
+function pvpRenderMatch(match){
+ if(!match||!onlineUser)return;pvpMatchId=match.id;document.getElementById("pvpMatchView").style.display="block";
+ const isP1=match.player1_id===onlineUser.id,myKey=isP1?"team1":"team2",enemyKey=isP1?"team2":"team1";
+ const mine=match.state?.[myKey]||[],enemy=match.state?.[enemyKey]||[],active=match.status==="active",myTurn=active&&match.turn_user_id===onlineUser.id;
+ document.getElementById("pvpMatchState").textContent=match.status==="waiting"?"RECHERCHE":match.status==="finished"?"TERMINÉ":"EN COURS";
+ document.getElementById("pvpTurnText").textContent=match.status==="waiting"?"En attente d'un adversaire…":match.status==="finished"?(match.winner_id===onlineUser.id?"VICTOIRE !":"DÉFAITE"):(myTurn?"À TON TOUR — choisis une carte pour attaquer":"Tour de l'adversaire — patiente…");
+ document.getElementById("pvpMyTeamTitle").textContent="TON ÉQUIPE";document.getElementById("pvpEnemyTeamTitle").textContent=match.status==="waiting"?"ADVERSAIRE":"ÉQUIPE ADVERSE";
+ pvpRenderTeam("pvpMyTeam",mine);pvpRenderTeam("pvpEnemyTeam",enemy);
+ const choices=document.getElementById("pvpAttackChoices");
+ if(myTurn)choices.innerHTML=mine.map((card,index)=>'<button type="button" '+((Number(card.hp)||0)<=0||pvpActionBusy?'disabled':'')+' onclick="pvpAttack('+index+')">ATTAQUER AVEC '+escapeSocialText(card.name)+'</button>').join("");else choices.innerHTML="";
+ if(match.status==="waiting")pvpSetStatus("Tu es dans la file d'attente. Garde cette page ouverte, le duel se lancera dès qu'un joueur rejoint.");
+ else if(match.status==="active")pvpSetStatus(myTurn?"C'est à toi ! Une attaque est disponible.":"Ton adversaire prépare son attaque.");
+ else if(match.status==="finished"){pvpSetStatus(match.winner_id===onlineUser.id?"Bravo ! Tu as remporté le duel.":"Le duel est terminé. Ton adversaire a gagné.");pvpStopWatch();document.getElementById("pvpCancelButton").style.display="none";}
+ const logs=Array.isArray(match.state?.log)?match.state.log:[];document.getElementById("pvpLog").textContent=logs.slice(-8).join("\n")||"Le duel va commencer…";
+}
+async function pvpAttack(attackerIndex){
+ if(!pvpMatchId||pvpActionBusy)return;pvpActionBusy=true;document.getElementById("pvpAttackChoices").querySelectorAll("button").forEach(b=>b.disabled=true);
+ const {data:match,error}=await onlineClient.rpc("pvp_attack",{p_match_id:pvpMatchId,p_attacker_index:attackerIndex});pvpActionBusy=false;
+ if(error){pvpSetStatus("Attaque refusée : "+error.message,true);await pvpRefreshMatch();return;}pvpRenderMatch(match);
+}
+
+/* ARENE PVP MULTIJOUEUR JS */
 function renderBattle(){
  if(!battle)return;
 
