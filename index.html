@@ -1407,6 +1407,12 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 .roulette-result{min-height:65px;margin-top:14px;padding:15px;border:1px solid #354a69;border-radius:12px;background:#0b1424;color:#eaf2ff;font-weight:800;line-height:1.7}
 @media(max-width:480px){.roulette-controls{grid-template-columns:1fr 1fr}.roulette-controls label:last-child{grid-column:1/-1}}
 
+
+/* Navigation regroupée : sous-onglets conservés sans surcharger le menu principal */
+.group-subnav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px;padding:10px;background:#0d1728;border:1px solid #293d59;border-radius:12px}
+.group-subnav button{margin:0;padding:9px 13px;background:#17243a;border:1px solid #344965;color:#b9c9e2;font-size:10px;box-shadow:none}
+.group-subnav button.active{background:linear-gradient(110deg,#5ee7f5,#8c9cff);border-color:transparent;color:#071321}
+@media(max-width:560px){.group-subnav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.group-subnav button{width:100%;padding:10px 6px;font-size:10px}}
 </style>
 <style>
 .arcade-hero{background:radial-gradient(ellipse at 80% 0%,#285d76 0%,transparent 55%),linear-gradient(145deg,#142a42,#10182a)}
@@ -1459,18 +1465,13 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 <aside class="sidebar">
  <div class="brand"><div class="brand-mark">GEN <span>LEGENDS</span></div><div class="brand-sub">COLLECTION · INVOCATION · ASCENSION</div></div>
  <div class="side-label">NAVIGATION</div>
- <nav>
- <button class="active" onclick="showPage('home',this)">⌂ <span>Accueil</span></button>
- <button onclick="showPage('summonPage',this)">✧ <span>Booster</span></button>
- <button onclick="showPage('bestiaryPage',this)">♧ <span>Bestiaire</span></button>
- <button onclick="showPage('worldPage',this)">◈ <span>Royaumes</span></button>
- <button onclick="showPage('battlePage',this)"> <span>Combats de boss</span></button>
- <button onclick="showPage('arcadePage',this)">🎮 <span>Arcade</span></button>
- <button onclick="showPage('shopPage',this)">◇ <span>Boutique</span></button>
- <button onclick="showPage('missionPage',this)">▤ <span>Missions</span></button>
- <button onclick="showPage('profilePage',this)">◉ <span>Profil</span></button>
- <button onclick="showPage('socialPage',this)">◎ <span>Joueurs</span></button>
- <button onclick="showPage('codesPage',this)">⌑ <span>Codes</span></button>
+ <nav aria-label="Navigation principale">
+ <button class="active" data-group="home" onclick="showPage('home',this)">⌂ <span>Accueil</span></button>
+ <button data-group="booster" onclick="showPage('summonPage',this)">✧ <span>Booster</span></button>
+ <button data-group="collection" onclick="showPage('bestiaryPage',this)">♧ <span>Collection</span></button>
+ <button data-group="activities" onclick="showPage('arcadePage',this)">◈ <span>Activités</span></button>
+ <button data-group="shop" onclick="showPage('shopPage',this)">◇ <span>Boutique</span></button>
+ <button data-group="profile" onclick="showPage('profilePage',this)">◉ <span>Profil</span></button>
  </nav>
  <div class="sidebar-bottom">GEN LEGENDS<br><b style="color:#c8f36a">VERSION BÊTA</b><br>Construis ta collection. Décroche l'impossible.</div>
 </aside>
@@ -1555,6 +1556,10 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 </section>
 
 <section class="page" id="bestiaryPage">
+ <div class="group-subnav" aria-label="Sous-navigation">
+  <button type="button" data-target="bestiaryPage" onclick="showPage('bestiaryPage',this)">Bestiaire</button>
+  <button type="button" data-target="worldPage" onclick="showPage('worldPage',this)">Royaumes</button>
+ </div>
  <div class="panel">
   <h2>BESTIAIRE</h2>
   <p class="hint">Gère ta collection et vends les cartes dont tu n’as plus besoin pour gagner des gemmes. Les doublons restent dans ton bestiaire jusqu’à leur vente.</p>
@@ -1565,6 +1570,10 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 </section>
 
 <section class="page" id="worldPage">
+ <div class="group-subnav" aria-label="Sous-navigation">
+  <button type="button" data-target="bestiaryPage" onclick="showPage('bestiaryPage',this)">Bestiaire</button>
+  <button type="button" data-target="worldPage" onclick="showPage('worldPage',this)">Royaumes</button>
+ </div>
  <div class="panel">
   <h2>ROYAUMES</h2>
   <p class="hint">Chaque royaume possède ses propres créatures. Progresse pour les débloquer.</p>
@@ -1573,6 +1582,10 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 </section>
 
 <section class="page" id="battlePage">
+ <div class="group-subnav" aria-label="Sous-navigation">
+  <button type="button" data-target="arcadePage" onclick="showPage('arcadePage',this)">Arcade</button>
+  <button type="button" data-target="battlePage" onclick="showPage('battlePage',this)">Combats de boss</button>
+ </div>
  <div class="panel">
   <h2> Arène des légendes</h2>
   <p class="hint">Choisis trois créatures de ton bestiaire. Affronte ensuite le boss du royaume actuel !</p>
@@ -1637,6 +1650,10 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 
 
 <section class="page" id="arcadePage">
+ <div class="group-subnav" aria-label="Sous-navigation">
+  <button type="button" data-target="arcadePage" onclick="showPage('arcadePage',this)">Arcade</button>
+  <button type="button" data-target="battlePage" onclick="showPage('battlePage',this)">Combats de boss</button>
+ </div>
  <div class="panel arcade-hero">
   <div class="arcade-kicker">GEN LEGENDS · ZONE DE DÉFIS</div>
   <h2>ARCADE GEN LEGENDS</h2>
@@ -1783,6 +1800,12 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 </section>
 
 <section class="page" id="missionPage">
+ <div class="group-subnav" aria-label="Sous-navigation">
+  <button type="button" data-target="profilePage" onclick="showPage('profilePage',this)">Mon profil</button>
+  <button type="button" data-target="missionPage" onclick="showPage('missionPage',this)">Missions</button>
+  <button type="button" data-target="socialPage" onclick="showPage('socialPage',this)">Joueurs</button>
+  <button type="button" data-target="codesPage" onclick="showPage('codesPage',this)">Codes</button>
+ </div>
  <div class="panel">
   <h2>MISSIONS QUOTIDIENNES</h2>
   <p class="hint">Les missions sont renouvelées chaque jour.</p>
@@ -1792,6 +1815,12 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 </section>
 
 <section class="page" id="profilePage">
+ <div class="group-subnav" aria-label="Sous-navigation">
+  <button type="button" data-target="profilePage" onclick="showPage('profilePage',this)">Mon profil</button>
+  <button type="button" data-target="missionPage" onclick="showPage('missionPage',this)">Missions</button>
+  <button type="button" data-target="socialPage" onclick="showPage('socialPage',this)">Joueurs</button>
+  <button type="button" data-target="codesPage" onclick="showPage('codesPage',this)">Codes</button>
+ </div>
  <div class="panel" id="authPanel">
   <h2>COMPTE EN LIGNE</h2>
   <p class="hint">Crée un compte ou connecte-toi pour retrouver ton identité de joueur en ligne.</p>
@@ -1838,6 +1867,12 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 </section>
 
 <section class="page" id="socialPage">
+ <div class="group-subnav" aria-label="Sous-navigation">
+  <button type="button" data-target="profilePage" onclick="showPage('profilePage',this)">Mon profil</button>
+  <button type="button" data-target="missionPage" onclick="showPage('missionPage',this)">Missions</button>
+  <button type="button" data-target="socialPage" onclick="showPage('socialPage',this)">Joueurs</button>
+  <button type="button" data-target="codesPage" onclick="showPage('codesPage',this)">Codes</button>
+ </div>
  <div class="panel">
   <h2>RECHERCHER DES JOUEURS</h2>
   <p class="hint">Trouve les profils publics de tous les joueurs inscrits à Gen Legends grâce à leur pseudo ou leur identifiant.</p>
@@ -1893,6 +1928,12 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 </section>
 
 <section class="page" id="codesPage">
+ <div class="group-subnav" aria-label="Sous-navigation">
+  <button type="button" data-target="profilePage" onclick="showPage('profilePage',this)">Mon profil</button>
+  <button type="button" data-target="missionPage" onclick="showPage('missionPage',this)">Missions</button>
+  <button type="button" data-target="socialPage" onclick="showPage('socialPage',this)">Joueurs</button>
+  <button type="button" data-target="codesPage" onclick="showPage('codesPage',this)">Codes</button>
+ </div>
  <div class="panel admin-analytics" id="adminAnalyticsPanel">
   <div class="row" style="align-items:center;justify-content:space-between"><h2>📊 STATISTIQUES DU SITE</h2><button type="button" class="secondary" onclick="refreshCreatorAnalytics()">ACTUALISER</button></div>
   <div class="admin-analytics-metrics">
@@ -2307,9 +2348,13 @@ function showShopTab(tab,button){
 
 function showPage(id,button){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
- if(button)button.classList.add("active");
+ const targetPage=document.getElementById(id);
+ if(!targetPage)return;
+ targetPage.classList.add("active");
+ const pageGroups={bestiaryPage:"collection",worldPage:"collection",arcadePage:"activities",battlePage:"activities",profilePage:"profile",missionPage:"profile",socialPage:"profile",codesPage:"profile"};
+ const group=pageGroups[id]||id;
+ document.querySelectorAll("nav button[data-group]").forEach(b=>b.classList.toggle("active",b.dataset.group===group));
+ document.querySelectorAll(".group-subnav button[data-target]").forEach(b=>b.classList.toggle("active",b.dataset.target===id));
  window.scrollTo({top:0,behavior:"smooth"});
  if(id==="battlePage"){renderTeamSelectors();pvpFindMyMatch();}
  if(id==="arcadePage")renderArcade();
