@@ -78,4 +78,13 @@ Le titre apparaît sur les profils publics, dans la recherche de joueurs, le cla
 
 ## 9. Administration des créateurs
 
-Après avoir exécuté la migration des comptes créateurs, exécute aussi `supabase/creator-admin-actions.sql` dans SQL Editor. Elle ajoute le panneau d'administration réservé aux deux comptes créateurs : attribution de gemmes, boosters, XP, niveaux, cartes et multiplicateurs de chance permanents, suppression des messages et mute temporaire dans le chat. Pour la chance, saisir `5` applique un multiplicateur ×5 supplémentaire. Les actions sont vérifiées par des fonctions SQL sécurisées côté Supabase et enregistrées dans un journal d'administration. Si cette migration a déjà été exécutée, relance la version mise à jour pour ajouter la fonction de boost de chance. Les récompenses envoyées déclenchent aussi une notification personnelle au joueur, affichée dans un encadré doré en temps réel.
+Après avoir exécuté la migration des comptes créateurs, exécute aussi `supabase/creator-admin-actions.sql` dans SQL Editor. Elle ajoute le panneau d'administration réservé aux deux comptes créateurs : attribution de gemmes, boosters, XP, niveaux, cartes et multiplicateurs de chance permanents, suppression des messages et mute temporaire dans le chat. Pour la chance, saisir `5` applique un multiplicateur ×5 supplémentaire. Les actions sont vérifiées par des fonctions SQL sécurisées côté Supabase et enregistrées dans un journal d'administration. Si cette migration a déjà été exécutée, relance la version mise à jour pour ajouter la fonction de boost de chance. Les récompenses envoyées déclenchent aussi une notification personnelle au joueur, affichée dans un encadré doré en temps réel. Le pseudo du créateur qui envoie le cadeau est affiché dans le titre doré de la notification.
+
+## 10. Bannissements et nom de l'administrateur sur les cadeaux
+
+La migration `supabase/creator-bans-and-gift-senders.sql` ajoute le bannissement temporaire ou permanent et le débannissement depuis le panneau des créateurs. Saisis `0` jour pour un bannissement permanent. Les comptes créateurs ne peuvent pas être bannis depuis ce panneau.
+
+Elle ajoute aussi le pseudo du créateur à chaque notification dorée de récompense. Les bannissements sont vérifiés côté base de données : les comptes bannis ne peuvent plus utiliser le chat ni accéder à leurs sauvegardes. Les sessions sont révoquées et Supabase Auth bloque les nouvelles connexions pendant la durée du bannissement.
+
+Après avoir exécuté cette migration, actualise le jeu avec Ctrl+Maj+R. Si le projet possède déjà une migration de bannissement équivalente, cette migration peut être réexécutée sans supprimer les comptes ni les sauvegardes.
+
