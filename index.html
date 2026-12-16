@@ -2697,7 +2697,7 @@ async function loadLeaderboard(sortKey="level",button){
  const key=allowed.includes(sortKey)?sortKey:"level";
  document.querySelectorAll(".leaderboard-tabs [data-rank]").forEach(el=>el.classList.toggle("active",el.dataset.rank===key));
  status.textContent="Chargement du classement…";list.innerHTML="";
- const {data:rows,error}=await onlineClient.from("profiles").select("id,username,player_tag,level,creatures_count,rare_cards_count,monarque_count,equipped_badge").order(key,{ascending:false}).order("level",{ascending:false}).limit(50);
+ const {data:rows,error}=await onlineClient.from("profiles").select("id,username,player_tag,level,creatures_count,rare_cards_count,monarque_count,equipped_badge").order(key,{ascending:false}).order("level",{ascending:false}).limit(1000);
  if(error){status.textContent="Classement indisponible : exécute la migration Supabase leaderboard-public-collections.sql.";return;}
  if(!rows||!rows.length){status.textContent="Aucun joueur inscrit pour le moment.";return;}
  status.textContent="Top "+rows.length+" joueurs · classement actualisé à l'ouverture.";
