@@ -1647,7 +1647,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
   <p class="hint">Les missions sont renouvelées chaque jour.</p>
   <div id="missions"></div>
  </div>
- <div class="panel"><h2>SUCCÈS</h2><div id="achievements"></div></div>
+ 
 </section>
 
 <section class="page" id="profilePage">
@@ -2345,7 +2345,6 @@ function update(){
  renderCollection();
  renderWorlds();
  renderMissions();
- renderAchievements();
  renderProfileBadges();
  renderStatistics();
  renderBossProgress();
@@ -2486,8 +2485,9 @@ function migrateOwnedCards(){
 }
 migrateOwnedCards();
 function cardSalePrice(card){
- const prices={common:1,uncommon:2,rare:5,epic:10,legendary:25,mythic:50,divine:100,secret:500,monarque:1000};
- return prices[String(card.rarity||"common").toLowerCase()]||0;
+ const rarity=String(card.rarity||"common").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+ const prices={common:1,uncommon:2,rare:5,epic:10,legendary:25,mythic:50,divine:100,secret:500,monarque:1000,eternel:5000};
+ return prices[rarity]||0;
 }
 function updateSaleSummary(){
  let count=0,total=0;
@@ -2510,7 +2510,8 @@ function sellSelectedCards(){
   if(!data.owned[name])data.battleTeam=(data.battleTeam||[]).map(n=>n===name?"":n);
  });
  if(!sold){document.getElementById("saleSummary").textContent="Choisis au moins une carte à vendre.";return;}
- data.fragments+=gems;save();
+ resetDaily();data.daily.sold=(Number(data.daily.sold)||0)+sold;
+ data.fragments+=gems;save();renderMissions();
  document.getElementById("message").textContent="Vente réussie : "+sold+" carte"+(sold>1?"s":"")+" vendue"+(sold>1?"s":"")+" pour "+gems+" gemme"+(gems>1?"s":"")+" !";
 }
 function renderCollection(){
@@ -2561,17 +2562,27 @@ function selectWorld(i){
 
 function resetDaily(){
  let today=new Date().toLocaleDateString("fr-FR");
- if(!data.daily||data.daily.date!==today)data.daily={date:today,rolls:0,discoveries:0,rare:0,claimed:{}};
+ if(!data.daily||data.daily.date!==today)data.daily={date:today,rolls:0,discoveries:0,rare:0,bosses:0,sold:0,claimed:{}};
  if(!data.daily.claimed||typeof data.daily.claimed!=="object")data.daily.claimed={};
  data.daily.rolls=Math.max(0,Number(data.daily.rolls)||0);
  data.daily.discoveries=Math.max(0,Number(data.daily.discoveries)||0);
  data.daily.rare=Math.max(0,Number(data.daily.rare)||0);
+ data.daily.bosses=Math.max(0,Number(data.daily.bosses)||0);
+ data.daily.sold=Math.max(0,Number(data.daily.sold)||0);
 }
 
 const dailyMissionDefinitions=[
  {title:"Faire 5 invocations",field:"rolls",goal:5,gems:50,xp:40},
  {title:"Découvrir 2 créatures",field:"discoveries",goal:2,gems:100,xp:60},
- {title:"Obtenir une créature Rare ou mieux",field:"rare",goal:1,gems:150,xp:100}
+ {title:"Obtenir une créature Rare ou mieux",field:"rare",goal:1,gems:150,xp:100},
+ {title:"Faire 10 invocations",field:"rolls",goal:10,gems:100,xp:75},
+ {title:"Faire 25 invocations",field:"rolls",goal:25,gems:200,xp:150},
+ {title:"Découvrir 5 créatures",field:"discoveries",goal:5,gems:175,xp:100},
+ {title:"Découvrir 10 créatures",field:"discoveries",goal:10,gems:300,xp:200},
+ {title:"Obtenir 3 créatures rares ou mieux",field:"rare",goal:3,gems:250,xp:150},
+ {title:"Obtenir 5 créatures rares ou mieux",field:"rare",goal:5,gems:400,xp:250},
+ {title:"Vaincre un boss",field:"bosses",goal:1,gems:200,xp:150},
+ {title:"Vendre 3 cartes",field:"sold",goal:3,gems:100,xp:75}
 ];
 
 function claimDailyMission(index){
@@ -3727,6 +3738,7 @@ function winBattle(){
  if(firstWin)data.bossWins[battle.world]=true;
 
  data.battleVictories++;
+ resetDaily();data.daily.bosses=(Number(data.daily.bosses)||0)+1;
 
  battle.log.push(" VICTOIRE ! "+battle.enemy.name+" est vaincu !");
  battle.log.push(" Récompenses : +"+rewardFragments+" fragments et +"+rewardXP+" XP !");
