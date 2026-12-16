@@ -1396,6 +1396,32 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 .daily-mission button{align-self:flex-start;min-width:210px}
 .daily-mission button:disabled{opacity:.55;cursor:not-allowed}
 </style>
+<style>
+.arcade-hero{background:radial-gradient(ellipse at 80% 0%,#285d76 0%,transparent 55%),linear-gradient(145deg,#142a42,#10182a)}
+.arcade-kicker{font-size:10px;font-weight:900;letter-spacing:3px;color:#67e7f2}
+.arcade-wallet{display:inline-flex;gap:18px;align-items:center;margin-top:8px;padding:12px 16px;border:1px solid #54758d;border-radius:12px;background:#07132188}
+.arcade-wallet span{font-size:10px;color:#a9c5d9;letter-spacing:1.5px}.arcade-wallet strong{font-size:24px;color:#ffe08b}
+.wheel-panel{text-align:center;background:radial-gradient(ellipse at 50% 30%,#273c68,#111a2b 70%)}
+.wheel-panel>.row{text-align:left}.wheel-layout{position:relative;width:min(78vw,310px);margin:24px auto 16px}
+.legend-wheel{width:100%;aspect-ratio:1;border-radius:50%;border:8px solid #e8d18c;box-shadow:0 0 0 4px #7c5d32,0 0 38px #f4cf67aa;position:relative;background:conic-gradient(#d7a93e 0 60%,#c45b9e 60% 85%,#f4edb0 85% 95%,#e14e58 95% 99.5%,#8c172b 99.5% 100%);transition:transform 4s cubic-bezier(.12,.72,.12,1);display:grid;place-items:center}
+.wheel-center{width:27%;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;background:linear-gradient(145deg,#f8e6a9,#9d7132);color:#182033;font:900 15px Cinzel;box-shadow:0 0 0 5px #3a2a19}
+.wheel-pointer{position:absolute;z-index:2;top:-16px;left:50%;transform:translateX(-50%);color:#fff3b0;font-size:30px;text-shadow:0 3px 8px #000}
+.wheel-odds{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:15px auto;max-width:620px}
+.wheel-odds span{display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:8px;background:#ffffff0b;border:1px solid #ffffff18;font-size:10px}
+.wheel-odds b{color:#fff0bd}.odds-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.legendary-dot{background:#d7a93e}.mythic-dot{background:#c45b9e}.divine-dot{background:#f4edb0}.secret-dot{background:#e14e58}.monarch-dot{background:#8c172b}
+.arcade-games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+.arcade-game{margin:0;min-width:0}.arcade-game-icon{font-size:30px}.arcade-game h2{margin:8px 0}
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:15px 0}
+.memory-tile{min-width:0;aspect-ratio:1;padding:4px;margin:0;font-size:25px;border:1px solid #54708e;background:linear-gradient(145deg,#263d5a,#111d30);color:#fff;border-radius:10px}
+.memory-tile.matched{background:#1d594c;border-color:#65e8b6;opacity:.8}.memory-tile:disabled{opacity:1}
+.reaction-zone{display:block;width:100%;min-height:110px;margin:18px 0;background:#23364f;color:#fff;border:1px solid #5b7695;font-size:14px}
+.reaction-zone.waiting{background:#a13b46;color:#fff}.reaction-zone.ready{background:#16784e;color:#fff;box-shadow:0 0 25px #36e99b88}
+#arcadeQuiz .quiz-question{font-weight:800;margin:12px 0}
+#arcadeQuiz button{margin:5px 3px}
+.arcade-footnote{text-align:center;margin:18px 0}
+@media(max-width:560px){.wheel-odds span{font-size:9px}.wheel-panel{padding:16px}.arcade-games{grid-template-columns:1fr}}
+</style>
 </head>
 
 <body>
@@ -1409,6 +1435,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
  <button onclick="showPage('bestiaryPage',this)">♧ <span>Bestiaire</span></button>
  <button onclick="showPage('worldPage',this)">◈ <span>Royaumes</span></button>
  <button onclick="showPage('battlePage',this)"> <span>Combats de boss</span></button>
+ <button onclick="showPage('arcadePage',this)">🎮 <span>Arcade</span></button>
  <button onclick="showPage('shopPage',this)">◇ <span>Boutique</span></button>
  <button onclick="showPage('missionPage',this)">▤ <span>Missions</span></button>
  <button onclick="showPage('profilePage',this)">◉ <span>Profil</span></button>
@@ -1576,6 +1603,53 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
   <h2> Les boss des royaumes</h2>
   <div id="bossList"></div>
  </div>
+</section>
+
+
+<section class="page" id="arcadePage">
+ <div class="panel arcade-hero">
+  <div class="arcade-kicker">GEN LEGENDS · ZONE DE DÉFIS</div>
+  <h2>ARCADE GEN LEGENDS</h2>
+  <p class="hint">Joue, teste tes réflexes et ta mémoire, puis gagne des gemmes grâce à tes performances. Aucun pari et aucune mise.</p>
+  <div class="arcade-wallet"><span>TES GEMMES</span><strong id="arcadeBalance">0</strong></div>
+ </div>
+ <div class="panel wheel-panel">
+  <div class="row"><div><h2>ROUE DES LÉGENDES</h2><p class="hint">Un tour gratuit chaque jour. La roue offre directement une carte.</p></div><span class="badge" id="wheelStatus">1 tour quotidien</span></div>
+  <div class="wheel-layout">
+   <div class="wheel-pointer">▼</div>
+   <div class="legend-wheel" id="legendWheel"><div class="wheel-center">GEN<br>✦</div></div>
+  </div>
+  <div class="wheel-odds">
+   <span><i class="odds-dot legendary-dot"></i>Légendaire <b>60 %</b></span>
+   <span><i class="odds-dot mythic-dot"></i>Mythique <b>25 %</b></span>
+   <span><i class="odds-dot divine-dot"></i>Divine <b>10 %</b></span>
+   <span><i class="odds-dot secret-dot"></i>Secret <b>4,5 %</b></span>
+   <span><i class="odds-dot monarch-dot"></i>Monarque <b>0,5 %</b></span>
+  </div>
+  <button id="spinLegendWheel" onclick="spinLegendWheel()">TOURNER GRATUITEMENT</button>
+  <p class="hint" id="wheelResult" aria-live="polite">La roue t'attend !</p>
+ </div>
+ <div class="arcade-games">
+  <div class="panel arcade-game">
+   <div class="arcade-game-icon">🧠</div><h2>DUO MÉMOIRE</h2>
+   <p class="hint">Retrouve les 4 paires le plus vite possible.</p>
+   <div class="memory-grid" id="memoryGrid"></div>
+   <p class="hint" id="memoryStatus">Lance une partie pour commencer.</p>
+   <button onclick="startMemoryGame()">JOUER · MÉMOIRE</button>
+  </div>
+  <div class="panel arcade-game">
+   <div class="arcade-game-icon">⚡</div><h2>RÉFLEXE ÉCLAIR</h2>
+   <p class="hint">Clique dès que le signal devient vert. Ne clique pas avant !</p>
+   <button class="reaction-zone" id="reactionZone" onclick="reactionClick()">APPUYER POUR COMMENCER</button>
+   <p class="hint" id="reactionStatus">Ton meilleur temps te rapporte plus de gemmes.</p>
+  </div>
+  <div class="panel arcade-game">
+   <div class="arcade-game-icon">📚</div><h2>QUIZ DES LÉGENDES</h2>
+   <p class="hint">Réponds correctement aux 5 questions pour gagner des gemmes.</p>
+   <div id="arcadeQuiz"><button onclick="startArcadeQuiz()">COMMENCER LE QUIZ</button></div>
+  </div>
+ </div>
+ <p class="hint arcade-footnote">Les récompenses des mini-jeux sont attribuées selon le résultat. Chaque mini-jeu peut rapporter sa récompense une fois par jour.</p>
 </section>
 
 <section class="page" id="shopPage">
@@ -2171,6 +2245,7 @@ function showPage(id,button){
  if(button)button.classList.add("active");
  window.scrollTo({top:0,behavior:"smooth"});
  if(id==="battlePage"){renderTeamSelectors();pvpFindMyMatch();}
+ if(id==="arcadePage")renderArcade();
  if(id==="codesPage"&&data.isCreatorRole)refreshCreatorAnalytics();
  if(id==="socialPage")loadLeaderboard();
  if(id==="shopPage"){showShopTab("upgrades",document.querySelector('.shop-tab[data-shop-tab="upgrades"]'));document.getElementById("shopFragments").textContent=data.fragments;document.getElementById("shopTopBalance").textContent=data.fragments+" gemmes";}
@@ -3789,6 +3864,112 @@ function winBattle(){
  document.addEventListener("pointercancel",reset);
  document.addEventListener("dragstart",event=>{if(event.target.closest&&event.target.closest(".tc-full-card.card-tilt-surface"))event.preventDefault();});
 })();
+
+
+/* ===== ARCADE GEN LEGENDS : MINI-JEUX DE COMPETENCE + ROUE GRATUITE ===== */
+const arcadeEmojis=["🐉","🦊","🦄","🐺","🐲","🦅","🐸","🦋"];
+let memoryState=null,reactionState="idle",reactionStartedAt=0,reactionTimer=null,quizState=null;
+function arcadeToday(){return new Date().toLocaleDateString("fr-FR");}
+function arcadeRewardKey(game){return game+"_"+arcadeToday();}
+function arcadeAlreadyClaimed(game){return data.arcadeRewards&&data.arcadeRewards[arcadeRewardKey(game)];}
+function arcadePay(game,amount,label){
+ data.arcadeRewards=data.arcadeRewards&&typeof data.arcadeRewards==="object"?data.arcadeRewards:{};
+ if(arcadeAlreadyClaimed(game)){alert("Tu as déjà récupéré la récompense de ce mini-jeu aujourd'hui.");return false;}
+ data.arcadeRewards[arcadeRewardKey(game)]=true;
+ data.fragments=(Number(data.fragments)||0)+amount;
+ save();renderArcade();
+ const status=document.getElementById(game==="memory"?"memoryStatus":game==="reaction"?"reactionStatus":"arcadeQuiz");
+ if(status&&game!=="quiz")status.textContent=label+" : +"+amount+" gemmes !";
+ return true;
+}
+function renderArcade(){
+ const balance=document.getElementById("arcadeBalance");if(balance)balance.textContent=Number(data.fragments)||0;
+ const status=document.getElementById("wheelStatus"),button=document.getElementById("spinLegendWheel");
+ const used=data.dailyWheelDate===arcadeToday();
+ if(status)status.textContent=used?"Tour déjà utilisé aujourd'hui":"1 tour quotidien";
+ if(button){button.disabled=used||!!data.wheelSpinning;button.textContent=used?"REVIENS DEMAIN":"TOURNER GRATUITEMENT";}
+}
+function spinLegendWheel(){
+ if(data.dailyWheelDate===arcadeToday()||data.wheelSpinning)return;
+ const wheel=document.getElementById("legendWheel"),button=document.getElementById("spinLegendWheel"),result=document.getElementById("wheelResult");
+ if(!wheel||!button)return;
+ data.wheelSpinning=true;button.disabled=true;result.textContent="La roue tourne…";
+ const roll=Math.random()*100;
+ const rarity=roll<60?"Legendary":roll<85?"Mythic":roll<95?"Divine":roll<99.5?"Secret":"Monarque";
+ const candidates=uniqueCardCatalog.filter(card=>String(card.rarity||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")===rarity.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""));
+ if(!candidates.length){data.wheelSpinning=false;button.disabled=false;result.textContent="Aucune carte de cette rareté n'est disponible pour le moment. Réessaie plus tard.";return;}
+ const card=candidates[Math.floor(Math.random()*candidates.length)];
+ const spin=360*6+Math.floor(Math.random()*360);wheel.style.transform="rotate("+spin+"deg)";
+ window.setTimeout(()=>{
+  data.dailyWheelDate=arcadeToday();data.wheelSpinning=false;
+  data.owned[card.name]=(Number(data.owned[card.name])||0)+1;
+  save();renderArcade();renderBestiary();
+  result.innerHTML="✦ Tu as obtenu <b>"+escapeSocialText(card.name)+"</b> — "+escapeSocialText(String(card.rarity).toUpperCase())+" !";
+  const reveal=document.createElement("div");reveal.className="result-card "+rarityClass(card.rarity);reveal.style.margin="12px auto";reveal.innerHTML=tradingCardMarkup(card)+'<h3>'+escapeSocialText(card.name)+'</h3><p>'+escapeSocialText(String(card.rarity).toUpperCase())+'</p>';
+  result.appendChild(reveal);
+ },4100);
+}
+function startMemoryGame(){
+ if(arcadeAlreadyClaimed("memory")){document.getElementById("memoryStatus").textContent="Récompense déjà récupérée aujourd'hui. Reviens demain !";return;}
+ const deck=[...arcadeEmojis.slice(0,4),...arcadeEmojis.slice(0,4)].map((emoji,index)=>({emoji,id:index})).sort(()=>Math.random()-.5);
+ memoryState={deck,flipped:[],matched:[],moves:0,locked:false,started:Date.now()};
+ const grid=document.getElementById("memoryGrid");
+ grid.innerHTML=deck.map((card,index)=>'<button class="memory-tile" id="memoryTile'+index+'" onclick="flipMemoryTile('+index+')">?</button>').join("");
+ document.getElementById("memoryStatus").textContent="Trouve les 4 paires !";
+}
+function flipMemoryTile(index){
+ if(!memoryState||memoryState.locked||memoryState.matched.includes(index)||memoryState.flipped.includes(index))return;
+ const tile=document.getElementById("memoryTile"+index),card=memoryState.deck[index];tile.textContent=card.emoji;memoryState.flipped.push(index);
+ if(memoryState.flipped.length===2){
+  memoryState.moves++;const [a,b]=memoryState.flipped;
+  if(memoryState.deck[a].emoji===memoryState.deck[b].emoji){
+   memoryState.matched.push(a,b);document.getElementById("memoryTile"+a).classList.add("matched");document.getElementById("memoryTile"+b).classList.add("matched");memoryState.flipped=[];
+   if(memoryState.matched.length===8){const seconds=Math.round((Date.now()-memoryState.started)/1000);arcadePay("memory",Math.max(30,100-Math.max(0,memoryState.moves-4)*5),"Paires trouvées en "+seconds+" s");}
+  }else{
+   memoryState.locked=true;window.setTimeout(()=>{if(!memoryState)return;[a,b].forEach(i=>{const el=document.getElementById("memoryTile"+i);if(el)el.textContent="?";});memoryState.flipped=[];memoryState.locked=false;},650);
+  }
+ }
+}
+function startReactionGame(){
+ if(arcadeAlreadyClaimed("reaction")){document.getElementById("reactionStatus").textContent="Récompense déjà récupérée aujourd'hui. Reviens demain !";return;}
+ const zone=document.getElementById("reactionZone");reactionState="waiting";zone.className="reaction-zone waiting";zone.textContent="ATTENDS LE SIGNAL VERT…";
+ const delay=1300+Math.random()*3200;
+ clearTimeout(reactionTimer);reactionTimer=window.setTimeout(()=>{if(reactionState!=="waiting")return;reactionState="ready";reactionStartedAt=performance.now();zone.className="reaction-zone ready";zone.textContent="MAINTENANT !";},delay);
+}
+function reactionClick(){
+ const zone=document.getElementById("reactionZone");
+ if(reactionState==="idle"||reactionState==="done"){startReactionGame();return;}
+ if(reactionState==="waiting"){clearTimeout(reactionTimer);reactionState="done";zone.className="reaction-zone";zone.textContent="Trop tôt ! Recommence";document.getElementById("reactionStatus").textContent="Attends le signal vert avant de cliquer.";return;}
+ if(reactionState==="ready"){
+  const ms=Math.round(performance.now()-reactionStartedAt);reactionState="done";zone.className="reaction-zone";zone.textContent=ms+" ms · REJOUER";
+  const reward=ms<250?100:ms<400?70:ms<600?45:25;
+  if(arcadePay("reaction",reward,"Réflexes : "+ms+" ms"))document.getElementById("reactionStatus").textContent="Excellent ! +"+reward+" gemmes.";
+ }
+}
+const arcadeQuestions=[
+ {q:"Quelle rareté est la plus élevée ?",a:["Rare","Monarque","Épique"],c:1},
+ {q:"Combien de gemmes vaut une carte Éternelle à la vente ?",a:["500","5 000","1 000"],c:1},
+ {q:"Quel mode permet d'affronter d'autres joueurs ?",a:["Arène PvP","Bestiaire","Boutique"],c:0},
+ {q:"Combien de missions quotidiennes sont disponibles ?",a:["3","8","11"],c:2},
+ {q:"Quelle est la probabilité Monarque sur la roue ?",a:["5 %","0,5 %","10 %"],c:1}
+];
+function startArcadeQuiz(){
+ if(arcadeAlreadyClaimed("quiz")){document.getElementById("arcadeQuiz").textContent="Récompense déjà récupérée aujourd'hui. Reviens demain !";return;}
+ quizState={index:0,score:0};renderArcadeQuestion();
+}
+function renderArcadeQuestion(){
+ const el=document.getElementById("arcadeQuiz");if(!quizState)return;
+ if(quizState.index>=arcadeQuestions.length){
+  const reward=quizState.score*15;
+  el.innerHTML="<b>Quiz terminé : "+quizState.score+"/5</b><p class='hint'>Récompense : "+reward+" gemmes</p>";
+  arcadePay("quiz",reward,"Quiz terminé");return;
+ }
+ const q=arcadeQuestions[quizState.index];
+ el.innerHTML='<div class="quiz-question">'+(quizState.index+1)+"/5 · "+q.q+'</div>'+q.a.map((answer,index)=>'<button class="secondary" onclick="answerArcadeQuiz('+index+')">'+answer+'</button>').join("");
+}
+function answerArcadeQuiz(choice){
+ if(!quizState)return;const q=arcadeQuestions[quizState.index];if(choice===q.c)quizState.score++;quizState.index++;renderArcadeQuestion();
+}
 
 /* ===== INITIALISATION ===== */
 
