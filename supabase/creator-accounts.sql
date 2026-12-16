@@ -33,3 +33,9 @@ set creator_role = true,
 where upper(player_tag) in ('GL-C04E2936', 'GL-03F8A32A');
 
 grant select (creator_role) on public.profiles to anon, authenticated;
+
+-- Verify the two assignments after running the migration.
+select player_tag, username, creator_role
+from public.profiles
+where upper(player_tag) in ('GL-C04E2936', 'GL-03F8A32A')
+order by player_tag;
