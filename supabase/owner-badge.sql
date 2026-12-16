@@ -19,7 +19,9 @@ begin
 
   if not exists (
     select 1 from public.profiles
-    where id = current_user_id and creator_role = true
+    where id = current_user_id
+      and creator_role = true
+      and upper(player_tag) in ('GL-C04E2936', 'GL-03F8A32A')
   ) then
     raise exception 'OWNER_CREATOR_ONLY';
   end if;
@@ -31,7 +33,9 @@ begin
 
   update public.profiles
      set owner_badge = true
-   where id = current_user_id and creator_role = true;
+   where id = current_user_id
+     and creator_role = true
+     and upper(player_tag) in ('GL-C04E2936', 'GL-03F8A32A');
 
   return found;
 end;
@@ -49,6 +53,11 @@ language plpgsql
 set search_path = ''
 as $$
 begin
+  if new.creator_role is true
+     and upper(coalesce(new.player_tag, '')) not in ('GL-C04E2936', 'GL-03F8A32A') then
+    raise exception 'CREATOR_ROLE_PROTECTED';
+  end if;
+
   if new.owner_badge is true and new.creator_role is not true then
     raise exception 'OWNER_BADGE_CREATOR_ONLY';
   end if;
@@ -66,7 +75,7 @@ revoke all on function public.protect_gen_legends_owner_badge() from public;
 
 drop trigger if exists protect_gen_legends_owner_badge on public.profiles;
 create trigger protect_gen_legends_owner_badge
-before insert or update of owner_badge, equipped_badge, creator_role
+before insert or update of owner_badge, equipped_badge, creator_role, player_tag
 on public.profiles
 for each row execute function public.protect_gen_legends_owner_badge();
 
