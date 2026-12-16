@@ -48,17 +48,21 @@ before insert on public.admin_gift_notifications
 for each row execute function public.set_gen_legends_gift_sender();
 revoke all on function public.set_gen_legends_gift_sender() from public;
 
-create or replace function public.gen_legends_player_allowed()
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to authenticated;
+
+create or replace function private.gen_legends_player_allowed()
 returns boolean language sql stable security definer set search_path = ''
-as $$
+as $
  select coalesce(
   (select p.banned_until is null or p.banned_until <= now()
    from public.profiles p where p.id = auth.uid()),
   false
  );
-$$;
-revoke all on function public.gen_legends_player_allowed() from public;
-grant execute on function public.gen_legends_player_allowed() to authenticated;
+$;
+revoke all on function private.gen_legends_player_allowed() from public;
+grant execute on function private.gen_legends_player_allowed() to authenticated;
 
 create or replace function public.get_gen_legends_my_ban_status()
 returns table(is_banned boolean, banned_until timestamptz, ban_reason text)
@@ -90,40 +94,40 @@ for each row execute function public.protect_gen_legends_moderation_fields();
 drop policy if exists gen_legends_unbanned_profile_select on public.profiles;
 create policy gen_legends_unbanned_profile_select
 on public.profiles as restrictive for select to authenticated
-using (public.gen_legends_player_allowed());
+using (private.gen_legends_player_allowed());
 drop policy if exists gen_legends_unbanned_profile_update on public.profiles;
 create policy gen_legends_unbanned_profile_update
 on public.profiles as restrictive for update to authenticated
-using (public.gen_legends_player_allowed())
-with check (public.gen_legends_player_allowed());
+using (private.gen_legends_player_allowed())
+with check (private.gen_legends_player_allowed());
 
 drop policy if exists gen_legends_unbanned_saves_select on public.game_saves;
 create policy gen_legends_unbanned_saves_select
 on public.game_saves as restrictive for select to authenticated
-using (public.gen_legends_player_allowed());
+using (private.gen_legends_player_allowed());
 drop policy if exists gen_legends_unbanned_saves_insert on public.game_saves;
 create policy gen_legends_unbanned_saves_insert
 on public.game_saves as restrictive for insert to authenticated
-with check (public.gen_legends_player_allowed());
+with check (private.gen_legends_player_allowed());
 drop policy if exists gen_legends_unbanned_saves_update on public.game_saves;
 create policy gen_legends_unbanned_saves_update
 on public.game_saves as restrictive for update to authenticated
-using (public.gen_legends_player_allowed())
-with check (public.gen_legends_player_allowed());
+using (private.gen_legends_player_allowed())
+with check (private.gen_legends_player_allowed());
 
 drop policy if exists gen_legends_unbanned_chat_select on public.chat_messages;
 create policy gen_legends_unbanned_chat_select
 on public.chat_messages as restrictive for select to authenticated
-using (public.gen_legends_player_allowed());
+using (private.gen_legends_player_allowed());
 drop policy if exists gen_legends_unbanned_chat_insert on public.chat_messages;
 create policy gen_legends_unbanned_chat_insert
 on public.chat_messages as restrictive for insert to authenticated
-with check (public.gen_legends_player_allowed());
+with check (private.gen_legends_player_allowed());
 
 drop policy if exists gen_legends_unbanned_gifts_select on public.admin_gift_notifications;
 create policy gen_legends_unbanned_gifts_select
 on public.admin_gift_notifications as restrictive for select to authenticated
-using (public.gen_legends_player_allowed());
+using (private.gen_legends_player_allowed());
 
 create or replace function public.creator_admin_ban_player(
  p_player_tag text, p_banned boolean default true, p_days integer default 7
@@ -180,3 +184,5 @@ end;
 $$;
 revoke all on function public.creator_admin_ban_player(text,boolean,integer) from public;
 grant execute on function public.creator_admin_ban_player(text,boolean,integer) to authenticated;
+
+drop function if exists public.gen_legends_player_allowed();
