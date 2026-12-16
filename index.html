@@ -1371,6 +1371,11 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 .tc-full-card.card-tilt-surface.eternal-chrome .card-foil-reflection{opacity:0}
 @media(hover:hover){.tc-full-card.card-tilt-surface:hover .card-foil-reflection{opacity:.5}}
 @media(prefers-reduced-motion:reduce){.tc-full-card.card-tilt-surface{transition:none!important}}
+
+/* Compatibilité du glissement tactile : la carte reçoit les mouvements du doigt. */
+.tc-full-card.card-tilt-surface{touch-action:none!important;cursor:grab;transform-origin:center center;will-change:transform;transition:transform .12s ease-out}
+.tc-full-card.card-tilt-surface.is-card-tilting{cursor:grabbing;transition:none!important;z-index:20!important}
+.tc-full-card.card-tilt-surface .card-foil-reflection{background-position:var(--foil-x,50%) var(--foil-y,50%)}
 </style>
 </head>
 
@@ -3691,39 +3696,44 @@ function winBattle(){
 }
 
 
-/* Inclinaison des cartes au pointeur : le reflet suit exactement la position du doigt/de la souris. */
+/* Inclinaison tactile et souris : capture du pointeur pendant le glissement. */
 (function enableInteractiveCardTilt(){
  let activeCard=null,activePointer=null;
- const reset=()=>{
+ function reset(){
   if(!activeCard)return;
-  activeCard.classList.remove("is-card-tilting");
-  activeCard.style.transform="";
-  activeCard.style.removeProperty("--foil-x");
-  activeCard.style.removeProperty("--foil-y");
+  const card=activeCard;
+  card.classList.remove("is-card-tilting");
+  card.style.transform="";
+  card.style.removeProperty("--foil-x");
+  card.style.removeProperty("--foil-y");
   activeCard=null;activePointer=null;
- };
- document.addEventListener("pointerdown",event=>{
-  const card=event.target.closest(".tc-full-card.card-tilt-surface");
-  if(!card)return;
-  reset();activeCard=card;activePointer=event.pointerId;
-  card.classList.add("is-card-tilting");
-  updateCard(event);
- },{passive:true});
+ }
  function updateCard(event){
   if(!activeCard||event.pointerId!==activePointer)return;
   const rect=activeCard.getBoundingClientRect();
   if(!rect.width||!rect.height)return;
   const x=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
   const y=Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
-  const rotateY=(x-.5)*22,rotateX=(.5-y)*22;
-  activeCard.style.transform="perspective(900px) rotateX("+rotateX.toFixed(2)+"deg) rotateY("+rotateY.toFixed(2)+"deg) scale(1.035)";
+  activeCard.style.transform="perspective(850px) rotateX("+((.5-y)*28).toFixed(2)+"deg) rotateY("+((x-.5)*28).toFixed(2)+"deg) scale(1.045)";
   activeCard.style.setProperty("--foil-x",(x*100).toFixed(1)+"%");
   activeCard.style.setProperty("--foil-y",(y*100).toFixed(1)+"%");
  }
+ document.addEventListener("pointerdown",event=>{
+  const target=event.target;
+  if(!target||typeof target.closest!=="function")return;
+  const card=target.closest(".tc-full-card.card-tilt-surface");
+  if(!card)return;
+  reset();
+  activeCard=card;activePointer=event.pointerId;
+  card.classList.add("is-card-tilting");
+  try{card.setPointerCapture(event.pointerId);}catch(_){}
+  if(event.pointerType==="mouse")event.preventDefault();
+  updateCard(event);
+ });
  document.addEventListener("pointermove",updateCard,{passive:true});
- document.addEventListener("pointerup",event=>{if(activeCard&&event.pointerId===activePointer)reset();},{passive:true});
- document.addEventListener("pointercancel",reset,{passive:true});
- document.addEventListener("lostpointercapture",reset,{passive:true});
+ document.addEventListener("pointerup",event=>{if(activeCard&&event.pointerId===activePointer)reset();});
+ document.addEventListener("pointercancel",reset);
+ document.addEventListener("dragstart",event=>{if(event.target.closest&&event.target.closest(".tc-full-card.card-tilt-surface"))event.preventDefault();});
 })();
 
 /* ===== INITIALISATION ===== */
