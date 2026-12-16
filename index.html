@@ -1739,7 +1739,7 @@ async function loadOnlineProfile(){
  if(!onlineUser)return;
  const {data:profile,error}=await onlineClient.from("profiles").select("player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins,owner_badge").eq("id",onlineUser.id).maybeSingle();
  if(error){authMessage("Connecté, mais profil en ligne indisponible : "+error.message,true);return;}
- if(profile){data.hasOwnerBadge=!!profile.owner_badge;try{localStorage.setItem("genLegends",JSON.stringify(data));}catch(e){}renderProfileBadges();document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;renderMyPublicProfile();}
+ if(profile){data.hasOwnerBadge=!!profile.owner_badge;try{localStorage.setItem("genLegends",JSON.stringify(data));}catch(e){}renderProfileBadges();document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;renderMyPublicProfile();await publishOnlineProfile(true);}
 }
 async function inspectCloudSave(){
  if(!onlineUser)return;
