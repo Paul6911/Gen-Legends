@@ -1612,7 +1612,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
   <form onsubmit="runCreatorAdminAction(event)">
    <div class="creator-admin-grid">
     <label>Identifiant du joueur<input id="creatorAdminTarget" type="text" maxlength="24" placeholder="GL-XXXXXXXX" required></label>
-    <label>Action<select id="creatorAdminAction" onchange="toggleCreatorAdminCard()"><option value="gems">Donner des gemmes</option><option value="boosters">Donner des boosters</option><option value="xp">Ajouter de l’XP</option><option value="level">Modifier le niveau</option><option value="card">Donner une carte</option></select></label>
+    <label>Action<select id="creatorAdminAction" onchange="toggleCreatorAdminCard()"><option value="gems">Donner des gemmes</option><option value="boosters">Donner des boosters</option><option value="xp">Ajouter de l’XP</option><option value="level">Modifier le niveau</option><option value="card">Donner une carte</option><option value="luck">Donner un boost de chance permanent</option></select></label>
     <label id="creatorAdminAmountLabel">Quantité<input id="creatorAdminAmount" type="number" min="1" max="100000" value="100" required></label>
     <label id="creatorAdminCardLabel" style="display:none">Carte à donner<select id="creatorAdminCard"></select></label>
    </div>
@@ -1765,9 +1765,9 @@ async function logoutOnline(){
 }
 async function loadOnlineProfile(){
  if(!onlineUser)return;
- const {data:profile,error}=await onlineClient.from("profiles").select("player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins,owner_badge,creator_role").eq("id",onlineUser.id).maybeSingle();
+ const {data:profile,error}=await onlineClient.from("profiles").select("player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins,owner_badge,creator_role,luck_multiplier").eq("id",onlineUser.id).maybeSingle();
  if(error){authMessage("Connecté, mais profil en ligne indisponible : "+error.message,true);return;}
- if(profile){data.hasOwnerBadge=!!profile.owner_badge;data.isCreatorRole=!!profile.creator_role;try{localStorage.setItem("genLegends",JSON.stringify(data));}catch(e){}renderProfileBadges();document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;renderMyPublicProfile();renderCreatorAdminPanel();applyCreatorChatControls();await publishOnlineProfile(true);}
+ if(profile){data.hasOwnerBadge=!!profile.owner_badge;data.isCreatorRole=!!profile.creator_role;data.luckCodeMultiplier=Math.max(0.000001,Number(profile.luck_multiplier)||1);try{localStorage.setItem("genLegends",JSON.stringify(data));}catch(e){}renderProfileBadges();document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;renderMyPublicProfile();renderCreatorAdminPanel();applyCreatorChatControls();await publishOnlineProfile(true);}
 }
 async function inspectCloudSave(){
  if(!onlineUser)return;
@@ -2709,21 +2709,21 @@ function renderCreatorAdminPanel(){
 function toggleCreatorAdminCard(){
  const action=document.getElementById("creatorAdminAction")?.value,cardLabel=document.getElementById("creatorAdminCardLabel"),amountLabel=document.getElementById("creatorAdminAmountLabel");
  if(cardLabel)cardLabel.style.display=action==="card"?"grid":"none";
- if(amountLabel){const input=document.getElementById("creatorAdminAmount");amountLabel.firstChild.textContent=action==="level"?"Nouveau niveau":"Quantité";if(input){input.max=action==="level"?"10000":"100000";input.value=action==="level"?"1":action==="card"?"1":"100";}}
+ if(amountLabel){const input=document.getElementById("creatorAdminAmount");amountLabel.firstChild.textContent=action==="level"?"Nouveau niveau":action==="luck"?"Multiplicateur (5 = ×5)":"Quantité";if(input){input.max=action==="level"?"10000":action==="luck"?"1000":"100000";input.value=action==="level"?"1":action==="luck"?"5":action==="card"?"1":"100";}}
 }
 async function runCreatorAdminAction(event){
  event?.preventDefault();const status=document.getElementById("creatorAdminStatus");
  if(!data.isCreatorRole||!onlineUser){if(status)status.textContent="Cette fonction est réservée aux créateurs connectés.";return;}
  const target=document.getElementById("creatorAdminTarget").value.trim().toUpperCase(),action=document.getElementById("creatorAdminAction").value,amount=Math.floor(Number(document.getElementById("creatorAdminAmount").value)),cardName=document.getElementById("creatorAdminCard").value;
  if(!/^GL-[A-Z0-9]{8}$/.test(target)){if(status)status.textContent="Entre un identifiant joueur valide au format GL-XXXXXXXX.";return;}
- if(!Number.isInteger(amount)||amount<1||amount>(action==="level"?10000:100000)){if(status)status.textContent="Quantité ou niveau invalide.";return;}
+ if(!Number.isInteger(amount)||amount<1||amount>(action==="level"?10000:action==="luck"?1000:100000)){if(status)status.textContent="Quantité ou niveau invalide.";return;}
  const card=action==="card"?uniqueCardCatalog.find(item=>item.name===cardName):null;if(action==="card"&&!card){if(status)status.textContent="Choisis une carte valide.";return;}
  status.textContent="Action en cours…";
  const {data:result,error}=await onlineClient.rpc("creator_admin_reward",{p_player_tag:target,p_action:action,p_amount:amount,p_card_name:card?.name||null,p_card_rarity:card?.rarity||null});
  if(error){status.textContent="Action refusée : "+error.message;return;}
- status.textContent="Succès ! "+target+" · "+({gems:"gemmes ajoutées",boosters:"boosters ajoutés",xp:"XP ajoutée",level:"niveau modifié",card:"carte(s) ajoutée(s)"}[action]||"action effectuée")+". Niveau : "+result.level+" · Gemmes : "+result.fragments+".";
+ status.textContent="Succès ! "+target+" · "+({gems:"gemmes ajoutées",boosters:"boosters ajoutés",xp:"XP ajoutée",level:"niveau modifié",card:"carte(s) ajoutée(s)",luck:"boost de chance permanent appliqué"}[action]||"action effectuée")+(action==="luck"?" · Nouveau multiplicateur : ×"+Number(result.luck_multiplier).toLocaleString("fr-FR",{maximumFractionDigits:4}):". Niveau : "+result.level+" · Gemmes : "+result.fragments+".")";
  const ownTag=(document.getElementById("authPlayerTag")?.textContent.match(/GL-[A-Z0-9]{8}/)||[])[0];
- if(target===ownTag){data.level=Number(result.level)||data.level;data.xp=Number(result.xp)||0;data.fragments=Number(result.fragments)||data.fragments;data.freeBoosterCount=Number(result.free_boosters)||data.freeBoosterCount;if(action==="card"&&card)data.owned[card.name]=(Number(data.owned[card.name])||0)+amount;save();renderProfileBadges();renderBoosterStatus();await publishOnlineProfile(true);}
+ if(target===ownTag){data.level=Number(result.level)||data.level;data.xp=Number(result.xp)||0;data.fragments=Number(result.fragments)||data.fragments;data.freeBoosterCount=Number(result.free_boosters)||data.freeBoosterCount;if(action==="luck")data.luckCodeMultiplier=Number(result.luck_multiplier)||data.luckCodeMultiplier;if(action==="card"&&card)data.owned[card.name]=(Number(data.owned[card.name])||0)+amount;save();renderProfileBadges();renderBoosterStatus();await publishOnlineProfile(true);}
 }
 function renderMyPublicProfile(){
  const box=document.getElementById("myPublicProfile");
