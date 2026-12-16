@@ -1682,7 +1682,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
  <div class="panel admin-analytics" id="adminAnalyticsPanel">
   <div class="row" style="align-items:center;justify-content:space-between"><h2>📊 STATISTIQUES DU SITE</h2><button type="button" class="secondary" onclick="refreshCreatorAnalytics()">ACTUALISER</button></div>
   <div class="admin-analytics-metrics">
-   <div class="admin-analytics-metric"><span>Visites totales</span><strong id="adminTotalVisits">—</strong></div>
+   <div class="admin-analytics-metric"><span>Visites totales depuis activation</span><strong id="adminTotalVisits">—</strong></div>
    <div class="admin-analytics-metric"><span>Comptes créés</span><strong id="adminTotalAccounts">—</strong></div>
   </div>
   <div class="analytics-controls"><button type="button" class="active" id="analyticsWeekButton" onclick="renderCreatorAnalyticsRange('week')">7 DERNIERS JOURS</button><button type="button" id="analyticsMonthButton" onclick="renderCreatorAnalyticsRange('month')">30 DERNIERS JOURS</button></div>
@@ -2814,7 +2814,7 @@ async function refreshCreatorAnalytics(){
  const visits=document.getElementById("adminTotalVisits"),accounts=document.getElementById("adminTotalAccounts");
  if(visits)visits.textContent=Number(result.total_visits||0).toLocaleString("fr-FR");
  if(accounts)accounts.textContent=Number(result.total_accounts||0).toLocaleString("fr-FR");
- if(status)status.textContent="Données mises à jour · fuseau horaire de Paris · une visite comptée par session.";
+ if(status)status.textContent="Données mises à jour · fuseau horaire de Paris · visites comptées depuis activation, une par session.";
  renderCreatorAnalyticsRange(creatorAnalyticsRange);
 }
 function renderCreatorAnalyticsRange(range){
