@@ -88,3 +88,8 @@ Elle ajoute aussi le pseudo du créateur à chaque notification dorée de récom
 
 Après avoir exécuté cette migration, actualise le jeu avec Ctrl+Maj+R. Si le projet possède déjà une migration de bannissement équivalente, cette migration peut être réexécutée sans supprimer les comptes ni les sauvegardes.
 
+
+
+## Badge OWNER réservé aux administrateurs
+
+La migration `supabase/owner-badge.sql` réserve le badge OWNER aux comptes ayant le rôle administrateur créateur. Les autres comptes ne peuvent ni le débloquer ni l'équiper. La règle est vérifiée côté Supabase.
