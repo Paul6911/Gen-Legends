@@ -2869,6 +2869,17 @@ async function redeemGiftCode(){
   status.textContent="Code validé ! Le badge OWNER a été débloqué et équipé.";
   return;
  }
+ if(code==="GL-LUCK-50"){
+  data.redeemedLuckCodes=Array.isArray(data.redeemedLuckCodes)?data.redeemedLuckCodes:[];
+  if(data.redeemedLuckCodes.includes(code)){status.textContent="Tu as déjà utilisé ce code Luck.";return;}
+  data.luckCodeMultiplier=50;
+  data.redeemedLuckCodes.push(code);
+  if(input)input.value="";
+  save();
+  if(onlineUser)await publishOnlineProfile(true);
+  status.textContent="Code validé ! Ta chance est maintenant multipliée par ×50.";
+  return;
+ }
  if(code==="GEN20BOOSTERS"){
   if(data.redeemedCodes.includes(code)){status.textContent="Tu as déjà utilisé ce code cadeau.";return;}
   data.freeBoosterCount=Math.max(0,Math.floor(Number(data.freeBoosterCount)||0))+20;
