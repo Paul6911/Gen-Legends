@@ -1785,7 +1785,7 @@ async function loadOnlineProfile(){
  }
  const {data:profile,error}=await onlineClient.from("profiles").select("player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins,owner_badge,creator_role,luck_multiplier").eq("id",onlineUser.id).maybeSingle();
  if(error){authMessage("Connecté, mais profil en ligne indisponible : "+error.message,true);return;}
- if(profile){data.hasOwnerBadge=!!profile.owner_badge;data.isCreatorRole=!!profile.creator_role;data.luckCodeMultiplier=Math.max(0.000001,Number(profile.luck_multiplier)||1);try{localStorage.setItem("genLegends",JSON.stringify(data));}catch(e){}renderProfileBadges();document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;renderMyPublicProfile();renderCreatorAdminPanel();applyCreatorChatControls();await startAdminGiftNotifications();await publishOnlineProfile(true);}
+ if(profile){data.isCreatorRole=!!profile.creator_role;data.hasOwnerBadge=!!profile.owner_badge&&data.isCreatorRole;data.luckCodeMultiplier=Math.max(0.000001,Number(profile.luck_multiplier)||1);try{localStorage.setItem("genLegends",JSON.stringify(data));}catch(e){}renderProfileBadges();document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;renderMyPublicProfile();renderCreatorAdminPanel();applyCreatorChatControls();await startAdminGiftNotifications();await publishOnlineProfile(true);}
 }
 async function inspectCloudSave(){
  if(!onlineUser)return;
@@ -2487,7 +2487,7 @@ function renderAchievements(){
 
 function profileBadgeDefinitions(){
  return [
-  {key:"owner",label:"OWNER",icon:'<img src="assets/cartes/Emblème de couronne OWNER rouge et noir.png" alt="OWNER">',kind:"owner",desc:"Badge exclusif obtenu avec un code spécial."},
+  {key:"owner",label:"OWNER",icon:'<img src="assets/cartes/Emblème de couronne OWNER rouge et noir.png" alt="OWNER">',kind:"owner",desc:"Badge réservé exclusivement aux administrateurs créateurs."},
   {key:"Monarque",label:"Chasseur de Monarque",icon:"👑",kind:"one",desc:"Obtenir au moins une carte Monarque."},
   {key:"Secret",label:"Collection secrète",icon:"🩸",kind:"all",desc:"Obtenir toutes les cartes Secret."},
   {key:"Divine",label:"Collection divine",icon:"✨",kind:"all",desc:"Obtenir toutes les cartes Divines."},
@@ -2503,7 +2503,7 @@ function profileBadgeDefinitions(){
 function getProfileBadgeProgress(item){
  const cards=uniqueCardCatalog.filter(card=>String(card.rarity||"").toLowerCase()===item.key.toLowerCase());
  const owned=cards.filter(card=>(Number(data.owned[card.name])||0)>0).length;
- const unlocked=item.kind==="owner"?!!data.hasOwnerBadge:(item.kind==="one"?owned>0:(cards.length>0&&owned===cards.length));
+ const unlocked=item.kind==="owner"?(!!data.isCreatorRole&&!!data.hasOwnerBadge):(item.kind==="one"?owned>0:(cards.length>0&&owned===cards.length));
  const total=item.kind==="owner"?1:(item.kind==="one"?1:cards.length);
  const progress=item.kind==="owner"?(unlocked?1:0):(item.kind==="one"?Math.min(owned,1):owned);
  return {...item,owned,total,progress,unlocked};
@@ -2819,7 +2819,7 @@ async function searchPublicPlayers(){
 function publicUnlockedBadges(profile){
  const ownedNames=new Set((Array.isArray(profile.public_cards)?profile.public_cards:[]).filter(card=>Number(card.count)>0).map(card=>String(card.name)));
  return profileBadgeDefinitions().filter(item=>{
-  if(item.key==="owner")return !!profile.owner_badge;
+  if(item.key==="owner")return !!profile.creator_role&&!!profile.owner_badge;
   const cards=uniqueCardCatalog.filter(card=>String(card.rarity||"").toLowerCase()===item.key.toLowerCase());
   if(item.kind==="one")return cards.some(card=>ownedNames.has(card.name));
   return cards.length>0&&cards.every(card=>ownedNames.has(card.name));
@@ -2883,8 +2883,9 @@ async function redeemGiftCode(){
  data.redeemedCodes=Array.isArray(data.redeemedCodes)?data.redeemedCodes:[];
  if(code==="GL-OWNER-7F3K-92QX-2026"){
   if(!onlineUser){status.textContent="Connecte-toi à ton compte pour utiliser ce code OWNER.";return;}
+  if(!data.isCreatorRole){status.textContent="Le badge OWNER est réservé aux administrateurs.";return;}
   if(data.hasOwnerBadge){status.textContent="Tu possèdes déjà le badge OWNER sur ce compte.";return;}
-  status.textContent="Vérification du code OWNER…";
+  status.textContent="Vérification de tes droits administrateur et du code OWNER…";
   const {data:granted,error}=await onlineClient.rpc("redeem_owner_badge",{p_code:code});
   if(error||!granted){status.textContent=error?"Impossible de valider le code. Vérifie que la migration OWNER a été exécutée dans Supabase.":"Code invalide.";return;}
   data.hasOwnerBadge=true;data.equippedProfileBadge="owner";
