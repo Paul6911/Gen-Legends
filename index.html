@@ -1617,14 +1617,14 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
   <form onsubmit="runCreatorAdminAction(event)">
    <div class="creator-admin-grid">
     <label>Identifiant du joueur<input id="creatorAdminTarget" type="text" maxlength="24" placeholder="GL-XXXXXXXX" required></label>
-    <label>Action<select id="creatorAdminAction" onchange="toggleCreatorAdminCard()"><option value="gems">Donner des gemmes</option><option value="boosters">Donner des boosters</option><option value="xp">Ajouter de l’XP</option><option value="level">Modifier le niveau</option><option value="card">Donner une carte</option><option value="luck">Donner un boost de chance permanent</option></select></label>
+    <label>Action<select id="creatorAdminAction" onchange="toggleCreatorAdminCard()"><option value="gems">Donner des gemmes</option><option value="boosters">Donner des boosters</option><option value="xp">Ajouter de l’XP</option><option value="level">Modifier le niveau</option><option value="card">Donner une carte</option><option value="luck">Donner un boost de chance permanent</option><option value="ban">Bannir un joueur</option><option value="unban">Débannir un joueur</option></select></label>
     <label id="creatorAdminAmountLabel">Quantité<input id="creatorAdminAmount" type="number" min="1" max="100000" value="100" required></label>
     <label id="creatorAdminCardLabel" style="display:none">Carte à donner<select id="creatorAdminCard"></select></label>
    </div>
    <button type="submit">EXÉCUTER L’ACTION</button>
   </form>
   <div id="creatorAdminStatus" class="creator-admin-status" aria-live="polite"></div>
-  <div class="hint">Pour modérer le chat, utilise les boutons « Supprimer » et « Mute 1 h » sous les messages.</div>
+  <div class="hint">Pour modérer le chat, utilise « Supprimer » et « Mute 1 h » sous les messages. Pour bannir un compte, saisis son identifiant joueur : 0 jour signifie un bannissement permanent. Un créateur ne peut pas bannir un autre compte créateur.</div>
  </div>
  <div class="panel" id="adminGiftNotificationsPanel">
   <h2>CADEAUX DE L’ADMINISTRATION</h2>
@@ -1775,6 +1775,14 @@ async function logoutOnline(){
 }
 async function loadOnlineProfile(){
  if(!onlineUser)return;
+ const {data:banRows,error:banStatusError}=await onlineClient.rpc("get_gen_legends_my_ban_status");
+ if(!banStatusError&&Array.isArray(banRows)&&banRows[0]?.is_banned){
+  const ban=banRows[0],until=ban.banned_until?new Date(ban.banned_until).toLocaleString("fr-FR"):"durée indéterminée";
+  await onlineClient.auth.signOut({scope:"local"});
+  renderOnlineAuth(null);
+  authMessage("Ce compte est banni jusqu’au "+until+". "+(ban.ban_reason||"Contacte un créateur si tu penses qu’il s’agit d’une erreur."),true);
+  return;
+ }
  const {data:profile,error}=await onlineClient.from("profiles").select("player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins,owner_badge,creator_role,luck_multiplier").eq("id",onlineUser.id).maybeSingle();
  if(error){authMessage("Connecté, mais profil en ligne indisponible : "+error.message,true);return;}
  if(profile){data.hasOwnerBadge=!!profile.owner_badge;data.isCreatorRole=!!profile.creator_role;data.luckCodeMultiplier=Math.max(0.000001,Number(profile.luck_multiplier)||1);try{localStorage.setItem("genLegends",JSON.stringify(data));}catch(e){}renderProfileBadges();document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;renderMyPublicProfile();renderCreatorAdminPanel();applyCreatorChatControls();await startAdminGiftNotifications();await publishOnlineProfile(true);}
@@ -2628,7 +2636,7 @@ function renderAdminGiftNotifications(rows){
  if(!rows||!rows.length){box.innerHTML='<p class="hint">Aucun cadeau reçu pour le moment.</p>';return;}
  box.innerHTML=rows.map(row=>{
   const date=new Date(row.created_at),time=Number.isNaN(date.getTime())?"":date.toLocaleString("fr-FR");
-  return '<article class="admin-gift-notice" data-gift-id="'+Number(row.id)+'"><strong>L’administrateur vous a envoyé :</strong><p>'+escapeSocialText(row.message)+'</p><time>'+escapeSocialText(time)+'</time></article>';
+  return '<article class="admin-gift-notice" data-gift-id="'+Number(row.id)+'"><strong>L’administrateur '+escapeSocialText(row.sender_name||"Administration")+' vous a envoyé :</strong><p>'+escapeSocialText(row.message)+'</p><time>'+escapeSocialText(time)+'</time></article>';
  }).join("");
 }
 async function startAdminGiftNotifications(){
@@ -2637,7 +2645,7 @@ async function startAdminGiftNotifications(){
  if(adminGiftChannel&&adminGiftUserId===onlineUser.id)return;
  if(adminGiftChannel){try{await onlineClient.removeChannel(adminGiftChannel);}catch(e){}adminGiftChannel=null;}
  adminGiftUserId=onlineUser.id;
- const {data:rows,error}=await onlineClient.from("admin_gift_notifications").select("id,message,created_at").eq("recipient_id",onlineUser.id).order("created_at",{ascending:false}).limit(30);
+ const {data:rows,error}=await onlineClient.from("admin_gift_notifications").select("id,message,sender_name,created_at").eq("recipient_id",onlineUser.id).order("created_at",{ascending:false}).limit(30);
  if(error){box.innerHTML='<p class="hint">Notifications indisponibles. Exécute la version mise à jour de creator-admin-actions.sql dans Supabase.</p>';return;}
  renderAdminGiftNotifications(rows||[]);
  const channel=onlineClient.channel("admin-gifts-"+onlineUser.id);
@@ -2645,9 +2653,9 @@ async function startAdminGiftNotifications(){
  channel.on("postgres_changes",{event:"INSERT",schema:"public",table:"admin_gift_notifications",filter:"recipient_id=eq."+onlineUser.id},payload=>{
   const current=Array.from(box.querySelectorAll("[data-gift-id]")).map(el=>Number(el.dataset.giftId));
   if(current.includes(Number(payload.new.id)))return;
-  const rowsNow=[{id:payload.new.id,message:payload.new.message,created_at:payload.new.created_at},...Array.from(box.querySelectorAll(".admin-gift-notice")).map((el)=>({message:el.querySelector("p")?.textContent||"",created_at:el.querySelector("time")?.dateTime||new Date().toISOString()}))];
+  const rowsNow=[{id:payload.new.id,message:payload.new.message,sender_name:payload.new.sender_name,created_at:payload.new.created_at},...Array.from(box.querySelectorAll(".admin-gift-notice")).map((el)=>({message:el.querySelector("p")?.textContent||"",sender_name:"Administration",created_at:el.querySelector("time")?.dateTime||new Date().toISOString()}))];
   const article=document.createElement("article");article.className="admin-gift-notice";article.dataset.giftId=payload.new.id;
-  const strong=document.createElement("strong");strong.textContent="L’administrateur vous a envoyé :";
+  const strong=document.createElement("strong");strong.textContent="L’administrateur "+(payload.new.sender_name||"Administration")+" vous a envoyé :";
   const p=document.createElement("p");p.textContent=payload.new.message;
   const time=document.createElement("time");time.textContent=new Date(payload.new.created_at).toLocaleString("fr-FR");
   article.append(strong,p,time);box.prepend(article);
@@ -2752,14 +2760,29 @@ function renderCreatorAdminPanel(){
 }
 function toggleCreatorAdminCard(){
  const action=document.getElementById("creatorAdminAction")?.value,cardLabel=document.getElementById("creatorAdminCardLabel"),amountLabel=document.getElementById("creatorAdminAmountLabel");
+ const input=document.getElementById("creatorAdminAmount"),banAction=action==="ban",hideAmount=action==="unban";
  if(cardLabel)cardLabel.style.display=action==="card"?"grid":"none";
- if(amountLabel){const input=document.getElementById("creatorAdminAmount");amountLabel.firstChild.textContent=action==="level"?"Nouveau niveau":action==="luck"?"Multiplicateur (5 = ×5)":"Quantité";if(input){input.max=action==="level"?"10000":action==="luck"?"1000":"100000";input.value=action==="level"?"1":action==="luck"?"5":action==="card"?"1":"100";}}
+ if(amountLabel){
+  amountLabel.style.display=hideAmount?"none":"grid";
+  amountLabel.firstChild.textContent=banAction?"Durée du bannissement (jours, 0 = permanent)":action==="level"?"Nouveau niveau":action==="luck"?"Multiplicateur (5 = ×5)":"Quantité";
+  if(input){input.min=banAction?"0":"1";input.max=banAction?"36500":action==="level"?"10000":action==="luck"?"1000":"100000";input.required=!hideAmount;input.value=banAction?"7":hideAmount?"1":action==="level"?"1":action==="luck"?"5":action==="card"?"1":"100";}
+ }
 }
 async function runCreatorAdminAction(event){
  event?.preventDefault();const status=document.getElementById("creatorAdminStatus");
  if(!data.isCreatorRole||!onlineUser){if(status)status.textContent="Cette fonction est réservée aux créateurs connectés.";return;}
  const target=document.getElementById("creatorAdminTarget").value.trim().toUpperCase(),action=document.getElementById("creatorAdminAction").value,amount=Math.floor(Number(document.getElementById("creatorAdminAmount").value)),cardName=document.getElementById("creatorAdminCard").value;
  if(!/^GL-[A-Z0-9]{8}$/.test(target)){if(status)status.textContent="Entre un identifiant joueur valide au format GL-XXXXXXXX.";return;}
+ if(action==="ban"||action==="unban"){
+  if(action==="ban"&&(!Number.isInteger(amount)||amount<0||amount>36500)){if(status)status.textContent="Durée invalide : indique 0 pour permanent ou de 1 à 36500 jours.";return;}
+  const question=action==="ban"?(amount===0?"Bannir définitivement "+target+" ?":"Bannir "+target+" pendant "+amount+" jour(s) ?"):"Débannir "+target+" ?";
+  if(!confirm(question))return;
+  status.textContent="Mise à jour du bannissement…";
+  const {data:banResult,error:banError}=await onlineClient.rpc("creator_admin_ban_player",{p_player_tag:target,p_banned:action==="ban",p_days:action==="ban"?amount:0});
+  if(banError){status.textContent="Action refusée : "+banError.message;return;}
+  status.textContent=action==="ban"?(amount===0?target+" est banni définitivement.":target+" est banni pendant "+amount+" jour(s)."):target+" a été débanni. Il devra se reconnecter.";
+  return;
+ }
  if(!Number.isInteger(amount)||amount<1||amount>(action==="level"?10000:action==="luck"?1000:100000)){if(status)status.textContent="Quantité ou niveau invalide.";return;}
  const card=action==="card"?uniqueCardCatalog.find(item=>item.name===cardName):null;if(action==="card"&&!card){if(status)status.textContent="Choisis une carte valide.";return;}
  status.textContent="Action en cours…";
