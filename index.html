@@ -1850,7 +1850,7 @@ async function publishOnlineProfile(silent=false){
  if(!onlineUser)return;
  const publicCards=uniqueCardCatalog.filter(card=>(Number(data.owned[card.name])||0)>0).map(card=>({name:card.name,rarity:card.rarity,count:Math.max(1,Math.floor(Number(data.owned[card.name])||1))}));
   const rareCards=publicCards.filter(card=>["rare","epic","legendary","mythic","divine","secret","monarque","éternel"].includes(String(card.rarity||"").toLowerCase()));
-  const profile={username:String(data.pseudo||"Invocateur").slice(0,18),level:data.level,xp:data.xp,fragments:data.fragments,rolls:data.rolls,creatures_count:publicCards.length,rare_cards_count:rareCards.length,monarque_count:publicCards.filter(card=>String(card.rarity||"").toLowerCase()==="monarque").length,total_card_copies:publicCards.reduce((sum,card)=>sum+card.count,0),public_cards:publicCards,boss_wins:data.battleVictories||0,equipped_badge:String(data.equippedProfileBadge||"").slice(0,32)||null,updated_at:new Date().toISOString()};
+  const profile={username:String(data.pseudo||"Invocateur").slice(0,18),level:data.level,xp:data.xp,fragments:data.fragments,rolls:data.rolls,creatures_count:publicCards.length,rare_cards_count:rareCards.length,monarque_count:publicCards.filter(card=>String(card.rarity||"").toLowerCase()==="monarque").length,total_card_copies:publicCards.reduce((sum,card)=>sum+card.count,0),public_cards:publicCards,boss_wins:data.battleVictories||0,luck_multiplier:Math.max(1,Number(data.luckCodeMultiplier)||1),equipped_badge:String(data.equippedProfileBadge||"").slice(0,32)||null,updated_at:new Date().toISOString()};
  const {error}=await onlineClient.from("profiles").update(profile).eq("id",onlineUser.id);
  if(error){if(!silent)authMessage("Synchronisation impossible : "+error.message,true);return;}
  if(!silent)authMessage("Profil public synchronisé.");
@@ -2905,9 +2905,8 @@ async function redeemGiftCode(){
  }
  if(code==="GL-LUCK-50"){
   data.redeemedLuckCodes=Array.isArray(data.redeemedLuckCodes)?data.redeemedLuckCodes:[];
-  if(data.redeemedLuckCodes.includes(code)){status.textContent="Tu as déjà utilisé ce code Luck.";return;}
   data.luckCodeMultiplier=50;
-  data.redeemedLuckCodes.push(code);
+  if(!data.redeemedLuckCodes.includes(code))data.redeemedLuckCodes.push(code);
   if(input)input.value="";
   save();
   if(onlineUser)await publishOnlineProfile(true);
