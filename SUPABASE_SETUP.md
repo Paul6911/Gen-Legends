@@ -68,3 +68,9 @@ Après avoir exécuté les migrations précédentes, ouvre **SQL Editor**, colle
 - L'onglet Joueurs affiche les classements par niveau, cartes rares, Monarques et cartes découvertes.
 - Un clic sur le pseudo dans le classement ou le chat ouvre le profil public détaillé avec les cartes et badges débloqués.
 - Les cartes et statistiques d'un joueur déjà inscrit seront publiées lors de sa prochaine connexion au jeu.
+
+## 8. Comptes créateurs Poumblo et Pako27
+
+Après les migrations précédentes, ouvre **SQL Editor**, colle le contenu de `supabase/creator-accounts.sql`, puis exécute-le. La migration attribue le titre **CRÉATEUR & CHEF** aux deux identifiants joueur exacts `GL-C04E2936` et `GL-03F8A32A`. Le statut est protégé côté base de données afin qu'un joueur ne puisse pas se l'attribuer lui-même.
+
+Le titre apparaît sur les profils publics, dans la recherche de joueurs, le classement et à côté du pseudo dans le chat.
