@@ -46,6 +46,7 @@ drop trigger if exists set_gen_legends_gift_sender on public.admin_gift_notifica
 create trigger set_gen_legends_gift_sender
 before insert on public.admin_gift_notifications
 for each row execute function public.set_gen_legends_gift_sender();
+revoke all on function public.set_gen_legends_gift_sender() from public;
 
 create or replace function public.gen_legends_player_allowed()
 returns boolean language sql stable security definer set search_path = ''
