@@ -1376,6 +1376,19 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 .tc-full-card.card-tilt-surface{touch-action:none!important;cursor:grab;transform-origin:center center;will-change:transform;transition:transform .12s ease-out}
 .tc-full-card.card-tilt-surface.is-card-tilting{cursor:grabbing;transition:none!important;z-index:20!important}
 .tc-full-card.card-tilt-surface .card-foil-reflection{background-position:var(--foil-x,50%) var(--foil-y,50%)}
+
+/* Correctif collection : les cartes ne doivent jamais recouvrir les commandes de vente. */
+#collection{align-items:start!important;grid-auto-rows:max-content!important;row-gap:24px!important}
+#collection>.creature-card{position:relative!important;display:flex!important;flex-direction:column!important;align-self:start!important;justify-self:stretch!important;min-width:0!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;overflow:visible!important;z-index:auto!important;transform:none!important;padding:0 0 12px!important;gap:10px!important}
+#collection>.creature-card:hover{transform:translateY(-2px)!important}
+#collection .collection-card-art{position:relative!important;display:block!important;width:100%!important;overflow:visible!important;z-index:1!important;isolation:isolate}
+#collection .collection-card-art>.tc-full-card{position:relative!important;display:block!important;width:100%!important;height:auto!important;aspect-ratio:0.68;overflow:visible!important;transform:none!important;z-index:1!important}
+#collection .collection-card-art>.tc-full-card>img{display:block!important;width:100%!important;height:auto!important;aspect-ratio:0.68;object-fit:contain!important}
+#collection .collection-card-art>.tc-full-card .card-foil-reflection{pointer-events:none}
+#collection .sale-controls{position:relative!important;display:flex!important;flex-direction:column!important;gap:8px!important;width:100%!important;min-height:66px!important;padding:10px!important;margin:0!important;box-sizing:border-box!important;z-index:5!important;background:#111e31!important;border:1px solid #344763!important;border-radius:10px!important;overflow:visible!important}
+#collection .sale-controls label{position:relative!important;z-index:6!important}
+#collection .sale-controls input{position:relative!important;z-index:7!important;pointer-events:auto!important}
+
 </style>
 </head>
 
