@@ -1641,7 +1641,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
    <div class="arcade-game-icon">⚡</div><h2>RÉFLEXE ÉCLAIR</h2>
    <p class="hint">Clique dès que le signal devient vert. Ne clique pas avant !</p>
    <button class="reaction-zone" id="reactionZone" onclick="reactionClick()">APPUYER POUR COMMENCER</button>
-   <p class="hint" id="reactionStatus">Ton meilleur temps te rapporte plus de gemmes.</p>
+   <p class="hint" id="reactionStatus">Chaque essai réussi te rapporte des gemmes selon ton temps.</p>
   </div>
   <div class="panel arcade-game">
    <div class="arcade-game-icon">📚</div><h2>QUIZ DES LÉGENDES</h2>
@@ -1649,7 +1649,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
    <div id="arcadeQuiz"><button onclick="startArcadeQuiz()">COMMENCER LE QUIZ</button></div>
   </div>
  </div>
- <p class="hint arcade-footnote">Les récompenses des mini-jeux sont attribuées selon le résultat. Chaque mini-jeu peut rapporter sa récompense une fois par jour.</p>
+ <p class="hint arcade-footnote">Rejoue autant de fois que tu veux : chaque partie réussie peut rapporter des gemmes selon ton score. La roue reste limitée à un tour gratuit par jour.</p>
 </section>
 
 <section class="page" id="shopPage">
@@ -3873,13 +3873,10 @@ function arcadeToday(){return new Date().toLocaleDateString("fr-FR");}
 function arcadeRewardKey(game){return game+"_"+arcadeToday();}
 function arcadeAlreadyClaimed(game){return data.arcadeRewards&&data.arcadeRewards[arcadeRewardKey(game)];}
 function arcadePay(game,amount,label){
- data.arcadeRewards=data.arcadeRewards&&typeof data.arcadeRewards==="object"?data.arcadeRewards:{};
- if(arcadeAlreadyClaimed(game)){alert("Tu as déjà récupéré la récompense de ce mini-jeu aujourd'hui.");return false;}
- data.arcadeRewards[arcadeRewardKey(game)]=true;
  data.fragments=(Number(data.fragments)||0)+amount;
  save();renderArcade();
  const status=document.getElementById(game==="memory"?"memoryStatus":game==="reaction"?"reactionStatus":"arcadeQuiz");
- if(status&&game!=="quiz")status.textContent=label+" : +"+amount+" gemmes !";
+ if(status&&game!=="quiz")status.textContent=label+" : +"+amount+" gemmes ! Tu peux rejouer autant que tu veux.";
  return true;
 }
 function renderArcade(){
@@ -3910,7 +3907,6 @@ function spinLegendWheel(){
  },4100);
 }
 function startMemoryGame(){
- if(arcadeAlreadyClaimed("memory")){document.getElementById("memoryStatus").textContent="Récompense déjà récupérée aujourd'hui. Reviens demain !";return;}
  const deck=[...arcadeEmojis.slice(0,4),...arcadeEmojis.slice(0,4)].map((emoji,index)=>({emoji,id:index})).sort(()=>Math.random()-.5);
  memoryState={deck,flipped:[],matched:[],moves:0,locked:false,started:Date.now()};
  const grid=document.getElementById("memoryGrid");
@@ -3931,7 +3927,6 @@ function flipMemoryTile(index){
  }
 }
 function startReactionGame(){
- if(arcadeAlreadyClaimed("reaction")){document.getElementById("reactionStatus").textContent="Récompense déjà récupérée aujourd'hui. Reviens demain !";return;}
  const zone=document.getElementById("reactionZone");reactionState="waiting";zone.className="reaction-zone waiting";zone.textContent="ATTENDS LE SIGNAL VERT…";
  const delay=1300+Math.random()*3200;
  clearTimeout(reactionTimer);reactionTimer=window.setTimeout(()=>{if(reactionState!=="waiting")return;reactionState="ready";reactionStartedAt=performance.now();zone.className="reaction-zone ready";zone.textContent="MAINTENANT !";},delay);
@@ -3954,7 +3949,6 @@ const arcadeQuestions=[
  {q:"Quelle est la probabilité Monarque sur la roue ?",a:["5 %","0,5 %","10 %"],c:1}
 ];
 function startArcadeQuiz(){
- if(arcadeAlreadyClaimed("quiz")){document.getElementById("arcadeQuiz").textContent="Récompense déjà récupérée aujourd'hui. Reviens demain !";return;}
  quizState={index:0,score:0};renderArcadeQuestion();
 }
 function renderArcadeQuestion(){
