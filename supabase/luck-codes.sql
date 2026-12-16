@@ -29,9 +29,9 @@ revoke all on public.luck_gift_code_redemptions from anon, authenticated;
 -- Codes à distribuer aux joueurs. Seules les empreintes sont stockées.
 insert into public.luck_gift_codes (code_hash, multiplier_factor)
 values
-  (encode(digest('GENLUCKX5', 'sha256'), 'hex'), 5),
-  (encode(digest('GENLUCKDIV30', 'sha256'), 'hex'), 1.0 / 30.0),
-  (encode(digest('GL-LUCK-500-ETERNEL', 'sha256'), 'hex'), 500)
+  (encode(extensions.digest('GENLUCKX5', 'sha256'), 'hex'), 5),
+  (encode(extensions.digest('GENLUCKDIV30', 'sha256'), 'hex'), 1.0 / 30.0),
+  (encode(extensions.digest('GL-LUCK-500-ETERNEL', 'sha256'), 'hex'), 500)
 on conflict (code_hash) do nothing;
 
 create or replace function public.redeem_luck_code(input_code text)
@@ -55,7 +55,7 @@ begin
 
   select * into selected_code
   from public.luck_gift_codes
-  where code_hash = encode(digest(clean_code, 'sha256'), 'hex')
+  where code_hash = encode(extensions.digest(clean_code, 'sha256'), 'hex')
     and active = true
   for update;
 
