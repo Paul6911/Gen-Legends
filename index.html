@@ -965,7 +965,10 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 .booster-flip-card.common{--rarity:#b8b8c8}.booster-flip-card.uncommon{--rarity:#77d68a}.booster-flip-card.rare{--rarity:#63c8ff}.booster-flip-card.epic{--rarity:#bd83ff}.booster-flip-card.legendary{--rarity:#ffd166}.booster-flip-card.mythic{--rarity:#ff75c8}.booster-flip-card.divine{--rarity:#fff2a1}.booster-flip-card.secret{--rarity:#ff626d}.booster-flip-card.monarque{--rarity:#ff263d}.booster-flip-card.éternel{--rarity:#c7b5ff}
 .booster-stack-mini{height:8px;display:flex;justify-content:center;gap:4px;margin:14px auto}
 .booster-stack-mini span{display:block;width:24px;height:5px;border-radius:2px;background:#6c8a73;border:1px solid #b5d3a0}
+.divine-pull{position:relative;isolation:isolate;z-index:0;overflow:visible}
 .divine-pull:before,.divine-pull:after{content:"";position:absolute;inset:-22px;border-radius:18px;pointer-events:none;opacity:0}
+.divine-pull:before{z-index:-1}
+.divine-pull:after{z-index:0}
 .divine-pull:before{background:radial-gradient(ellipse,#fff9bd66 0%,#ffe98c33 35%,transparent 72%);filter:blur(12px);z-index:-1}
 .divine-pull:after{border:2px solid #fff1a8;box-shadow:0 0 22px #fff0a1,0 0 55px #facc15,0 0 100px #fff2a1;animation:divineAura 2s ease-in-out infinite}
 .divine-pull .booster-card-front{box-shadow:0 0 20px #fff2a1,0 0 48px #facc15aa,0 0 90px #fff0a166}
