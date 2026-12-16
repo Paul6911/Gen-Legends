@@ -1389,6 +1389,12 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 #collection .sale-controls label{position:relative!important;z-index:6!important}
 #collection .sale-controls input{position:relative!important;z-index:7!important;pointer-events:auto!important}
 
+
+/* Missions quotidiennes : récompenses visibles et boutons accessibles. */
+.daily-mission{display:flex;flex-direction:column;gap:10px}
+.daily-mission .mission-reward{flex-wrap:wrap;gap:6px;color:#d8e6c5}
+.daily-mission button{align-self:flex-start;min-width:210px}
+.daily-mission button:disabled{opacity:.55;cursor:not-allowed}
 </style>
 </head>
 
@@ -2554,24 +2560,47 @@ function selectWorld(i){
 /* ===== MISSIONS ===== */
 
 function resetDaily(){
- let today=new Date().toLocaleDateString();
- if(data.daily.date!==today)data.daily={date:today,rolls:0,discoveries:0,rare:0};
+ let today=new Date().toLocaleDateString("fr-FR");
+ if(!data.daily||data.daily.date!==today)data.daily={date:today,rolls:0,discoveries:0,rare:0,claimed:{}};
+ if(!data.daily.claimed||typeof data.daily.claimed!=="object")data.daily.claimed={};
+ data.daily.rolls=Math.max(0,Number(data.daily.rolls)||0);
+ data.daily.discoveries=Math.max(0,Number(data.daily.discoveries)||0);
+ data.daily.rare=Math.max(0,Number(data.daily.rare)||0);
+}
+
+const dailyMissionDefinitions=[
+ {title:"Faire 5 invocations",field:"rolls",goal:5,gems:50,xp:40},
+ {title:"Découvrir 2 créatures",field:"discoveries",goal:2,gems:100,xp:60},
+ {title:"Obtenir une créature Rare ou mieux",field:"rare",goal:1,gems:150,xp:100}
+];
+
+function claimDailyMission(index){
+ resetDaily();
+ const mission=dailyMissionDefinitions[index];
+ if(!mission||(Number(data.daily[mission.field])||0)<mission.goal||data.daily.claimed[index])return;
+ data.daily.claimed[index]=true;
+ data.fragments=(Number(data.fragments)||0)+mission.gems;
+ addXP(mission.xp);
+ save();
+ const message=document.getElementById("message");
+ if(message)message.textContent="Mission récupérée : +"+mission.gems+" gemmes et +"+mission.xp+" XP !";
+ renderMissions();
 }
 
 function renderMissions(){
- let d=data.daily;
- let tasks=[
-  ["Faire 5 invocations",d.rolls,5],
-  ["Découvrir 2 créatures",d.discoveries,2],
-  ["Obtenir une créature Rare ou mieux",d.rare,1]
- ];
- document.getElementById("missions").innerHTML=tasks.map(t=>{
-  let done=t[1]>=t[2];
-  return `<div class="mission">
-   <div class="row"><b>${done?"":""} ${t[0]}</b><span>${Math.min(t[1],t[2])}/${t[2]}</span></div>
-   <div class="progress"><div style="width:${Math.min(100,t[1]/t[2]*100)}%"></div></div>
-   <small>${done?"Mission terminée !":"Continue pour terminer."}</small>
-  </div>`;
+ resetDaily();
+ const d=data.daily,container=document.getElementById("missions");
+ if(!container)return;
+ container.innerHTML=dailyMissionDefinitions.map((mission,index)=>{
+  const progress=Math.min(Number(d[mission.field])||0,mission.goal);
+  const done=progress>=mission.goal,claimed=!!d.claimed[index];
+  const status=claimed?"Récompense récupérée":done?"Mission terminée !":"Continue pour terminer.";
+  const button=claimed
+   ?'<button class="secondary" disabled>RÉCOMPENSE RÉCUPÉRÉE</button>'
+   :'<button '+(done?'':'disabled')+' onclick="claimDailyMission('+index+')">'+(done?'RÉCUPÉRER LA RÉCOMPENSE':'MISSION EN COURS')+'</button>';
+  return '<div class="mission daily-mission"><div class="row"><b>'+mission.title+'</b><span>'+progress+'/'+mission.goal+'</span></div>'+
+   '<div class="progress"><div style="width:'+(progress/mission.goal*100)+'%"></div></div>'+
+   '<div class="row mission-reward"><small>Récompense : '+mission.gems+' gemmes + '+mission.xp+' XP</small><small>'+status+'</small></div>'+button+'</div>';
  }).join("");
 }
 
@@ -3811,7 +3840,7 @@ async function openAllFreeBoosters(){
      const duplicate=!!data.owned[card.name];
      data.owned[card.name]=(data.owned[card.name]||0)+1;
      if(duplicate)data.totalDuplicates++;else data.daily.discoveries++;
-     if(['Rare','Epic','Legendary','Mythic','Divine','Secret','Monarque'].includes(card.rarity))data.daily.rare++;
+     if(['Rare','Epic','Legendary','Mythic','Divine','Secret','Monarque','Éternel'].includes(card.rarity))data.daily.rare++;
      bulkBoosterResults.push({card,duplicate});
     });
    }
