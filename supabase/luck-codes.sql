@@ -30,7 +30,8 @@ revoke all on public.luck_gift_code_redemptions from anon, authenticated;
 insert into public.luck_gift_codes (code_hash, multiplier_factor)
 values
   (encode(digest('GENLUCKX5', 'sha256'), 'hex'), 5),
-  (encode(digest('GENLUCKDIV30', 'sha256'), 'hex'), 1.0 / 30.0)
+  (encode(digest('GENLUCKDIV30', 'sha256'), 'hex'), 1.0 / 30.0),
+  (encode(digest('GL-LUCK-500-ETERNEL', 'sha256'), 'hex'), 500)
 on conflict (code_hash) do nothing;
 
 create or replace function public.redeem_luck_code(input_code text)

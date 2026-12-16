@@ -2869,6 +2869,16 @@ async function redeemGiftCode(){
   status.textContent="Code validé ! Le badge OWNER a été débloqué et équipé.";
   return;
  }
+ if(code==="GL-LUCK-500-ETERNEL"){
+  if(!onlineUser){status.textContent="Connecte-toi à ton compte pour utiliser ce code.";return;}
+  status.textContent="Vérification du code de chance…";
+  const {data:luckResult,error:luckError}=await onlineClient.rpc("redeem_luck_code",{input_code:code});
+  if(luckError||!luckResult?.success){status.textContent=luckError?(luckError.message||"Impossible de valider le code. Vérifie la migration des codes de chance dans Supabase."):"Code invalide.";return;}
+  data.luckCodeMultiplier=Number(luckResult.luck_multiplier)||data.luckCodeMultiplier||1;
+  if(input)input.value="";save();renderProfileBadges();
+  status.textContent="Code validé ! Ta chance permanente est maintenant multipliée par ×"+Number(data.luckCodeMultiplier).toLocaleString("fr-FR",{maximumFractionDigits:4})+".";
+  return;
+ }
  if(code==="GL-LUCK-50"){
   data.redeemedLuckCodes=Array.isArray(data.redeemedLuckCodes)?data.redeemedLuckCodes:[];
   if(data.redeemedLuckCodes.includes(code)){status.textContent="Tu as déjà utilisé ce code Luck.";return;}

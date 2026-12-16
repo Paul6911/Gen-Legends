@@ -43,7 +43,7 @@ Codes créés :
 - `GENLUCKX5` : multiplie la chance par 5.
 - `GENLUCKDIV30` : divise la chance par 30.
 
-Chaque code ne peut être utilisé qu'une fois par compte. L'effet reste enregistré dans le profil Supabase, même après déconnexion ou changement d'appareil. Les deux effets se cumulent si un joueur utilise les deux codes.
+Chaque code ne peut être utilisé qu'une fois par compte. L'effet reste enregistré dans le profil Supabase, même après déconnexion ou changement d'appareil. Les effets des codes se cumulent. Un code supplémentaire de chance ×500 est disponible sans être affiché dans l'onglet Codes.
 
 
 ## 5. Badges publics et chat entre joueurs
