@@ -74,3 +74,8 @@ Après avoir exécuté les migrations précédentes, ouvre **SQL Editor**, colle
 Après les migrations précédentes, ouvre **SQL Editor**, colle le contenu de `supabase/creator-accounts.sql`, puis exécute-le. La migration attribue le titre **CRÉATEUR & CHEF** aux deux identifiants joueur exacts `GL-C04E2936` et `GL-03F8A32A`. Le statut est protégé côté base de données afin qu'un joueur ne puisse pas se l'attribuer lui-même.
 
 Le titre apparaît sur les profils publics, dans la recherche de joueurs, le classement et à côté du pseudo dans le chat.
+
+
+## 9. Administration des créateurs
+
+Après avoir exécuté la migration des comptes créateurs, exécute aussi `supabase/creator-admin-actions.sql` dans SQL Editor. Elle ajoute le panneau d'administration réservé aux deux comptes créateurs : attribution de gemmes, boosters, XP, niveaux et cartes, suppression des messages et mute temporaire dans le chat. Les actions sont vérifiées par des fonctions SQL sécurisées côté Supabase et enregistrées dans un journal d'administration.
