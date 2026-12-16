@@ -1298,6 +1298,30 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 .creator-chat-tools button{padding:5px 9px;font-size:9px;margin:0}
 .creator-chat-tools .danger{background:#5b202b;color:#ffe0e4;border:1px solid #a34a58}
 /* ARENE PVP MULTIJOUEUR */ .pvp-arena{background:#10233a;border:1px solid #4c9ab4;border-radius:15px;padding:18px;margin:12px 0}.pvp-status{padding:12px;border-radius:10px;background:#0b1422;margin:12px 0}.pvp-teams{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pvp-side{background:#101d30;border:1px solid #304762;border-radius:12px;padding:12px}.pvp-card{display:grid;grid-template-columns:54px 1fr;gap:9px;padding:8px;margin:7px 0;background:#ffffff08;border-radius:9px}.pvp-card-art{width:54px;height:76px;overflow:hidden}.pvp-card-art img{width:100%;height:100%;object-fit:contain}.pvp-hp{height:8px;background:#293b52;border-radius:10px;overflow:hidden;margin:6px 0}.pvp-hp span{display:block;height:100%;background:#35d99a}.pvp-attacks{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.pvp-log{padding:10px;background:#09111e;border-radius:9px;white-space:pre-line}@media(max-width:560px){.pvp-teams{grid-template-columns:1fr}}
+
+/* STATISTIQUES ADMINISTRATEUR */
+.admin-analytics{display:none;border:1px solid #8e75d4;background:linear-gradient(145deg,#21183e,#121027);box-shadow:0 10px 28px #08051488}
+.admin-analytics h2{color:#d8c8ff}
+.admin-analytics-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.admin-analytics-metric{padding:14px;border:1px solid #65518f;background:#ffffff09;border-radius:12px}
+.admin-analytics-metric span{display:block;color:#b9acd8;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.admin-analytics-metric strong{display:block;color:#f2eaff;font-size:clamp(22px,4vw,30px);margin-top:5px}
+.analytics-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.analytics-controls button{font-size:11px;padding:8px 12px}
+.analytics-controls button.active{background:#8062c7;color:#fff}
+.admin-analytics-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:#c9c0e0;margin:8px 0}
+.analytics-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.analytics-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;align-items:end;min-height:180px;padding:12px 7px 5px;background:#09081766;border-radius:10px;overflow-x:auto}
+.analytics-chart.month{grid-template-columns:repeat(30,minmax(24px,1fr))}
+.analytics-day{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:160px}
+.analytics-bars{height:125px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px}
+.analytics-bar{width:42%;min-width:4px;border-radius:4px 4px 1px 1px;min-height:2px;position:relative}
+.analytics-bar.visits{background:linear-gradient(180deg,#7ce8ff,#3479c7)}
+.analytics-bar.accounts{background:linear-gradient(180deg,#e6b7ff,#9255d0)}
+.analytics-day-label{font-size:9px;color:#b8abcF;white-space:nowrap}
+.analytics-day-values{font-size:9px;color:#e6dcff;white-space:nowrap}
+@media(max-width:520px){.admin-analytics-metrics{grid-template-columns:1fr 1fr}.analytics-chart{grid-template-columns:repeat(7,minmax(30px,1fr))}}
+
 </style>
 </head>
 
@@ -1655,6 +1679,17 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 </section>
 
 <section class="page" id="codesPage">
+ <div class="panel admin-analytics" id="adminAnalyticsPanel">
+  <div class="row" style="align-items:center;justify-content:space-between"><h2>📊 STATISTIQUES DU SITE</h2><button type="button" class="secondary" onclick="refreshCreatorAnalytics()">ACTUALISER</button></div>
+  <div class="admin-analytics-metrics">
+   <div class="admin-analytics-metric"><span>Visites totales</span><strong id="adminTotalVisits">—</strong></div>
+   <div class="admin-analytics-metric"><span>Comptes créés</span><strong id="adminTotalAccounts">—</strong></div>
+  </div>
+  <div class="analytics-controls"><button type="button" class="active" id="analyticsWeekButton" onclick="renderCreatorAnalyticsRange('week')">7 DERNIERS JOURS</button><button type="button" id="analyticsMonthButton" onclick="renderCreatorAnalyticsRange('month')">30 DERNIERS JOURS</button></div>
+  <div class="admin-analytics-legend"><span><i class="analytics-dot" style="background:#55bde9"></i>Visites</span><span><i class="analytics-dot" style="background:#b77ae8"></i>Nouveaux comptes</span></div>
+  <div id="adminAnalyticsChart" class="analytics-chart" aria-label="Graphique des visites et créations de comptes"></div>
+  <p id="adminAnalyticsStatus" class="hint" aria-live="polite">Chargement des statistiques…</p>
+ </div>
  <div class="panel">
   <h2>CODES CADEAUX</h2>
   <p class="hint">Entre un code cadeau pour récupérer des récompenses spéciales.</p>
@@ -1679,6 +1714,7 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 const SUPABASE_URL = "https://gldtqlapuhcreqargrzf.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_hrCsqrvHzgKMLVFNggPANw_sk_-RoXE";
 const onlineClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+logSiteVisit();
 /* ===== COMPTEUR DES VISITEURS EN LIGNE ===== */
 let onlineVisitorsChannel = null;
 function startOnlineVisitorsCounter(){
@@ -1742,6 +1778,7 @@ function renderOnlineAuth(user){
   loadOnlineProfile();
   inspectCloudSave();
  }else{
+  data.isCreatorRole=false;data.hasOwnerBadge=false;const analyticsPanel=document.getElementById("adminAnalyticsPanel");if(analyticsPanel)analyticsPanel.style.display="none";
   document.getElementById("authPlayerTag").textContent="";
   if(globalChatChannel){onlineClient.removeChannel(globalChatChannel);globalChatChannel=null;globalChatUserId=null;}
   const chatStatus=document.getElementById("globalChatStatus"),chatInput=document.getElementById("globalChatInput"),chatSend=document.getElementById("globalChatSend");
@@ -1787,7 +1824,7 @@ async function loadOnlineProfile(){
  }
  const {data:profile,error}=await onlineClient.from("profiles").select("player_tag,username,level,xp,fragments,rolls,creatures_count,boss_wins,owner_badge,creator_role,luck_multiplier").eq("id",onlineUser.id).maybeSingle();
  if(error){authMessage("Connecté, mais profil en ligne indisponible : "+error.message,true);return;}
- if(profile){data.isCreatorRole=!!profile.creator_role;data.hasOwnerBadge=!!profile.owner_badge&&data.isCreatorRole;data.luckCodeMultiplier=Math.max(0.000001,Number(profile.luck_multiplier)||1);try{localStorage.setItem("genLegends",JSON.stringify(data));}catch(e){}renderProfileBadges();document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;renderMyPublicProfile();renderCreatorAdminPanel();applyCreatorChatControls();await startAdminGiftNotifications();await publishOnlineProfile(true);}
+ if(profile){data.isCreatorRole=!!profile.creator_role;data.hasOwnerBadge=!!profile.owner_badge&&data.isCreatorRole;data.luckCodeMultiplier=Math.max(0.000001,Number(profile.luck_multiplier)||1);try{localStorage.setItem("genLegends",JSON.stringify(data));}catch(e){}renderProfileBadges();document.getElementById("authPlayerTag").textContent="Identifiant joueur : "+profile.player_tag+" · Niveau "+profile.level;renderMyPublicProfile();renderCreatorAdminPanel();renderCreatorAnalyticsPanel();applyCreatorChatControls();await startAdminGiftNotifications();await publishOnlineProfile(true);}
 }
 async function inspectCloudSave(){
  if(!onlineUser)return;
@@ -2061,6 +2098,7 @@ function showPage(id,button){
  if(button)button.classList.add("active");
  window.scrollTo({top:0,behavior:"smooth"});
  if(id==="battlePage"){renderTeamSelectors();pvpFindMyMatch();}
+ if(id==="codesPage"&&data.isCreatorRole)refreshCreatorAnalytics();
  if(id==="socialPage")loadLeaderboard();
  if(id==="shopPage"){showShopTab("upgrades",document.querySelector('.shop-tab[data-shop-tab="upgrades"]'));document.getElementById("shopFragments").textContent=data.fragments;document.getElementById("shopTopBalance").textContent=data.fragments+" gemmes";}
 }
@@ -2753,6 +2791,59 @@ async function sendGlobalChatMessage(event){
  else{if(input)input.value="";if(status)status.textContent="Message envoyé.";}
  if(input)input.disabled=false;
  input?.focus();
+}
+
+
+/* ===== STATISTIQUES ADMINISTRATEUR ===== */
+let creatorAnalyticsData=null,creatorAnalyticsRange="week";
+function renderCreatorAnalyticsPanel(){
+ const panel=document.getElementById("adminAnalyticsPanel");
+ if(!panel)return;
+ panel.style.display=data.isCreatorRole&&onlineUser?"block":"none";
+ if(data.isCreatorRole&&onlineUser)refreshCreatorAnalytics();
+}
+async function refreshCreatorAnalytics(){
+ const panel=document.getElementById("adminAnalyticsPanel"),status=document.getElementById("adminAnalyticsStatus");
+ if(!data.isCreatorRole||!onlineUser){if(panel)panel.style.display="none";return;}
+ if(panel)panel.style.display="block";
+ if(status)status.textContent="Chargement des statistiques…";
+ const {data:result,error}=await onlineClient.rpc("creator_get_site_analytics");
+ if(error){if(status)status.textContent="Impossible de charger les statistiques : "+error.message;return;}
+ if(!result||!Array.isArray(result.daily)){if(status)status.textContent="Les statistiques reçues sont incomplètes.";return;}
+ creatorAnalyticsData=result;
+ const visits=document.getElementById("adminTotalVisits"),accounts=document.getElementById("adminTotalAccounts");
+ if(visits)visits.textContent=Number(result.total_visits||0).toLocaleString("fr-FR");
+ if(accounts)accounts.textContent=Number(result.total_accounts||0).toLocaleString("fr-FR");
+ if(status)status.textContent="Données mises à jour · fuseau horaire de Paris · une visite comptée par session.";
+ renderCreatorAnalyticsRange(creatorAnalyticsRange);
+}
+function renderCreatorAnalyticsRange(range){
+ creatorAnalyticsRange=range==="month"?"month":"week";
+ document.getElementById("analyticsWeekButton")?.classList.toggle("active",creatorAnalyticsRange==="week");
+ document.getElementById("analyticsMonthButton")?.classList.toggle("active",creatorAnalyticsRange==="month");
+ const chart=document.getElementById("adminAnalyticsChart");if(!chart||!creatorAnalyticsData)return;
+ const rows=creatorAnalyticsData.daily.slice(creatorAnalyticsRange==="week"?-7:-30);
+ chart.classList.toggle("month",creatorAnalyticsRange==="month");
+ const maxVisits=Math.max(1,...rows.map(row=>Number(row.visits)||0));
+ const maxAccounts=Math.max(1,...rows.map(row=>Number(row.accounts)||0));
+ chart.innerHTML=rows.map(row=>{
+  const visitCount=Number(row.visits)||0,accountCount=Number(row.accounts)||0;
+  const visitHeight=Math.max(visitCount?3:1,visitCount/maxVisits*112);
+  const accountHeight=Math.max(accountCount?3:1,accountCount/maxAccounts*112);
+  const date=new Date(row.date+"T12:00:00");
+  const label=creatorAnalyticsRange==="week"?new Intl.DateTimeFormat("fr-FR",{weekday:"short",timeZone:"Europe/Paris"}).format(date).replace(".",""):date.getDate()+"/"+String(date.getMonth()+1).padStart(2,"0");
+  const fullDate=new Intl.DateTimeFormat("fr-FR",{dateStyle:"full",timeZone:"Europe/Paris"}).format(date);
+  return '<div class="analytics-day" title="'+escapeSocialText(fullDate)+' · '+visitCount+' visites · '+accountCount+' nouveaux comptes"><div class="analytics-day-values">'+visitCount+' / '+accountCount+'</div><div class="analytics-bars"><div class="analytics-bar visits" style="height:'+visitHeight+'px"></div><div class="analytics-bar accounts" style="height:'+accountHeight+'px"></div></div><div class="analytics-day-label">'+escapeSocialText(label)+'</div></div>';
+ }).join("");
+}
+function logSiteVisit(){
+ let visitId="";
+ try{
+  visitId=sessionStorage.getItem("genLegendsVisitId")||"";
+  if(!visitId){visitId=window.crypto?.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16);});sessionStorage.setItem("genLegendsVisitId",visitId);}
+ }catch(error){visitId=window.crypto?.randomUUID?crypto.randomUUID():"";}
+ if(!visitId)return;
+ onlineClient.rpc("log_site_visit",{p_visit_id:visitId}).then(({error})=>{if(error)console.warn("Comptage des visites indisponible",error);});
 }
 
 function renderCreatorAdminPanel(){
