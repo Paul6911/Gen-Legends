@@ -1361,6 +1361,16 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 .analytics-day-values{font-size:9px;color:#e6dcff;white-space:nowrap}
 @media(max-width:520px){.admin-analytics-metrics{grid-template-columns:1fr 1fr}.analytics-chart{grid-template-columns:repeat(7,minmax(30px,1fr))}}
 
+
+/* Cartes interactives : inclinaison au doigt/souris et reflet holographique synchronisé. */
+.tc-full-card.card-tilt-surface{position:relative;transform-style:preserve-3d;perspective:900px;transition:transform .16s ease-out;touch-action:pan-y;will-change:transform;overflow:visible}
+.tc-full-card.card-tilt-surface>img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.tc-full-card .card-foil-reflection{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;border-radius:inherit;background:linear-gradient(115deg,transparent 18%,rgba(255,255,255,.05) 30%,rgba(255,255,255,.58) 44%,rgba(130,235,255,.22) 50%,rgba(255,190,245,.18) 56%,transparent 72%);background-size:230% 230%;background-position:var(--foil-x,50%) var(--foil-y,50%);mix-blend-mode:screen;transition:opacity .18s ease;filter:blur(.2px)}
+.tc-full-card.card-tilt-surface.is-card-tilting{transition:none;z-index:8}
+.tc-full-card.card-tilt-surface.is-card-tilting .card-foil-reflection{opacity:.9}
+.tc-full-card.card-tilt-surface.eternal-chrome .card-foil-reflection{opacity:0}
+@media(hover:hover){.tc-full-card.card-tilt-surface:hover .card-foil-reflection{opacity:.5}}
+@media(prefers-reduced-motion:reduce){.tc-full-card.card-tilt-surface{transition:none!important}}
 </style>
 </head>
 
@@ -2440,7 +2450,7 @@ function tradingCardImageAttrs(c){
  const fallback=tradingCardArt(Object.assign({},c,{cardImage:null}));
  return 'src="'+primary+'" data-card-fallback="'+fallback+'" onerror="if(this.dataset.cardFallback&&this.src!==this.dataset.cardFallback){this.onerror=null;this.src=this.dataset.cardFallback;}"';
 }
-function tradingCardMarkup(c,count=0){const isEternal=String(c.rarity||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")==="eternel";return '<div class="tc-full-card'+(isEternal?' eternal-chrome':'')+'"><img '+tradingCardImageAttrs(c)+' alt="Illustration de '+String(c.name||"carte").replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" loading="lazy">'+(isEternal?'<span class="eternal-chrome-particles" aria-hidden="true"></span>':'')+'</div>'}
+function tradingCardMarkup(c,count=0){const isEternal=String(c.rarity||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")==="eternel";return '<div class="tc-full-card card-tilt-surface'+(isEternal?' eternal-chrome':'')+'"><img '+tradingCardImageAttrs(c)+' alt="Illustration de '+String(c.name||"carte").replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" loading="lazy">'+'<span class="card-foil-reflection" aria-hidden="true"></span>'+(isEternal?'<span class="eternal-chrome-particles" aria-hidden="true"></span>':'')+'</div>'}
 const uniqueCardCatalog=[];
 const cardByImage=new Map();
 for(const creature of creatures){const image=tradingCardArt(creature);if(!cardByImage.has(image)){cardByImage.set(image,creature);uniqueCardCatalog.push(creature);}}
@@ -3679,6 +3689,42 @@ function winBattle(){
 
  document.getElementById("battleStatus").textContent=" VICTOIRE ! Tu as remporté le combat !";
 }
+
+
+/* Inclinaison des cartes au pointeur : le reflet suit exactement la position du doigt/de la souris. */
+(function enableInteractiveCardTilt(){
+ let activeCard=null,activePointer=null;
+ const reset=()=>{
+  if(!activeCard)return;
+  activeCard.classList.remove("is-card-tilting");
+  activeCard.style.transform="";
+  activeCard.style.removeProperty("--foil-x");
+  activeCard.style.removeProperty("--foil-y");
+  activeCard=null;activePointer=null;
+ };
+ document.addEventListener("pointerdown",event=>{
+  const card=event.target.closest(".tc-full-card.card-tilt-surface");
+  if(!card)return;
+  reset();activeCard=card;activePointer=event.pointerId;
+  card.classList.add("is-card-tilting");
+  updateCard(event);
+ },{passive:true});
+ function updateCard(event){
+  if(!activeCard||event.pointerId!==activePointer)return;
+  const rect=activeCard.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  const x=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
+  const y=Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
+  const rotateY=(x-.5)*22,rotateX=(.5-y)*22;
+  activeCard.style.transform="perspective(900px) rotateX("+rotateX.toFixed(2)+"deg) rotateY("+rotateY.toFixed(2)+"deg) scale(1.035)";
+  activeCard.style.setProperty("--foil-x",(x*100).toFixed(1)+"%");
+  activeCard.style.setProperty("--foil-y",(y*100).toFixed(1)+"%");
+ }
+ document.addEventListener("pointermove",updateCard,{passive:true});
+ document.addEventListener("pointerup",event=>{if(activeCard&&event.pointerId===activePointer)reset();},{passive:true});
+ document.addEventListener("pointercancel",reset,{passive:true});
+ document.addEventListener("lostpointercapture",reset,{passive:true});
+})();
 
 /* ===== INITIALISATION ===== */
 
