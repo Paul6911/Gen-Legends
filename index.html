@@ -2245,6 +2245,7 @@ function showPage(id,button){
  if(button)button.classList.add("active");
  window.scrollTo({top:0,behavior:"smooth"});
  if(id==="battlePage"){renderTeamSelectors();pvpFindMyMatch();}
+ if(id==="arcadePage")renderArcade();
  if(id==="codesPage"&&data.isCreatorRole)refreshCreatorAnalytics();
  if(id==="socialPage")loadLeaderboard();
  if(id==="shopPage"){showShopTab("upgrades",document.querySelector('.shop-tab[data-shop-tab="upgrades"]'));document.getElementById("shopFragments").textContent=data.fragments;document.getElementById("shopTopBalance").textContent=data.fragments+" gemmes";}
