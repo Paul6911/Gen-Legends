@@ -2628,7 +2628,7 @@ function renderAdminGiftNotifications(rows){
  if(!rows||!rows.length){box.innerHTML='<p class="hint">Aucun cadeau reçu pour le moment.</p>';return;}
  box.innerHTML=rows.map(row=>{
   const date=new Date(row.created_at),time=Number.isNaN(date.getTime())?"":date.toLocaleString("fr-FR");
-  return '<article class="admin-gift-notice"><strong>L’administrateur vous a envoyé :</strong><p>'+escapeSocialText(row.message)+'</p><time>'+escapeSocialText(time)+'</time></article>';
+  return '<article class="admin-gift-notice" data-gift-id="'+Number(row.id)+'"><strong>L’administrateur vous a envoyé :</strong><p>'+escapeSocialText(row.message)+'</p><time>'+escapeSocialText(time)+'</time></article>';
  }).join("");
 }
 async function startAdminGiftNotifications(){
