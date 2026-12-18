@@ -214,6 +214,7 @@ select option{background:#292345;color:white}
 .divine{--rarity:#fff2a1}
 .uncommon{--rarity:#77d68a}
 .secret{--rarity:#ff626d}
+.primordial{--rarity:#fff0b3;color:#fff;border-color:#fff0b3;box-shadow:0 0 28px #fff0b399,0 0 65px #ff8c35aa,0 0 100px #a855f7aa}
 .monarque{--rarity:#ff263d;color:#fff0f2;border-color:#ff263d;box-shadow:0 0 18px #ff173c88,0 0 42px #050308}
 .éternel{--rarity:#b9a2ff;color:#fff;border-color:#c8b7ff;box-shadow:0 0 22px #a98cffaa,0 0 52px #5940a866}
 
@@ -2218,11 +2219,14 @@ const creatures=[
 
 
 ,
-{name:"Dragon Arc-en-Ciel Cosmique",emoji:"",rarity:"Éternel",world:3,fragments:2500,hp:1200,cardImage:"assets/cartes/IMG_3622.png",description:"Un dragon cosmique aux ailes traversées par toutes les couleurs de l’univers. Il possède 1 200 points de vie."}
+{name:"Dragon Arc-en-Ciel Cosmique",emoji:"",rarity:"Éternel",world:3,fragments:2500,hp:1200,cardImage:"assets/cartes/IMG_3622.png",description:"Un dragon cosmique aux ailes traversées par toutes les couleurs de l’univers. Il possède 1 200 points de vie."},
+{name:"Dragon Infernal Éternel",emoji:"",rarity:"Éternel",world:2,fragments:3000,hp:1400,cardImage:"assets/cartes/dragon-infernal-eternel.webp",description:"Un dragon de feu dont les ailes embrasent les royaumes. Il possède 1 400 points de vie."},
+{name:"Archimage du Multivers",emoji:"",rarity:"Primordial",world:3,fragments:10000,hp:2200,cardImage:"assets/cartes/archimage-du-multivers-primordial.webp",description:"Un mage primordial qui canalise les forces de toutes les dimensions. Il possède 2 200 points de vie."},
+{name:"Oracle du Dragon de Givre",emoji:"",rarity:"Primordial",world:1,fragments:10000,hp:2200,cardImage:"assets/cartes/oracle-du-givre-primordial.webp",description:"Un oracle lié à un dragon de glace primordial, maître des royaumes gelés. Il possède 2 200 points de vie."}
 ];
 
 // Catalogue procédural : 2 560 créatures générées à partir de familles, noms et variantes.
-const rarityOdds={Common:650000,Uncommon:250000,Rare:80000,Epic:18000,Legendary:1800,Mythic:180,Divine:18,Secret:1,Monarque:0.01,"Éternel":0.001};
+const rarityOdds={Common:650000,Uncommon:250000,Rare:80000,Epic:18000,Legendary:1800,Mythic:180,Divine:18,Secret:1,Monarque:0.01,"Éternel":0.001,Primordial:0.000001};
 const generatedPrefixes=["Umbra","Noct","Frost","Cryo","Pyro","Magma","Astra","Aether","Void","Luma","Thorn","Storm","Dread","Luna","Solar","Venom","Obsi","Rune","Vexa","Drako"];
 const generatedSuffixes=["lyn","gorn","thar","mora","dris","vex","zor","nix","rath","lith","myr","drax","sera","wyn","khan","tros","phage","rion","zeth","moth"];
 const familyData=[
@@ -2231,10 +2235,10 @@ const familyData=[
  {family:"Flamme",emoji:["","","",""],description:"Une bête forgée dans les entrailles du volcan."},
  {family:"Céleste",emoji:["","","",""],description:"Un être mystérieux venu des confins stellaires."}
 ];
-const rarityFragments={Common:5,Uncommon:7,Rare:12,Epic:22,Legendary:45,Mythic:90,Divine:180,Secret:350,Monarque:1000,"Éternel":2000};
+const rarityFragments={Common:5,Uncommon:7,Rare:12,Epic:22,Legendary:45,Mythic:90,Divine:180,Secret:350,Monarque:1000,"Éternel":2000,Primordial:10000};
 const generatedCreatures=[];
 for(let w=0;w<4;w++){
- for(const [ri,rarity] of Object.keys(rarityOdds).filter(rarity=>rarity!=="Éternel").entries()){
+ for(const [ri,rarity] of Object.keys(rarityOdds).filter(rarity=>rarity!=="Éternel"&&rarity!=="Primordial").entries()){
   for(let i=0;i<80;i++){
    let prefix=generatedPrefixes[(i*7+ri*3+w*5)%generatedPrefixes.length];
    let suffix=generatedSuffixes[(i*11+w*5+ri*2)%generatedSuffixes.length];
@@ -2263,7 +2267,8 @@ Mythic:{hp:220,attack:36,defense:19,speed:16},
 Divine:{hp:260,attack:43,defense:23,speed:18},
 Secret:{hp:300,attack:50,defense:27,speed:20},
 Monarque:{hp:380,attack:65,defense:34,speed:24},
- "Éternel":{hp:520,attack:82,defense:48,speed:30}
+ "Éternel":{hp:520,attack:82,defense:48,speed:30},
+ Primordial:{hp:850,attack:125,defense:75,speed:42}
 };
 
 const worldOdds=[{Common:1},{Common:1},{Common:1},{Common:1}];
@@ -2674,7 +2679,7 @@ function migrateOwnedCards(){
 migrateOwnedCards();
 function cardSalePrice(card){
  const rarity=String(card.rarity||"common").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
- const prices={common:1,uncommon:2,rare:5,epic:10,legendary:25,mythic:50,divine:100,secret:500,monarque:1000,eternel:5000,éternel:5000};
+ const prices={common:1,uncommon:2,rare:5,epic:10,legendary:25,mythic:50,divine:100,secret:500,monarque:1000,eternel:5000,éternel:5000,primordial:10000};
  return prices[rarity]||0;
 }
 function updateSaleSummary(){
@@ -2704,10 +2709,10 @@ function sellSelectedCards(){
 }
 function renderCollection(){
  let html="";
- const rarityOrder=["Éternel","Monarque","Secret","Divine","Mythic","Legendary","Epic","Rare","Uncommon","Common"];
+ const rarityOrder=["Primordial","Éternel","Monarque","Secret","Divine","Mythic","Legendary","Epic","Rare","Uncommon","Common"];
  const rarityRank=rarity=>{
   const value=String(rarity||"").trim().toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
-  const aliases={eternel:"Éternel",monarque:"Monarque",secret:"Secret",divine:"Divine",mythic:"Mythic",legendary:"Legendary",epic:"Epic",rare:"Rare",uncommon:"Uncommon",common:"Common",commun:"Common"};
+  const aliases={primordial:"Primordial",eternel:"Éternel",monarque:"Monarque",secret:"Secret",divine:"Divine",mythic:"Mythic",legendary:"Legendary",epic:"Epic",rare:"Rare",uncommon:"Uncommon",common:"Common",commun:"Common"};
   const canonical=aliases[value]||rarity;
   const rank=rarityOrder.indexOf(canonical);
   return rank<0?rarityOrder.length:rank;
@@ -3222,7 +3227,7 @@ async function viewPublicProfile(playerId){
  if(error||!p){box.textContent="Profil introuvable ou indisponible. Vérifie que la migration du classement a été exécutée dans Supabase.";return;}
  const badges=publicUnlockedBadges(p);
  const badgeHtml=badges.length?badges.map(item=>'<span class="public-unlocked-badge"><span class="public-badge-icon">'+item.icon+'</span>'+escapeSocialText(item.label)+'</span>').join(""):'<p class="hint">Aucun badge débloqué pour le moment.</p>';
- const inventory=(Array.isArray(p.public_cards)?p.public_cards:[]).map(entry=>({card:uniqueCardCatalog.find(card=>card.name===entry.name),count:Math.max(0,Math.floor(Number(entry.count)||0))})).filter(entry=>entry.card&&entry.count>0).sort((a,b)=>({"Éternel":0,"Monarque":1,"Secret":2,"Divine":3,"Mythic":4,"Legendary":5,"Epic":6,"Rare":7,"Uncommon":8,"Common":9}[a.card.rarity]??10)-({"Éternel":0,"Monarque":1,"Secret":2,"Divine":3,"Mythic":4,"Legendary":5,"Epic":6,"Rare":7,"Uncommon":8,"Common":9}[b.card.rarity]??10));
+ const inventory=(Array.isArray(p.public_cards)?p.public_cards:[]).map(entry=>({card:uniqueCardCatalog.find(card=>card.name===entry.name),count:Math.max(0,Math.floor(Number(entry.count)||0))})).filter(entry=>entry.card&&entry.count>0).sort((a,b)=>({"Primordial":0,"Éternel":1,"Monarque":2,"Secret":3,"Divine":4,"Mythic":5,"Legendary":6,"Epic":7,"Rare":8,"Uncommon":9,"Common":10}[a.card.rarity]??10)-({"Primordial":0,"Éternel":1,"Monarque":2,"Secret":3,"Divine":4,"Mythic":5,"Legendary":6,"Epic":7,"Rare":8,"Uncommon":9,"Common":10}[b.card.rarity]??10));
  const cardsHtml=inventory.length?inventory.map(entry=>'<div class="public-card-item"><div class="creature-card '+rarityClass(entry.card.rarity)+'">'+tradingCardMarkup(entry.card,entry.count)+'<span class="count">×'+entry.count+'</span></div><small>'+escapeSocialText(entry.card.name)+' · '+escapeSocialText(entry.card.rarity)+'</small></div>').join(""):'<p class="hint">Aucune carte publiée pour le moment. Le joueur doit se connecter et synchroniser son profil.</p>';
  box.innerHTML='<div class="row"><div><h3 style="margin:0">'+escapeSocialText(p.username)+'</h3><span class="badge">'+escapeSocialText(p.player_tag)+'</span>'+publicEquippedBadgeMarkup(p.equipped_badge)+publicCreatorTitleMarkup(p.creator_role)+'</div><span class="badge">NIVEAU '+Number(p.level||1)+'</span></div><div class="collection"><div class="mission"><b>'+Number(p.creatures_count||0)+'</b><br><small>CRÉATURES</small></div><div class="mission"><b>'+Number(p.rare_cards_count||0)+'</b><br><small>CARTES RARES</small></div><div class="mission"><b>'+Number(p.monarque_count||0)+'</b><br><small>MONARQUES</small></div><div class="mission"><b>'+Number(p.total_card_copies||0)+'</b><br><small>CARTES AU TOTAL</small></div><div class="mission"><b>'+Number(p.rolls||0)+'</b><br><small>INVOCATIONS</small></div><div class="mission"><b>'+Number(p.boss_wins||0)+'</b><br><small>VICTOIRES BOSS</small></div></div><h3>BADGES DÉBLOQUÉS ('+badges.length+')</h3><div class="public-badge-list">'+badgeHtml+'</div><h3>CARTES POSSÉDÉES ('+inventory.length+')</h3><div class="public-card-grid">'+cardsHtml+'</div><p class="hint">Membre depuis le '+new Date(p.created_at).toLocaleDateString("fr-FR")+' · Profil actualisé le '+new Date(p.updated_at).toLocaleDateString("fr-FR")+'</p><button class="secondary" onclick="addPublicPlayerToFriends(\''+p.id+'\')">AJOUTER À MES JOUEURS</button>';
  box.scrollIntoView({behavior:"smooth",block:"start"});
@@ -3359,7 +3364,7 @@ function drawFiveUniqueCards(){
 let activeBoosterReveal=null;
 function boosterRarityRank(card){
  const rarity=String(card.rarity||'Common').toLowerCase();
- return ({common:0,uncommon:1,rare:2,epic:3,legendary:4,mythic:5,secret:6,divine:7,monarque:8,"éternel":9})[rarity]??0;
+ return ({common:0,uncommon:1,rare:2,epic:3,legendary:4,mythic:5,secret:6,divine:7,monarque:8,"éternel":9,primordial:10})[rarity]??0;
 }
 
 let boosterTearGesture=null;
@@ -3401,7 +3406,7 @@ function openFreeBooster(){
  data.freeBoosterCount--;
  data.boostersOpened++;
  const cards=drawFiveUniqueCards(),results=[];
- cards.forEach(card=>{const duplicate=!!data.owned[card.name];data.owned[card.name]=(data.owned[card.name]||0)+1;if(duplicate)data.totalDuplicates++;else data.daily.discoveries++;results.push({card,duplicate,reward:0});if(['Rare','Epic','Legendary','Mythic','Divine','Secret','Monarque','Éternel'].includes(card.rarity))data.daily.rare++;});
+ cards.forEach(card=>{const duplicate=!!data.owned[card.name];data.owned[card.name]=(data.owned[card.name]||0)+1;if(duplicate)data.totalDuplicates++;else data.daily.discoveries++;results.push({card,duplicate,reward:0});if(['Rare','Epic','Legendary','Mythic','Divine','Secret','Monarque','Éternel','Primordial'].includes(card.rarity))data.daily.rare++;});
  results.sort((a,b)=>boosterRarityRank(a.card)-boosterRarityRank(b.card));
  data.rolls+=5;data.daily.rolls+=5;if(data.potion>0)data.potion=Math.max(0,data.potion-5);if(data.luckCharges>0)data.luckCharges=Math.max(0,data.luckCharges-5);addXP(50);
  activeBoosterReveal={results,index:0,phase:'opening'};
