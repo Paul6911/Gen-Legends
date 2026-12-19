@@ -1458,6 +1458,76 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
 .rune-choice:disabled{opacity:.55;filter:grayscale(.6)}
 .luck-game button:disabled{opacity:.45}
 
+
+/* ===== GEN LEGENDS — interface polish, RNG-inspired navigation ===== */
+:root{
+ --gl-bg:#080d18;--gl-panel:#111c2d;--gl-panel-hi:#17263b;
+ --gl-line:#2b405d;--gl-text:#edf4ff;--gl-muted:#91a5c1;
+ --gl-cyan:#65e4ed;--gl-blue:#779cff;--gl-gold:#f3cf83;
+}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{
+ background:
+  radial-gradient(ellipse at 50% -22%,#29456a 0%,transparent 48%),
+  radial-gradient(ellipse at 100% 55%,#19264a55,transparent 42%),
+  var(--gl-bg);
+ color:var(--gl-text);
+}
+header{padding-top:27px;padding-bottom:18px}
+header>div:first-child{display:inline-flex;align-items:center;gap:9px;padding:6px 10px;border:1px solid #42617c;border-radius:5px;background:#13243a;color:#83e7ed;letter-spacing:2.2px}
+header>div:first-child:before{content:"";width:7px;height:7px;border-radius:50%;background:#65e4ed;box-shadow:0 0 12px #65e4ed}
+h1{letter-spacing:clamp(2px,.55vw,6px);line-height:1.08}
+.subtitle{letter-spacing:2.6px}
+.stats{gap:10px;padding-bottom:15px}
+.stat{position:relative;overflow:hidden;min-height:75px;background:linear-gradient(145deg,#172940,#101a2b);border-color:#304965;box-shadow:0 8px 24px #0003}
+.stat:after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(#65e4ed,#779cff)}
+.stat b{font-variant-numeric:tabular-nums}
+nav{gap:5px;padding-top:9px;padding-bottom:9px;background:#091321ed;border-color:#263b55;box-shadow:0 8px 24px #0003}
+nav button{position:relative;border-radius:7px;padding:11px 14px;letter-spacing:.2px}
+nav button.active{box-shadow:inset 0 -2px #fff8,0 5px 18px #5ee7f522}
+main{padding-top:22px}
+.page.active{animation:glPageIn .24s ease-out}
+@keyframes glPageIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.panel{position:relative;background:linear-gradient(155deg,#152238f5,#0f1929f5);border:1px solid #2c405c;border-radius:13px;box-shadow:0 12px 34px #0003,inset 0 1px #ffffff08}
+.panel h2{display:flex;align-items:center;gap:9px}
+.panel h2:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#45627c88,transparent);margin-left:8px}
+.hint{color:var(--gl-muted)}
+.badge{border:1px solid #36516d;background:#1a2d43;color:#c6eaf0}
+button{border-radius:7px;letter-spacing:.15px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #72e7ef;outline-offset:3px}
+.secondary{background:linear-gradient(145deg,#20324a,#17263a);border-color:#3a526e}
+input,select{background:#101d30;border-color:#344d6a}
+.collection{gap:13px}
+.creature-card{border-radius:9px;background:linear-gradient(155deg,#1b2b43,#101a2a 76%);box-shadow:inset 0 0 20px color-mix(in srgb,var(--rarity) 13%,transparent),0 7px 18px #0003}
+.creature-card:hover{transform:translateY(-4px);box-shadow:0 12px 26px #0006,0 0 18px color-mix(in srgb,var(--rarity) 28%,transparent)}
+.world{background:linear-gradient(145deg,#1a2b42,#111d2e);border-color:#304965;transition:border-color .18s,transform .18s}
+.world:hover{transform:translateY(-2px);border-color:#6c9bb5}
+.world.selected{border-color:#6be0e8;background:#1b3548}
+.mission{background:#17263a;border:1px solid #2b405b;border-radius:9px}
+.battle-arena{background:radial-gradient(ellipse at 50% 0%,#253d5d,#101a2b 72%);border-color:#385575}
+.fighter,.team-slot{background:#17263a;border-color:#304965;border-radius:10px}
+.battle-log{background:#0a1321;border-color:#2b405b}
+.progress,.hpbar{background:#27374b}
+.progress div{background:linear-gradient(90deg,#65d9df,#779cff)}
+footer{color:#7488a5}
+::selection{background:#5ee7f566;color:#fff}
+@media(max-width:600px){
+ header{padding:22px 16px 14px}
+ .stats{padding-left:14px;padding-right:14px;gap:7px}
+ .stat{padding:11px 8px;min-height:67px}
+ .stat span{font-size:8px;letter-spacing:1px}
+ .stat b{font-size:19px}
+ nav{padding-left:12px;padding-right:12px}
+ nav button{padding:10px 12px;font-size:10px}
+ main{padding:14px 12px 35px}
+ .panel{padding:16px;margin:10px 0}
+ .collection{grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 
