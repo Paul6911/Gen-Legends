@@ -2145,7 +2145,8 @@ async function publishOnlineProfile(silent=false){
  if(!onlineUser)return;
  const publicCards=uniqueCardCatalog.filter(card=>(Number(data.owned[card.name])||0)>0).map(card=>({name:card.name,rarity:card.rarity,count:Math.max(1,Math.floor(Number(data.owned[card.name])||1))}));
   const rareCards=publicCards.filter(card=>["rare","epic","legendary","mythic","divine","secret","monarque","éternel"].includes(String(card.rarity||"").toLowerCase()));
-  const profile={username:String(data.pseudo||"Invocateur").slice(0,18),level:data.level,xp:data.xp,fragments:data.fragments,rolls:data.rolls,creatures_count:publicCards.length,rare_cards_count:rareCards.length,monarque_count:publicCards.filter(card=>String(card.rarity||"").toLowerCase()==="monarque").length,total_card_copies:publicCards.reduce((sum,card)=>sum+card.count,0),public_cards:publicCards,boss_wins:data.battleVictories||0,luck_multiplier:Math.max(1,Number(data.luckCodeMultiplier)||1),equipped_badge:String(data.equippedProfileBadge||"").slice(0,32)||null,updated_at:new Date().toISOString()};
+  const monarqueCount=publicCards.filter(card=>String(card.rarity||"").toLowerCase()==="monarque").reduce((sum,card)=>sum+card.count,0);
+  const profile={username:String(data.pseudo||"Invocateur").slice(0,18),level:data.level,xp:data.xp,fragments:data.fragments,rolls:data.rolls,creatures_count:publicCards.length,rare_cards_count:rareCards.length,monarque_count:monarqueCount,total_card_copies:publicCards.reduce((sum,card)=>sum+card.count,0),public_cards:publicCards,boss_wins:data.battleVictories||0,luck_multiplier:Math.max(1,Number(data.luckCodeMultiplier)||1),equipped_badge:String(data.equippedProfileBadge||"").slice(0,32)||null,updated_at:new Date().toISOString()};
  const {error}=await onlineClient.from("profiles").update(profile).eq("id",onlineUser.id);
  if(error){if(!silent)authMessage("Synchronisation impossible : "+error.message,true);return;}
  if(!silent)authMessage("Profil public synchronisé.");
@@ -2611,7 +2612,7 @@ function buyOrEquipSkin(type,id){
 function creatureDropChance(creature){
  // Probabilite de base exacte d'une carte dans le meme pool que les invocations,
  // sans appliquer les bonus permanents, potions ou codes de chance.
- const canonical=cardByImage.get(tradingCardArt(creature))||creature;
+ const canonical=cardByName.get(creature.name)||creature;
  const pool=uniqueCardCatalog;
  const weightFor=card=>(rarityOdds[card.rarity]||1);
  const total=pool.reduce((sum,card)=>sum+weightFor(card),0);
@@ -2669,12 +2670,27 @@ function tradingCardImageAttrs(c){
 function tradingCardMarkup(c,count=0){const isEternal=String(c.rarity||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")==="eternel";return '<div class="tc-full-card card-tilt-surface'+(isEternal?' eternal-chrome':'')+'"><img '+tradingCardImageAttrs(c)+' alt="Illustration de '+String(c.name||"carte").replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" loading="lazy">'+'<span class="card-foil-reflection" aria-hidden="true"></span>'+(isEternal?'<span class="eternal-chrome-particles" aria-hidden="true"></span>':'')+'</div>'}
 const uniqueCardCatalog=[];
 const cardByImage=new Map();
-for(const creature of creatures){const image=tradingCardArt(creature);if(!cardByImage.has(image)){cardByImage.set(image,creature);uniqueCardCatalog.push(creature);}}
+const cardByName=new Map();
+// Une illustration partagée ne signifie pas que deux cartes sont identiques.
+for(const creature of creatures){
+ const name=String(creature.name||"").trim();
+ if(!name||cardByName.has(name))continue;
+ cardByName.set(name,creature);
+ uniqueCardCatalog.push(creature);
+ const image=tradingCardArt(creature);
+ if(!cardByImage.has(image))cardByImage.set(image,creature);
+}
 function migrateOwnedCards(){
  const migratedOwned={};
- for(const creature of creatures){const count=Number(data.owned[creature.name])||0;if(!count)continue;const canonical=cardByImage.get(tradingCardArt(creature));if(canonical)migratedOwned[canonical.name]=(migratedOwned[canonical.name]||0)+count;}
+ for(const [name,rawCount] of Object.entries(data.owned||{})){
+  const count=Math.max(0,Math.floor(Number(rawCount)||0));
+  if(!count)continue;
+  const canonical=cardByName.get(name);
+  if(canonical)migratedOwned[canonical.name]=(migratedOwned[canonical.name]||0)+count;
+  else migratedOwned[name]=(migratedOwned[name]||0)+count;
+ }
  data.owned=migratedOwned;
- data.battleTeam=(data.battleTeam||[]).map(name=>{const old=creatures.find(item=>item.name===name);return old?(cardByImage.get(tradingCardArt(old))||old).name:name;});
+ data.battleTeam=(data.battleTeam||[]).map(name=>cardByName.get(name)?.name||name);
 }
 migrateOwnedCards();
 function cardSalePrice(card){
@@ -3239,12 +3255,14 @@ async function loadLeaderboard(sortKey="level",button){
  const key=allowed.includes(sortKey)?sortKey:"level";
  document.querySelectorAll(".leaderboard-tabs [data-rank]").forEach(el=>el.classList.toggle("active",el.dataset.rank===key));
  status.textContent="Chargement du classement…";list.innerHTML="";
- const {data:rows,error}=await onlineClient.from("profiles").select("id,username,player_tag,level,creatures_count,rare_cards_count,monarque_count,equipped_badge,creator_role").order(key,{ascending:false}).order("level",{ascending:false}).limit(1000);
+ const {data:rows,error}=await onlineClient.from("profiles").select("id,username,player_tag,level,creatures_count,rare_cards_count,monarque_count,public_cards,equipped_badge,creator_role").order(key==="monarque_count"?"level":key,{ascending:false}).order("level",{ascending:false}).limit(1000);
  if(error){status.textContent="Classement indisponible : exécute la migration Supabase leaderboard-public-collections.sql.";return;}
  if(!rows||!rows.length){status.textContent="Aucun joueur inscrit pour le moment.";return;}
+ const monarqueCopies=profile=>Array.isArray(profile.public_cards)?profile.public_cards.filter(card=>String(card.rarity||"").toLowerCase()==="monarque").reduce((sum,card)=>sum+Math.max(0,Math.floor(Number(card.count)||0)),0):Number(profile.monarque_count)||0;
+ if(key==="monarque_count")rows.sort((a,b)=>monarqueCopies(b)-monarqueCopies(a)||Number(b.level||0)-Number(a.level||0));
  status.textContent="Top "+rows.length+" joueurs · classement actualisé à l'ouverture.";
  const scoreLabel={level:"niveau",rare_cards_count:"cartes rares",monarque_count:"Monarques",creatures_count:"cartes découvertes"}[key];
- list.innerHTML=rows.map((p,index)=>'<div class="leaderboard-row"><span class="leaderboard-rank">#'+(index+1)+'</span><div class="leaderboard-player"><button type="button" class="chat-player-link" onclick="viewPublicProfile(\''+p.id+'\')"><strong>'+escapeSocialText(p.username)+'</strong></button>'+publicEquippedBadgeMarkup(p.equipped_badge)+publicCreatorTitleMarkup(p.creator_role)+'<small>Niveau '+Number(p.level||1)+' · '+Number(p.creatures_count||0)+' cartes découvertes</small></div><span class="leaderboard-score">'+Number(p[key]||0)+'<small> '+scoreLabel+'</small></span></div>').join("");
+ list.innerHTML=rows.map((p,index)=>{const score=key==="monarque_count"?monarqueCopies(p):Number(p[key]||0);return '<div class="leaderboard-row"><span class="leaderboard-rank">#'+(index+1)+'</span><div class="leaderboard-player"><button type="button" class="chat-player-link" onclick="viewPublicProfile(\''+p.id+'\')"><strong>'+escapeSocialText(p.username)+'</strong></button>'+publicEquippedBadgeMarkup(p.equipped_badge)+publicCreatorTitleMarkup(p.creator_role)+'<small>Niveau '+Number(p.level||1)+' · '+Number(p.creatures_count||0)+' cartes découvertes</small></div><span class="leaderboard-score">'+score+'<small> '+scoreLabel+'</small></span></div>';}).join("");
 }
 function addPublicPlayerToFriends(playerId){
  const status=document.getElementById("playerSearchStatus")||document.getElementById("friendStatus");
