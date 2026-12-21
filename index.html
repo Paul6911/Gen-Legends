@@ -1812,6 +1812,10 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
   <p class="hint">Les missions sont renouvelées chaque jour.</p>
   <div id="missions"></div>
  </div>
+ <div class="panel">
+  <h2>ÉVÉNEMENT À DURÉE LIMITÉE</h2>
+  <div id="weeklyEvent"></div>
+ </div>
  
 </section>
 
@@ -2808,11 +2812,23 @@ function claimDailyMission(index){
  renderMissions();
 }
 
+function dailyMissionDateKey(){
+ const now=new Date();
+ return now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+}
+function getTodaysDailyMissionEntries(){
+ const key=dailyMissionDateKey();
+ let seed=0;for(let i=0;i<key.length;i++)seed=(seed*31+key.charCodeAt(i))>>>0;
+ return dailyMissionDefinitions.map((mission,index)=>({mission,index,score:((index*37+seed*13+index*index*11)>>>0)%997}))
+  .sort((a,b)=>a.score-b.score).slice(0,5).sort((a,b)=>a.index-b.index);
+}
 function renderMissions(){
  resetDaily();
  const d=data.daily,container=document.getElementById("missions");
  if(!container)return;
- container.innerHTML=dailyMissionDefinitions.map((mission,index)=>{
+ const entries=getTodaysDailyMissionEntries();
+ container.innerHTML='<p class="hint">5 missions sont disponibles aujourd’hui. Elles changent automatiquement demain.</p>'+
+ entries.map(({mission,index})=>{
   const progress=Math.min(Number(d[mission.field])||0,mission.goal);
   const done=progress>=mission.goal,claimed=!!d.claimed[index];
   const status=claimed?"Récompense récupérée":done?"Mission terminée !":"Continue pour terminer.";
@@ -2823,6 +2839,31 @@ function renderMissions(){
    '<div class="progress"><div style="width:'+(progress/mission.goal*100)+'%"></div></div>'+
    '<div class="row mission-reward"><small>Récompense : '+mission.gems+' gemmes + '+mission.xp+' XP</small><small>'+status+'</small></div>'+button+'</div>';
  }).join("");
+ renderWeeklyEvent();
+}
+function weeklyEventKey(){
+ const now=new Date(),day=(now.getDay()+6)%7;
+ now.setDate(now.getDate()-day);
+ return now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+}
+function resetWeeklyEvent(){
+ const key=weeklyEventKey();
+ if(!data.weeklyEvent||data.weeklyEvent.week!==key)data.weeklyEvent={week:key,startBoosters:Number(data.boostersOpened)||0,claimed:false};
+}
+function renderWeeklyEvent(){
+ const box=document.getElementById("weeklyEvent");if(!box)return;
+ resetWeeklyEvent();
+ const event=data.weeklyEvent,progress=Math.max(0,(Number(data.boostersOpened)||0)-event.startBoosters),goal=20,done=progress>=goal;
+ box.innerHTML='<div class="row"><b>SEMAINE DES INVOCATEURS</b><span>'+Math.min(progress,goal)+' / '+goal+' boosters</span></div>'+
+ '<p class="hint">Événement temporaire : ouvre 20 boosters avant le prochain lundi pour gagner 500 gemmes et 250 XP. Le défi se renouvelle chaque semaine.</p>'+
+ '<div class="progress"><div style="width:'+Math.min(100,progress/goal*100)+'%"></div></div>'+
+ (event.claimed?'<button class="secondary" disabled>RÉCOMPENSE RÉCUPÉRÉE</button>':done?'<button onclick="claimWeeklyEvent()">RÉCUPÉRER 500 GEMMES + 250 XP</button>':'<small>Continue à ouvrir des boosters !</small>');
+}
+function claimWeeklyEvent(){
+ resetWeeklyEvent();const event=data.weeklyEvent,progress=Math.max(0,(Number(data.boostersOpened)||0)-event.startBoosters);
+ if(event.claimed||progress<20)return;
+ event.claimed=true;data.fragments=(Number(data.fragments)||0)+500;addXP(250);save();renderWeeklyEvent();
+ const message=document.getElementById("message");if(message)message.textContent="Événement terminé : +500 gemmes et +250 XP !";
 }
 
 /* ===== SUCCÈS ===== */
@@ -2896,14 +2937,26 @@ function renderProfileBadges(){
 }
 
 function renderStatistics(){
+ const owned=Object.keys(data.owned).filter(name=>Number(data.owned[name])>0);
+ const total=uniqueCardCatalog.length,completion=total?Math.round(owned.length/total*100):0;
+ const rank={"Primordial":0,"Éternel":1,"Monarque":2,"Secret":3,"Divine":4,"Mythic":5,"Legendary":6,"Epic":7,"Rare":8,"Uncommon":9,"Common":10};
+ const rarest=owned.map(name=>uniqueCardCatalog.find(card=>card.name===name)).filter(Boolean).sort((a,b)=>(rank[a.rarity]??99)-(rank[b.rarity]??99));
+ const rarityCounts=["Éternel","Monarque","Secret","Divine","Mythic","Legendary","Epic","Rare","Uncommon","Common"].map(rarity=>({rarity,count:owned.filter(name=>uniqueCardCatalog.some(card=>card.name===name&&card.rarity===rarity)).length})).filter(item=>item.count);
+ const rarityHtml=rarityCounts.length?rarityCounts.map(item=>item.rarity+" : "+item.count).join(" · "):"Aucune carte découverte";
  document.getElementById("statistics").innerHTML=`
- Niveau : ${data.level}<br>
+ <div class="collection">
+  <div class="mission"><b>${data.level}</b><br><small>NIVEAU</small></div>
+  <div class="mission"><b>${completion}%</b><br><small>COLLECTION COMPLÈTE</small></div>
+  <div class="mission"><b>${owned.length} / ${total}</b><br><small>CRÉATURES DÉCOUVERTES</small></div>
+  <div class="mission"><b>${Number(data.totalDuplicates)||0}</b><br><small>DOUBLONS OBTENUS</small></div>
+ </div>
  Expérience : ${data.xp} XP<br>
  Total d'invocations : ${data.rolls}<br>
- Créatures différentes : ${Object.keys(data.owned).filter(n=>data.owned[n]>0).length}<br>
- Doublons obtenus : ${data.totalDuplicates}<br>
+ Boosters ouverts : ${data.boostersOpened}<br>
  Fragments disponibles : ${data.fragments}<br>
- Victoires contre les boss : ${data.battleVictories}`;
+ Victoires contre les boss : ${data.battleVictories}<br><br>
+ <strong>Raretés de ta collection</strong><br>${rarityHtml}<br><br>
+ <strong>Cartes les plus rares obtenues</strong><br>${rarest.slice(0,5).map(card=>escapeSocialText(card.name)+" · "+escapeSocialText(card.rarity)).join("<br>")||"Aucune pour le moment"}`;
 }
 
 function renderBossProgress(){
