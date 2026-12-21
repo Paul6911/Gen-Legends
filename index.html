@@ -3305,7 +3305,7 @@ async function syncTradedInventory(){
  data.owned=owned;
  data.totalDuplicates=Number(data.totalDuplicates)||0;
  try{localStorage.setItem("genLegends",JSON.stringify(data));}catch(e){}
- update();if(typeof renderBestiary==="function")renderBestiary();await uploadCloudSave(true);await publishOnlineProfile(true);
+ update();if(typeof renderCollection==="function")renderCollection();await uploadCloudSave(true);await publishOnlineProfile(true);
 }
 async function answerPlayerTrade(tradeId,accept){
  const status=document.getElementById("tradeStatus");
