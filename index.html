@@ -1885,6 +1885,20 @@ body.booster-skin-aurora .booster-card-back:before,body.booster-skin-inferno .bo
   <div id="playerSearchStatus" class="hint" aria-live="polite"></div>
   <div id="playerSearchResults" class="collection"></div>
  </div>
+ <div class="panel" id="tradingPanel">
+  <h2>ÉCHANGES ENTRE JOUEURS</h2>
+  <p class="hint">Propose un échange avec un joueur connecté. Les cartes ne changent de propriétaire qu'après acceptation et vérification côté serveur.</p>
+  <div class="collection">
+   <label>Identifiant du joueur<input id="tradeRecipientTag" maxlength="24" placeholder="GL-XXXXXXXX"></label>
+   <label>Ta carte<select id="tradeOfferCard"></select></label>
+   <label>Quantité<input id="tradeOfferCount" type="number" min="1" max="10" value="1"></label>
+   <label>Carte demandée<select id="tradeRequestCard"></select></label>
+   <label>Quantité demandée<input id="tradeRequestCount" type="number" min="1" max="10" value="1"></label>
+  </div>
+  <button onclick="createPlayerTrade()">ENVOYER LA PROPOSITION</button>
+  <div id="tradeStatus" class="hint" aria-live="polite">Connecte-toi pour échanger des cartes.</div>
+  <div id="tradeRequestsList"></div>
+ </div>
  <div class="panel" id="leaderboardPanel">
   <h2>CLASSEMENTS DES JOUEURS</h2>
   <p class="hint">Compare les niveaux, les cartes rares et les collections des joueurs inscrits.</p>
@@ -2371,7 +2385,7 @@ function showPage(id,button){
  if(id==="battlePage"){renderTeamSelectors();pvpFindMyMatch();}
  if(id==="arcadePage")renderArcade();
  if(id==="codesPage"&&data.isCreatorRole)refreshCreatorAnalytics();
- if(id==="socialPage")loadLeaderboard();
+ if(id==="socialPage"){loadLeaderboard();renderTradeCardOptions();renderPlayerTrades();}
  if(id==="shopPage"){showShopTab("upgrades",document.querySelector('.shop-tab[data-shop-tab="upgrades"]'));document.getElementById("shopFragments").textContent=data.fragments;document.getElementById("shopTopBalance").textContent=data.fragments+" gemmes";}
 }
 
@@ -3261,6 +3275,62 @@ function renderMyPublicProfile(){
  if(!box)return;
  if(!onlineUser){box.textContent="Connecte-toi pour publier ton profil.";return;}
  box.innerHTML='<b>'+escapeSocialText(data.pseudo||"Invocateur")+'</b> · Niveau '+Number(data.level||1)+publicEquippedBadgeMarkup(data.equippedProfileBadge)+publicCreatorTitleMarkup(data.isCreatorRole)+'<br>Identifiant : '+escapeSocialText(document.getElementById("authPlayerTag")?.textContent.replace("Identifiant joueur : ","").split(" · ")[0]||"chargement…")+'<br>'+Object.keys(data.owned).filter(n=>data.owned[n]>0).length+' créatures découvertes · '+Number(data.rolls||0)+' invocations · '+Number(data.battleVictories||0)+' victoires contre les boss';
+}
+function renderTradeCardOptions(){
+ const offer=document.getElementById("tradeOfferCard"),request=document.getElementById("tradeRequestCard");
+ if(!offer||!request)return;
+ const options=uniqueCardCatalog.map(card=>'<option value="'+escapeSocialText(card.name)+'">'+escapeSocialText(card.name)+' · '+escapeSocialText(card.rarity)+'</option>').join("");
+ offer.innerHTML=options;request.innerHTML=options;
+}
+async function createPlayerTrade(){
+ const status=document.getElementById("tradeStatus");
+ if(!onlineUser){status.textContent="Connecte-toi pour proposer un échange.";return;}
+ const recipient=document.getElementById("tradeRecipientTag").value.trim().toUpperCase();
+ const offerName=document.getElementById("tradeOfferCard").value,requestName=document.getElementById("tradeRequestCard").value;
+ const offerCount=Math.max(1,Math.min(10,Number(document.getElementById("tradeOfferCount").value)||1));
+ const requestCount=Math.max(1,Math.min(10,Number(document.getElementById("tradeRequestCount").value)||1));
+ if(!/^GL-[A-Z0-9-]{4,20}$/.test(recipient)){status.textContent="Entre un identifiant joueur GL valide.";return;}
+ if((Number(data.owned[offerName])||0)<offerCount){status.textContent="Tu ne possèdes pas assez d'exemplaires de cette carte.";return;}
+ status.textContent="Envoi de la proposition…";
+ const {data:result,error}=await onlineClient.rpc("gen_legends_create_trade",{p_recipient_tag:recipient,p_offer:[{name:offerName,count:offerCount}],p_request:[{name:requestName,count:requestCount}]});
+ if(error){status.textContent="Échange impossible : "+error.message+". Vérifie que la migration des échanges a été installée dans Supabase.";return;}
+ status.textContent="Proposition envoyée !";
+ await renderPlayerTrades();
+}
+async function syncTradedInventory(){
+ const {data:profile,error}=await onlineClient.from("profiles").select("public_cards").eq("id",onlineUser.id).maybeSingle();
+ if(error||!profile)return;
+ const owned={};
+ (Array.isArray(profile.public_cards)?profile.public_cards:[]).forEach(item=>{const count=Math.max(0,Math.floor(Number(item.count)||0));if(item.name&&count)owned[item.name]=count;});
+ data.owned=owned;
+ data.totalDuplicates=Number(data.totalDuplicates)||0;
+ try{localStorage.setItem("genLegends",JSON.stringify(data));}catch(e){}
+ update();renderBestiary?.();await uploadCloudSave(true);await publishOnlineProfile(true);
+}
+async function answerPlayerTrade(tradeId,accept){
+ const status=document.getElementById("tradeStatus");
+ if(!onlineUser){status.textContent="Connecte-toi d'abord.";return;}
+ status.textContent=accept?"Validation de l'échange…":"Refus de la proposition…";
+ const {error}=await onlineClient.rpc("gen_legends_respond_trade",{p_trade_id:tradeId,p_accept:!!accept});
+ if(error){status.textContent="Action impossible : "+error.message;return;}
+ if(accept)await syncTradedInventory();
+ status.textContent=accept?"Échange accepté ! Tes cartes ont été mises à jour.":"Proposition refusée.";
+ await renderPlayerTrades();
+}
+async function renderPlayerTrades(){
+ const list=document.getElementById("tradeRequestsList"),status=document.getElementById("tradeStatus");
+ if(!list||!status)return;
+ if(!onlineUser){list.innerHTML="";status.textContent="Connecte-toi pour voir tes échanges.";return;}
+ const {data:rows,error}=await onlineClient.from("trade_requests").select("id,sender_id,recipient_id,sender_tag,recipient_tag,offer,request,status,created_at").or("sender_id.eq."+onlineUser.id+",recipient_id.eq."+onlineUser.id).order("created_at",{ascending:false}).limit(30);
+ if(error){status.textContent="Chargement des échanges impossible. Installe la migration Supabase des échanges.";return;}
+ if(!rows?.length){list.innerHTML='<p class="hint">Aucune proposition pour le moment.</p>';return;}
+ list.innerHTML=rows.map(row=>{
+  const incoming=row.recipient_id===onlineUser.id,side=incoming?"Proposition reçue":"Proposition envoyée";
+  const describe=items=>(Array.isArray(items)?items:[]).map(item=>escapeSocialText(item.name)+" ×"+Number(item.count||1)).join(", ");
+  const actions=row.status==="pending"&&incoming?'<button onclick="answerPlayerTrade(\''+row.id+'\',true)">ACCEPTER</button><button class="secondary" onclick="answerPlayerTrade(\''+row.id+'\',false)">REFUSER</button>':"";
+  const state=row.status==="pending"?"EN ATTENTE":row.status==="accepted"?"ACCEPTÉ":"REFUSÉ";
+  return '<article class="mission"><div class="row"><b>'+side+'</b><span>'+state+'</span></div><p>Offre : '+describe(row.offer)+'</p><p>Demande : '+describe(row.request)+'</p>'+actions+'</article>';
+ }).join("");
 }
 async function searchPublicPlayers(){
  const input=document.getElementById("playerSearchInput"),status=document.getElementById("playerSearchStatus"),results=document.getElementById("playerSearchResults");
